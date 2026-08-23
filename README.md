@@ -1,4 +1,4 @@
-# Unterricht Österreich (Lehrplan 2023)
+# Agent Skills Unterrichtsplanung & Differenzierung
 
 Zwei Claude-Skills für kompetenzorientierten Unterricht nach dem österreichischen **Lehrplan 2023**,
 mit den amtlichen Kompetenzbeschreibungen als mitgeliefertem Datensatz aus dem
@@ -8,9 +8,10 @@ Die Skills erfinden keine Kompetenzen. Jede Kompetenzformulierung, jeder Anwendu
 Lehrstoffbezug in einem erzeugten Dokument stammt wörtlich aus dem Lehrplantext und trägt seine
 Herkunft (RIS-NOR, BGBl.-Fundstelle, Abrufdatum) mit.
 
-Das Ganze ist ein privates Open-Source-Vorhaben, **kein amtliches Angebot** und keine fertige
-Lösung: eine durchgearbeitete Fallstudie an sechs Fächern, die zeigt, wie weit man mit dem offen
-verfügbaren Verordnungstext kommt.
+Das Ganze ist ein privates Open-Source-Vorhaben und keine fertige Lösung: eine durchgearbeitete
+Fallstudie an sechs Fächern, die zeigt, wie weit man mit dem offen verfügbaren Verordnungstext
+kommt. Was das rechtlich und fachlich bedeutet, steht gesammelt unter
+[Ohne Gewähr](#ohne-gewähr).
 
 ---
 
@@ -81,7 +82,7 @@ Kompetenz zurückgibt, keine andere.
 2. Einen Ordner auswählen, in dem Sie arbeiten möchten. Dort landen später Ihre Dokumente.
 3. Neben dem Eingabefeld auf **+** klicken → **Plugins** → **Add plugin**.
 4. Die Marketplace-Adresse hinzufügen: `itsthestranger/teaching-skills-for-austria`
-5. Das Plugin **Unterrichtsplanung & Differenzierung** installieren.
+5. Das Plugin **Agent Skills Unterrichtsplanung & Differenzierung** installieren.
 
 Bietet der Plugin-Browser kein Feld für eine Marketplace-Adresse an, führen Sie einmalig den ersten
 Befehl aus Weg B aus. Desktop-App und CLI teilen sich dieselbe Konfiguration, danach steht der
@@ -178,24 +179,26 @@ verfügbar ist: dem amtlichen Text aus RIS, aufbereitet und mitgeliefert. Der Zu
 absichtlich über eine Werkzeugschnittstelle, die ein späterer offizieller Konnektor ohne Bruch
 bedienen könnte, ohne dass die Skills geändert werden müssten.
 
-Diese Aufbereitung ist **kein amtliches Angebot** des BMBWF, des IQS oder einer anderen Behörde und
-mit keiner dieser Stellen abgestimmt.
-
 ---
 
 ## Ohne Gewähr
 
-Dieses Plugin wird **ohne Gewähr** bereitgestellt, Nutzung auf eigene Verantwortung. Die erzeugten
-Dokumente entstehen automatisiert und sind **vor dem Einsatz im Unterricht fachlich zu prüfen**. Es
-wird nicht zugesichert, dass ein Ergebnis fachlich richtig, vollständig, altersgemäß oder für Ihre
-Klasse geeignet ist. Die pädagogische Verantwortung bleibt vollständig bei Ihnen als Lehrkraft.
-Diesen Hinweis und den Verordnungsvorbehalt trägt auch die Fußzeile jedes erzeugten Dokuments.
-Rechtlich gilt der Gewährleistungsausschluss der **Apache-2.0**-Lizenz ([`LICENSE`](LICENSE),
-Abschnitte 7 und 8).
+**Kein amtliches Angebot.** Dies ist ein privates Open-Source-Vorhaben, kein Angebot des BMBWF, des
+IQS oder einer anderen Behörde und mit keiner dieser Stellen abgestimmt. Es ist ebenso wenig ein
+Angebot von Anthropic und von dort weder geprüft noch unterstützt; „Agent Skills" benennt die
+verwendete Technik, keine Herkunft.
 
-Die Versionsnummer sagt dasselbe: dies ist ein **Vorab-Release (0.9.x)**. Datensatz und Skills sind
-vollständig und getestet, das Zusammenspiel aber nicht im Schulalltag erprobt. Rückmeldungen sind
-ausdrücklich willkommen.
+**Keine Zusicherung.** Das Plugin wird **ohne Gewähr** bereitgestellt, Nutzung auf eigene
+Verantwortung. Die erzeugten Dokumente entstehen automatisiert und sind **vor dem Einsatz im
+Unterricht fachlich zu prüfen**. Es wird nicht zugesichert, dass ein Ergebnis fachlich richtig,
+vollständig, altersgemäß oder für Ihre Klasse geeignet ist. Die pädagogische Verantwortung bleibt
+vollständig bei Ihnen als Lehrkraft. Diesen Hinweis und den Verordnungsvorbehalt trägt auch die
+Fußzeile jedes erzeugten Dokuments. Rechtlich gilt der Gewährleistungsausschluss der
+**Apache-2.0**-Lizenz ([`LICENSE`](LICENSE), Abschnitte 7 und 8).
+
+**Vorab-Release.** Die Versionsnummer sagt dasselbe: **0.9.x**. Datensatz und Skills sind vollständig
+und getestet, das Zusammenspiel aber nicht im Schulalltag erprobt. Rückmeldungen sind ausdrücklich
+willkommen.
 
 **Was das Plugin nicht tut:** Es beurteilt nicht (keine Noten, Schularbeiten oder Tests) und ersetzt
 die fachliche Entscheidung nicht. Es kennt nur den Stand vom 27. 07. 2026, spätere Novellen fehlen
@@ -210,3 +213,33 @@ Einträge mit Quellenangabe vorliegen. Lieber leer als erfunden.
 Code und Skills stehen unter **Apache-2.0** ([`LICENSE`](LICENSE)); Herkunft und Danksagungen stehen
 in [`NOTICE`](NOTICE). Der Lehrplan- und Verordnungstext ist als Rechtsvorschrift gemeinfrei
 (§ 7 UrhG). Ihr eigenes Material in `docs/` gehört Ihnen.
+
+---
+
+## In English
+
+**Agent Skills Unterrichtsplanung & Differenzierung** — two Claude Agent Skills that help Austrian
+teachers plan a lesson and differentiate it into ability tiers, working from the competence
+descriptions of the Austrian national curriculum (*Lehrplan 2023*) for primary school and lower
+secondary school.
+
+The point of the project is the binding to official text. Every competence, application area and
+curricular reference in a generated document is quoted verbatim from the published regulation and
+carries its own provenance — the RIS record number, the *Bundesgesetzblatt* citation and the
+retrieval date. The skills do not invent curriculum content, and where the data has nothing to say,
+they return nothing rather than something plausible.
+
+The curriculum text comes from the **Rechtsinformationssystem des Bundes (RIS)**, Austria's open
+legal-information system, and ships with the plugin so it works offline. That is also the part worth
+generalising: wherever a country publishes its curriculum as machine-readable law, this approach is
+available today, without waiting for an official integration to exist.
+
+This is a private open-source prototype and a deliberately narrow case study, not a finished product
+and not an official offering. It is not affiliated with, reviewed by or endorsed by the Austrian
+education ministry, any public authority, or Anthropic. Generated documents are drafts and must be
+checked by a teacher before they are used with a class; pedagogical responsibility stays with the
+teacher.
+
+Installation, subject coverage, the data sources, the material folder and the full disclaimer are in
+the German sections above. This summary deliberately repeats no commands, version numbers or
+figures, so that each of those facts has exactly one place to be correct.
