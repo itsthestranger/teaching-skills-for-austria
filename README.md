@@ -1,4 +1,4 @@
-# Agent Skills Unterrichtsplanung & Differenzierung
+# AI Skills Unterrichtsplanung & Differenzierung
 
 Zwei Claude-Skills für kompetenzorientierten Unterricht nach dem österreichischen **Lehrplan 2023**,
 mit den amtlichen Kompetenzbeschreibungen als mitgeliefertem Datensatz aus dem
@@ -82,7 +82,7 @@ Kompetenz zurückgibt, keine andere.
 2. Einen Ordner auswählen, in dem Sie arbeiten möchten. Dort landen später Ihre Dokumente.
 3. Neben dem Eingabefeld auf **+** klicken → **Plugins** → **Add plugin**.
 4. Die Marketplace-Adresse hinzufügen: `itsthestranger/teaching-skills-for-austria`
-5. Das Plugin **Agent Skills Unterrichtsplanung & Differenzierung** installieren.
+5. Das Plugin **AI Skills Unterrichtsplanung & Differenzierung** installieren.
 
 Bietet der Plugin-Browser kein Feld für eine Marketplace-Adresse an, führen Sie einmalig den ersten
 Befehl aus Weg B aus. Desktop-App und CLI teilen sich dieselbe Konfiguration, danach steht der
@@ -185,8 +185,7 @@ bedienen könnte, ohne dass die Skills geändert werden müssten.
 
 **Kein amtliches Angebot.** Dies ist ein privates Open-Source-Vorhaben, kein Angebot des BMBWF, des
 IQS oder einer anderen Behörde und mit keiner dieser Stellen abgestimmt. Es ist ebenso wenig ein
-Angebot von Anthropic und von dort weder geprüft noch unterstützt; „Agent Skills" benennt die
-verwendete Technik, keine Herkunft.
+Angebot von Anthropic und von dort weder geprüft noch unterstützt.
 
 **Keine Zusicherung.** Das Plugin wird **ohne Gewähr** bereitgestellt, Nutzung auf eigene
 Verantwortung. Die erzeugten Dokumente entstehen automatisiert und sind **vor dem Einsatz im
@@ -218,7 +217,7 @@ in [`NOTICE`](NOTICE). Der Lehrplan- und Verordnungstext ist als Rechtsvorschrif
 
 ## In English
 
-**Agent Skills Unterrichtsplanung & Differenzierung** — two Claude Agent Skills that help Austrian
+**AI Skills Unterrichtsplanung & Differenzierung** — a pair of Claude Agent Skills that help Austrian
 teachers plan a lesson and differentiate it into ability tiers, working from the competence
 descriptions of the Austrian national curriculum (*Lehrplan 2023*) for primary school and lower
 secondary school.

@@ -4,7 +4,7 @@
   "metadata": { "description": "Kompetenzorientierter Unterricht nach dem österreichischen Lehrplan 2023." },
   "plugins": [{
     "name": "teaching-skills-austria",
-    "displayName": "Agent Skills Unterrichtsplanung & Differenzierung",
+    "displayName": "AI Skills Unterrichtsplanung & Differenzierung",
     "description": "Nach dem österreichischen Lehrplan 2023, mit den amtlichen Kompetenzen aus dem RIS. Primarstufe und Sek I.",
     "version": "0.9.0",
     "category": "education",
