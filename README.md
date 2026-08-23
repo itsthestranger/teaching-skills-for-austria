@@ -217,7 +217,7 @@ in [`NOTICE`](NOTICE). Der Lehrplan- und Verordnungstext ist als Rechtsvorschrif
 
 ## In English
 
-**AI Skills Unterrichtsplanung & Differenzierung** — a pair of Claude Agent Skills that help Austrian
+**AI Skills Unterrichtsplanung & Differenzierung** — a pair of Claude AI skills that help Austrian
 teachers plan a lesson and differentiate it into ability tiers, working from the competence
 descriptions of the Austrian national curriculum (*Lehrplan 2023*) for primary school and lower
 secondary school.
