@@ -1,0 +1,136 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Beobachtung: Wer bekommt mehr?</title><style>:root{--primary:#17A267;--title-color:#14613F;--text:#222222;--muted:#666666;--rule:#D0D4D8;--border:#CBD2D8;--title-size:22.0pt;--body-size:10.5pt}
+/* Copyright 2026 Anthropic, PBC
+   Copyright 2026 Learning Commons
+   SPDX-License-Identifier: Apache-2.0 */
+
+/* Lesson artifact stylesheet — designer-editable.
+   :root vars (--primary, --text, --muted, --rule, --border, --title-size, --body-size)
+   are injected by render_lesson_html.css(). Everything else lives here. */
+
+body{font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text);margin:0;background:#fff}
+.page{max-width:7.1in;margin:0 auto;padding:36pt 24pt;font-size:var(--body-size);line-height:1.55}
+
+/* --- header ------------------------------------------------------------ */
+.hdr{margin-bottom:12pt}
+.eyebrow{color:var(--primary);font-size:9pt;font-weight:700;letter-spacing:1.2pt;text-transform:uppercase}
+.title{color:var(--text);font-size:var(--title-size);font-weight:700;line-height:1.2;letter-spacing:-0.3pt;margin-top:6pt}
+.meta{color:var(--muted);font-size:9pt;margin-top:7pt;line-height:1.5}
+
+/* --- headings ---------------------------------------------------------- */
+.h1{font-size:14pt;font-weight:700;letter-spacing:-0.1pt;border-top:1pt solid var(--rule);
+    padding-top:18pt;margin:24pt 0 12pt;page-break-after:avoid}
+.h2{font-size:12pt;font-weight:700;color:var(--primary);margin:16pt 0 8pt;page-break-after:avoid}
+.h2.phase{display:flex;justify-content:space-between;align-items:baseline}
+.h2 .mins{font-weight:400;font-size:9pt;color:var(--muted)}
+.h3{font-size:10.5pt;font-weight:700;margin:12pt 0 6pt;page-break-after:avoid}
+
+/* --- body -------------------------------------------------------------- */
+p{margin:0 0 8pt}
+.listlabel{margin:10pt 0 2pt}
+ul,ol{margin:0 0 10pt;padding-left:20pt}li{margin:0 0 5pt}
+ul.check{list-style:none;padding-left:4pt}ul.check li:before{content:"\2610  "}
+.instr{color:var(--text);margin:8pt 0 10pt}
+
+/* --- callouts (icon-differentiated, B+W-safe) -------------------------- */
+.co{border:1pt solid var(--border);border-radius:6pt;padding:10pt 12pt;margin:6pt 0 12pt;
+    page-break-inside:avoid}
+.co-label{font-size:9.5pt;margin-bottom:4pt;display:flex;gap:6pt;align-items:baseline}
+.co-icon{font-size:11pt;line-height:1}
+.co.special{border-color:#5BB088}
+.co.task{border-color:#9FB8D8}
+.co.tnote{border-color:#E8C98A}
+.co.snote{border-color:#E8C98A}
+.co.kompetenz{border-color:#7A8CC4;background:#F5F6FB}
+.kb-id{color:var(--muted);font-weight:400;font-size:9pt}
+.kb-quote{font-style:italic;margin:2pt 0 6pt}
+.kb-cite{color:var(--muted);font-size:8pt;margin:0}
+
+/* --- origin marking (herkunftsblock: official RIS vs teacher-supplied docs/) --
+   Left-border accent (like .niveau's tier borders) is a second, color-based signal
+   on top of the icon + label text that already carries the distinction in B+W
+   print. .herkunft-amtlich shares the kompetenz accent (both mean "official,
+   verbatim, cited"); .herkunft-docs gets its own hue so the two are never
+   visually confusable. */
+.co.herkunft-amtlich{border-color:#7A8CC4;border-left:3pt solid #7A8CC4;background:#F5F6FB}
+.co.herkunft-docs{border-color:#B2652E;border-left:3pt solid #B2652E;background:#FBF1E8}
+
+/* --- inline formula images (⟦ABB:...⟧ glyphs embedded in a kompetenzbezug quote) ---
+   Source images are 17px @ 96dpi = 12.75pt at the 10.5pt reference body size, ≈1.214x
+   the type size (matches lesson_common.ABB_HEIGHT_RATIO) — sized off the current
+   font-size in em so the glyph stays proportionate to surrounding text, and vertical-
+   aligned to the text baseline so it reads as part of the sentence, not a floated
+   figure. */
+img.abb{height:1.214em;width:auto;vertical-align:baseline;display:inline-block;margin:0 0.05em}
+.abb-missing{color:#B23A3A;font-style:normal;font-weight:700;white-space:nowrap}
+
+/* --- cross-cutting theme tags (chip row) -------------------------------- */
+.tagrow{margin:6pt 0 10pt;display:flex;flex-wrap:wrap;align-items:center;gap:6pt}
+.tagrow-label{font-weight:700;font-size:9.5pt;margin-right:2pt}
+.tag-chip{display:inline-block;background:#F0F4F2;border:0.8pt solid var(--border);
+          border-radius:10pt;padding:2pt 9pt;font-size:8.5pt;color:var(--text)}
+
+/* --- differentiation tiers (niveau_spalte: unter/auf/über side by side) - */
+.niveau-row{display:flex;gap:14pt;margin:6pt 0 14pt}
+.niveau-row .niveau{flex:1;min-width:0}
+.niveau{border:0.8pt solid var(--border);border-left:3pt solid var(--border);
+        border-radius:6pt;padding:9pt 11pt;page-break-inside:avoid}
+.niveau-unter{border-left-color:#E8C98A}
+.niveau-auf{border-left-color:#5BB088}
+.niveau-ueber{border-left-color:#7A8CC4}
+.niveau-head{margin-bottom:6pt}
+.niveau-label{display:block;font-size:8pt;font-weight:700;letter-spacing:0.6pt;
+              text-transform:uppercase;color:var(--muted)}
+.niveau-titel{display:block;font-size:10pt;font-weight:700;color:var(--text);margin-top:1pt}
+
+/* --- tables ------------------------------------------------------------ */
+table{width:100%;border-collapse:separate;border-spacing:0;margin:4pt 0 14pt;
+      font-size:9pt;line-height:1.45;border:0.6pt solid var(--border);border-radius:6pt;
+      overflow:hidden}
+th,td{border-bottom:0.6pt solid var(--border);border-right:0.6pt solid var(--border);
+      padding:7pt 9pt;text-align:left;vertical-align:top}
+th:last-child,td:last-child{border-right:none}
+tr:last-child td{border-bottom:none}
+tr{page-break-inside:avoid}
+th{background:#F6F8F9;font-weight:700}
+table.headless td:first-child{font-weight:600}
+
+/* --- cards ------------------------------------------------------------- */
+.cards{display:flex;gap:12pt;margin:6pt 0 14pt}
+.card{flex:1;border:0.8pt solid var(--border);border-radius:6pt;padding:10pt 12pt;
+      background:#FAFBFB;page-break-inside:avoid}
+.card-title{font-weight:700;font-size:9.5pt;margin-bottom:4pt}
+.card-body{font-size:9pt}
+
+/* --- worksheet primitives --------------------------------------------- */
+.fillin-row{margin:0 0 10pt}
+.fillin{display:inline-block;border-bottom:0.8pt solid var(--text);height:1.1em;vertical-align:baseline}
+.ans{margin:0 0 14pt}
+.ansline{border-bottom:0.7pt solid #C9CFD4}
+.cols{display:flex;gap:24pt}.cols>div{flex:1;min-width:0}
+
+/* --- registry block types (source_card, number_line) -------------------- */
+.sourcecard{border:0.8pt solid var(--border);border-left:3pt solid var(--primary);
+            border-radius:4pt;padding:9pt 12pt;margin:6pt 0 14pt;page-break-inside:avoid}
+.sourcecard .sc-head{font-size:9.5pt;margin-bottom:5pt}
+.sourcecard .sc-meta{color:var(--muted);font-weight:400}
+.sourcecard .sc-body{font-size:9.5pt;line-height:1.55;white-space:pre-wrap}
+.numberline{margin:10pt 0 18pt;padding:0 8pt}
+.numberline .nl-bar{position:relative;height:28pt;border-top:1.5pt solid var(--text);margin-top:14pt}
+.numberline .nl-tick{position:absolute;top:-6pt;width:0;border-left:1pt solid var(--text);height:10pt}
+.numberline .nl-lab{position:absolute;top:11pt;left:0;transform:translateX(-50%);
+                    font-size:8.5pt;white-space:nowrap}
+.numberline .nl-mark{position:absolute;top:-10pt;width:0;height:0;border-left:5pt solid transparent;
+                     border-right:5pt solid transparent;border-top:8pt solid var(--primary);
+                     transform:translateX(-5pt)}
+.numberline .nl-mlab{position:absolute;top:-22pt;left:0;transform:translateX(-50%);
+                     font-size:8.5pt;font-weight:600;white-space:nowrap;color:var(--primary)}
+
+/* --- misc -------------------------------------------------------------- */
+.pagebreak{page-break-after:always;border:none;margin:0;height:0}
+.footer{color:var(--muted);font-size:8pt;margin-top:20pt}
+
+@media print{.page{padding:0}body{background:#fff}}
+
+/* --- large display tables (K-2 word grids, sort cards) ------------------ */
+table.display-large td{font-size:18pt;font-weight:600;text-align:center;padding:10pt 12pt;letter-spacing:0.5pt}
+</style></head><body><div class="page"><div class="hdr"><div class="eyebrow">2. Klasse Mathematik · Beobachtungsbogen</div><div class="title">Beobachtung: Wer bekommt mehr?</div></div><div style="page-break-inside:avoid"><div class="h1"><span>So wird dieser Bogen verwendet</span></div><p>Während der Erarbeitung herumgehen. Beobachtungen im Raster &#x27;Worauf achten&#x27; festhalten; eine Gruppe mit Bruchstreifen und eine mit gemeinsamem Nenner für die Besprechung markieren. Nach der Stunde die Abschlussfragen in die drei Kategorien unten einordnen.</p></div><div style="page-break-inside:avoid"><div class="h1"><span>Worauf achten</span></div><ul><li><b>Bringt Brüche auf einen gemeinsamen Nenner</b>: effizient. <i>Fragen, was der neue Nenner bedeutet; beim Klassengespräch als zweites zeigen.</i></li><li><b>Zeichnet ein Bruchbild oder einen Bruchstreifen</b>: ein richtiger alternativer Weg. <i>Beim Klassengespräch zuerst zeigen; mit dem Nenner-Verfahren verknüpfen.</i></li><li><b>Vergleicht nur Gesamtmengen oder Stückzahlen</b>: die zentrale Fehlvorstellung. <i>Fragen: Wie viel bekommt ein einzelnes Kind?</i></li><li><b>Stockt beim Erweitern (Aufgabe 4)</b>: ein Rechenproblem, kein Bruchproblem. <i>Die Nenner-24-Karte anbieten.</i></li></ul></div><table><tr><th>Schüler:in</th><th>Beobachtete Strategie</th><th>Nächster Schritt</th></tr><tr><td style="height:26pt"></td><td style="height:26pt"></td><td style="height:26pt"></td></tr><tr><td style="height:26pt"></td><td style="height:26pt"></td><td style="height:26pt"></td></tr><tr><td style="height:26pt"></td><td style="height:26pt"></td><td style="height:26pt"></td></tr><tr><td style="height:26pt"></td><td style="height:26pt"></td><td style="height:26pt"></td></tr><tr><td style="height:26pt"></td><td style="height:26pt"></td><td style="height:26pt"></td></tr><tr><td style="height:26pt"></td><td style="height:26pt"></td><td style="height:26pt"></td></tr><tr><td style="height:26pt"></td><td style="height:26pt"></td><td style="height:26pt"></td></tr><tr><td style="height:26pt"></td><td style="height:26pt"></td><td style="height:26pt"></td></tr></table><div class="h1"><span>Erwartete Schwierigkeiten</span></div><table><tr><th>Was Kinder tun</th><th>Warum das passiert</th><th>Reaktion der Lehrperson</th></tr><tr><td>Hält 2/3 für größer als 3/4, weil 2 &lt; 3.</td><td>Zähler und Nenner werden wie getrennte ganze Zahlen verglichen.</td><td>Frage: Wie viel bleibt bis zum Ganzen übrig? Bruchstreifen zum Vergleich zeigen.</td></tr><tr><td>Vergleicht nur die Gesamtmenge (3 Liter vs. 2 Liter), nicht den Anteil pro Kind.</td><td>Übersieht, dass unterschiedlich viele Kinder teilen.</td><td>Fragen, wie viel EIN Kind bekommt; für dieselbe Kinderzahl vergleichen lassen.</td></tr><tr><td>Stockt beim Erweitern auf einen gemeinsamen Nenner (7/8 und 5/6).</td><td>Unsicherheit beim Finden des kleinsten gemeinsamen Vielfachen.</td><td>Nenner 24 als Zwischenschritt anbieten oder ein Bruchbild zeichnen lassen.</td></tr></table><div style="page-break-inside:avoid"><div class="h1"><span>Abschlussfragen einordnen</span></div><p class="instr">Auf einem halben Blatt einsammeln. Die Falle spiegelt Aufgabe 3: Wer Mia zustimmt, vergleicht Gesamtmengen statt Anteile pro Kind.</p><div class="co task"><div class="co-label"><span class="co-icon">📌</span><b>Zeig, was du kannst</b></div><p style="margin:0">Gruppe Grün teilt 5 Muffins auf 6 Kinder auf. Gruppe Gelb teilt 4 Muffins auf 5 Kinder auf. Mia sagt, Gruppe Grün bekommt mehr, weil 5 mehr ist als 4. Vergleiche die Anteile pro Kind. Wer hat recht, und warum? Verwende in deiner Antwort das Wort <b>Anteil</b>.</p></div></div><div class="cards"><div class="card"><div class="card-title">Verstanden</div><div class="card-body">Beide Anteile richtig verglichen (5/6 und 4/5), wählt Gruppe Grün und begründet mit dem gemeinsamen Nenner.</div></div><div class="card"><div class="card-title">Fast so weit</div><div class="card-body">Bringt die Brüche richtig auf einen gemeinsamen Nenner, macht aber einen Rechenfehler oder vergleicht nur einen Bruch; Schlussfolgerung passt zu den eigenen Zahlen.</div></div><div class="card"><div class="card-title">Braucht Wiederholung</div><div class="card-body">Stimmt Mia zu, weil 5 &gt; 4, oder vergleicht nur die Kinderzahl, ohne einen Anteil pro Kind zu berechnen.</div></div></div><div class="footer">Konsolidierter RIS-Text, unverbindliche Fassung. Rechtsverbindlich ist die im Bundesgesetzblatt (BGBl.) kundgemachte Fassung. Ohne Gewähr: automatisiert erstellt, vor dem Einsatz fachlich prüfen.</div></div></body></html>

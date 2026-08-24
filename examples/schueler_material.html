@@ -1,0 +1,136 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Wer bekommt mehr?</title><style>:root{--primary:#17A267;--title-color:#14613F;--text:#222222;--muted:#666666;--rule:#D0D4D8;--border:#CBD2D8;--title-size:22.0pt;--body-size:11.5pt}
+/* Copyright 2026 Anthropic, PBC
+   Copyright 2026 Learning Commons
+   SPDX-License-Identifier: Apache-2.0 */
+
+/* Lesson artifact stylesheet — designer-editable.
+   :root vars (--primary, --text, --muted, --rule, --border, --title-size, --body-size)
+   are injected by render_lesson_html.css(). Everything else lives here. */
+
+body{font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text);margin:0;background:#fff}
+.page{max-width:7.1in;margin:0 auto;padding:36pt 24pt;font-size:var(--body-size);line-height:1.55}
+
+/* --- header ------------------------------------------------------------ */
+.hdr{margin-bottom:12pt}
+.eyebrow{color:var(--primary);font-size:9pt;font-weight:700;letter-spacing:1.2pt;text-transform:uppercase}
+.title{color:var(--text);font-size:var(--title-size);font-weight:700;line-height:1.2;letter-spacing:-0.3pt;margin-top:6pt}
+.meta{color:var(--muted);font-size:9pt;margin-top:7pt;line-height:1.5}
+
+/* --- headings ---------------------------------------------------------- */
+.h1{font-size:14pt;font-weight:700;letter-spacing:-0.1pt;border-top:1pt solid var(--rule);
+    padding-top:18pt;margin:24pt 0 12pt;page-break-after:avoid}
+.h2{font-size:12pt;font-weight:700;color:var(--primary);margin:16pt 0 8pt;page-break-after:avoid}
+.h2.phase{display:flex;justify-content:space-between;align-items:baseline}
+.h2 .mins{font-weight:400;font-size:9pt;color:var(--muted)}
+.h3{font-size:10.5pt;font-weight:700;margin:12pt 0 6pt;page-break-after:avoid}
+
+/* --- body -------------------------------------------------------------- */
+p{margin:0 0 8pt}
+.listlabel{margin:10pt 0 2pt}
+ul,ol{margin:0 0 10pt;padding-left:20pt}li{margin:0 0 5pt}
+ul.check{list-style:none;padding-left:4pt}ul.check li:before{content:"\2610  "}
+.instr{color:var(--text);margin:8pt 0 10pt}
+
+/* --- callouts (icon-differentiated, B+W-safe) -------------------------- */
+.co{border:1pt solid var(--border);border-radius:6pt;padding:10pt 12pt;margin:6pt 0 12pt;
+    page-break-inside:avoid}
+.co-label{font-size:9.5pt;margin-bottom:4pt;display:flex;gap:6pt;align-items:baseline}
+.co-icon{font-size:11pt;line-height:1}
+.co.special{border-color:#5BB088}
+.co.task{border-color:#9FB8D8}
+.co.tnote{border-color:#E8C98A}
+.co.snote{border-color:#E8C98A}
+.co.kompetenz{border-color:#7A8CC4;background:#F5F6FB}
+.kb-id{color:var(--muted);font-weight:400;font-size:9pt}
+.kb-quote{font-style:italic;margin:2pt 0 6pt}
+.kb-cite{color:var(--muted);font-size:8pt;margin:0}
+
+/* --- origin marking (herkunftsblock: official RIS vs teacher-supplied docs/) --
+   Left-border accent (like .niveau's tier borders) is a second, color-based signal
+   on top of the icon + label text that already carries the distinction in B+W
+   print. .herkunft-amtlich shares the kompetenz accent (both mean "official,
+   verbatim, cited"); .herkunft-docs gets its own hue so the two are never
+   visually confusable. */
+.co.herkunft-amtlich{border-color:#7A8CC4;border-left:3pt solid #7A8CC4;background:#F5F6FB}
+.co.herkunft-docs{border-color:#B2652E;border-left:3pt solid #B2652E;background:#FBF1E8}
+
+/* --- inline formula images (⟦ABB:...⟧ glyphs embedded in a kompetenzbezug quote) ---
+   Source images are 17px @ 96dpi = 12.75pt at the 10.5pt reference body size, ≈1.214x
+   the type size (matches lesson_common.ABB_HEIGHT_RATIO) — sized off the current
+   font-size in em so the glyph stays proportionate to surrounding text, and vertical-
+   aligned to the text baseline so it reads as part of the sentence, not a floated
+   figure. */
+img.abb{height:1.214em;width:auto;vertical-align:baseline;display:inline-block;margin:0 0.05em}
+.abb-missing{color:#B23A3A;font-style:normal;font-weight:700;white-space:nowrap}
+
+/* --- cross-cutting theme tags (chip row) -------------------------------- */
+.tagrow{margin:6pt 0 10pt;display:flex;flex-wrap:wrap;align-items:center;gap:6pt}
+.tagrow-label{font-weight:700;font-size:9.5pt;margin-right:2pt}
+.tag-chip{display:inline-block;background:#F0F4F2;border:0.8pt solid var(--border);
+          border-radius:10pt;padding:2pt 9pt;font-size:8.5pt;color:var(--text)}
+
+/* --- differentiation tiers (niveau_spalte: unter/auf/über side by side) - */
+.niveau-row{display:flex;gap:14pt;margin:6pt 0 14pt}
+.niveau-row .niveau{flex:1;min-width:0}
+.niveau{border:0.8pt solid var(--border);border-left:3pt solid var(--border);
+        border-radius:6pt;padding:9pt 11pt;page-break-inside:avoid}
+.niveau-unter{border-left-color:#E8C98A}
+.niveau-auf{border-left-color:#5BB088}
+.niveau-ueber{border-left-color:#7A8CC4}
+.niveau-head{margin-bottom:6pt}
+.niveau-label{display:block;font-size:8pt;font-weight:700;letter-spacing:0.6pt;
+              text-transform:uppercase;color:var(--muted)}
+.niveau-titel{display:block;font-size:10pt;font-weight:700;color:var(--text);margin-top:1pt}
+
+/* --- tables ------------------------------------------------------------ */
+table{width:100%;border-collapse:separate;border-spacing:0;margin:4pt 0 14pt;
+      font-size:9pt;line-height:1.45;border:0.6pt solid var(--border);border-radius:6pt;
+      overflow:hidden}
+th,td{border-bottom:0.6pt solid var(--border);border-right:0.6pt solid var(--border);
+      padding:7pt 9pt;text-align:left;vertical-align:top}
+th:last-child,td:last-child{border-right:none}
+tr:last-child td{border-bottom:none}
+tr{page-break-inside:avoid}
+th{background:#F6F8F9;font-weight:700}
+table.headless td:first-child{font-weight:600}
+
+/* --- cards ------------------------------------------------------------- */
+.cards{display:flex;gap:12pt;margin:6pt 0 14pt}
+.card{flex:1;border:0.8pt solid var(--border);border-radius:6pt;padding:10pt 12pt;
+      background:#FAFBFB;page-break-inside:avoid}
+.card-title{font-weight:700;font-size:9.5pt;margin-bottom:4pt}
+.card-body{font-size:9pt}
+
+/* --- worksheet primitives --------------------------------------------- */
+.fillin-row{margin:0 0 10pt}
+.fillin{display:inline-block;border-bottom:0.8pt solid var(--text);height:1.1em;vertical-align:baseline}
+.ans{margin:0 0 14pt}
+.ansline{border-bottom:0.7pt solid #C9CFD4}
+.cols{display:flex;gap:24pt}.cols>div{flex:1;min-width:0}
+
+/* --- registry block types (source_card, number_line) -------------------- */
+.sourcecard{border:0.8pt solid var(--border);border-left:3pt solid var(--primary);
+            border-radius:4pt;padding:9pt 12pt;margin:6pt 0 14pt;page-break-inside:avoid}
+.sourcecard .sc-head{font-size:9.5pt;margin-bottom:5pt}
+.sourcecard .sc-meta{color:var(--muted);font-weight:400}
+.sourcecard .sc-body{font-size:9.5pt;line-height:1.55;white-space:pre-wrap}
+.numberline{margin:10pt 0 18pt;padding:0 8pt}
+.numberline .nl-bar{position:relative;height:28pt;border-top:1.5pt solid var(--text);margin-top:14pt}
+.numberline .nl-tick{position:absolute;top:-6pt;width:0;border-left:1pt solid var(--text);height:10pt}
+.numberline .nl-lab{position:absolute;top:11pt;left:0;transform:translateX(-50%);
+                    font-size:8.5pt;white-space:nowrap}
+.numberline .nl-mark{position:absolute;top:-10pt;width:0;height:0;border-left:5pt solid transparent;
+                     border-right:5pt solid transparent;border-top:8pt solid var(--primary);
+                     transform:translateX(-5pt)}
+.numberline .nl-mlab{position:absolute;top:-22pt;left:0;transform:translateX(-50%);
+                     font-size:8.5pt;font-weight:600;white-space:nowrap;color:var(--primary)}
+
+/* --- misc -------------------------------------------------------------- */
+.pagebreak{page-break-after:always;border:none;margin:0;height:0}
+.footer{color:var(--muted);font-size:8pt;margin-top:20pt}
+
+@media print{.page{padding:0}body{background:#fff}}
+
+/* --- large display tables (K-2 word grids, sort cards) ------------------ */
+table.display-large td{font-size:18pt;font-weight:600;text-align:center;padding:10pt 12pt;letter-spacing:0.5pt}
+</style></head><body><div class="page"><div class="hdr"><div class="eyebrow">2. Klasse Mathematik · Arbeitsblatt</div><div class="title">Wer bekommt mehr?</div></div><p style="margin:6pt 0 22pt">Name: ____________________    Datum: ____________    Partner:in: ____________________</p><div style="page-break-inside:avoid"><div class="h1"><span>Gemeinsamer Einstieg</span></div><div style="page-break-inside:avoid"><div class="co task"><div class="co-label"><span class="co-icon">📌</span><b>Gemeinsam ausprobieren</b></div><p style="margin:0">Gruppe Rot teilt 3 Tafeln Schokolade auf 4 Kinder auf. Gruppe Blau teilt 2 Tafeln auf 3 Kinder auf. Welche Gruppe bekommt mehr pro Kind? Schreibt eine Frage auf, die das sicher klärt.</p></div><div class="ans" style="height:200pt"></div></div></div><div style="page-break-inside:avoid"><div class="h1"><span>Wer bekommt mehr? Bruchvergleich</span></div><div class="co snote"><div class="co-label"><span class="co-icon">✋</span><b>Denk daran</b></div><p style="margin:0">Verwende in jeder Antwort das Wort <b>Anteil</b>. <i>Anteil</i> bedeutet <i>das, was auf ein Kind entfällt</i>.</p></div></div><table><tr><th>Gegenstand</th><th>Gruppe Rot</th><th>Gruppe Blau</th></tr><tr><td>Schokolade</td><td>3 Tafeln für 4 Kinder</td><td>2 Tafeln für 3 Kinder</td></tr><tr><td>Pizza</td><td>5 Stück für 6 Kinder</td><td>3 Stück für 4 Kinder</td></tr><tr><td>Saft</td><td>2 Liter für 5 Kinder</td><td>3 Liter für 8 Kinder</td></tr><tr><td>Kekse</td><td>7 Stück für 8 Kinder</td><td>5 Stück für 6 Kinder</td></tr><tr><td>Äpfel</td><td>—</td><td>4 Stück für 5 Kinder</td></tr></table><div style="page-break-inside:avoid"><p><b>1.</b> <b>Schokolade.</b> Vergleiche 3/4 und 2/3. Welche Gruppe bekommt mehr pro Kind?</p><div class="ans" style="height:200pt"></div></div><div style="page-break-inside:avoid"><p><b>2.</b> <b>Pizza.</b> Vergleiche 5/6 und 3/4. Welche Gruppe bekommt mehr pro Kind?</p><div class="ans" style="height:200pt"></div></div><div style="page-break-inside:avoid"><p><b>3.</b> <b>Saft.</b> Amir sagt, Gruppe Blau bekommt mehr, weil 3 Liter mehr ist als 2 Liter. Stimmst du zu? Nutze die Bruchteile pro Kind für deine Antwort.</p><p>Ich (stimme zu / stimme nicht zu), weil ein Kind in Gruppe Rot __________ Liter und in Gruppe Blau __________ Liter bekommt.</p><div class="ans"><div class="ansline" style="height:40pt"></div><div class="ansline" style="height:40pt"></div><div class="ansline" style="height:40pt"></div><div class="ansline" style="height:40pt"></div><div class="ansline" style="height:40pt"></div></div></div><div style="page-break-inside:avoid"><p><b>4.</b> <b>Kekse.</b> Vergleiche 7/8 und 5/6. (Nicht sicher? Bringe beide Brüche auf einen gemeinsamen Nenner.) Welche Gruppe bekommt mehr pro Kind?</p><div class="ans" style="height:200pt"></div></div><div style="page-break-inside:avoid"><p><b>5.</b> <b>Äpfel.</b> Finde den Anteil pro Kind für Gruppe Blau UND wie viele Kinder sich einen Apfel teilen. Welche Angabe hilft einer Familie beim Einkaufen, und was sagt die andere aus?</p><div class="ans" style="height:200pt"></div></div><div style="page-break-inside:avoid"><div class="h1"><span>Zeig, was du kannst</span></div><div style="page-break-inside:avoid"><div class="co task"><div class="co-label"><span class="co-icon">📌</span><b>Zeig, was du kannst</b></div><p style="margin:0">Gruppe Grün teilt 5 Muffins auf 6 Kinder auf. Gruppe Gelb teilt 4 Muffins auf 5 Kinder auf. Mia sagt, Gruppe Grün bekommt mehr, weil 5 mehr ist als 4. Vergleiche die Anteile pro Kind. Wer hat recht, und warum? Verwende in deiner Antwort das Wort <b>Anteil</b>.</p></div><div class="ans"><div class="ansline" style="height:40pt"></div><div class="ansline" style="height:40pt"></div><div class="ansline" style="height:40pt"></div><div class="ansline" style="height:40pt"></div><div class="ansline" style="height:40pt"></div></div></div></div><div class="footer">Konsolidierter RIS-Text, unverbindliche Fassung. Rechtsverbindlich ist die im Bundesgesetzblatt (BGBl.) kundgemachte Fassung. Ohne Gewähr: automatisiert erstellt, vor dem Einsatz fachlich prüfen.</div></div></body></html>

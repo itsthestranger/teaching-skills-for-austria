@@ -1,0 +1,63 @@
+# Example output
+
+Three documents as the plugin renders them, so you can see what comes out without installing
+anything:
+
+| File | |
+|---|---|
+| [`unterrichtsplanung.html`](unterrichtsplanung.html) | the lesson plan, for the teacher |
+| [`schueler_material.html`](schueler_material.html) | the worksheet, for the class |
+| [`beobachtungsbogen.html`](beobachtungsbogen.html) | the observation sheet, for the teacher |
+
+GitHub shows `.html` files as source. Download them, or open the raw file in a browser, to see them
+laid out.
+
+**What these are, exactly.** They are rendered from `example_lesson.json`, the worked example that
+ships with the skill — not captured from a live session. So they show the document format, the
+provenance binding and the tone faithfully, but they are not a sample of what a model produced on
+any particular day. Real output varies with the request.
+
+Regenerate them with:
+
+```bash
+python plugin/skills/at-unterrichtsplanung/scripts/render_documents.py \
+  plugin/skills/at-unterrichtsplanung/references/example_lesson.json \
+  --format html --outdir examples/
+```
+
+## The part worth looking at
+
+Every competence in a generated document is quoted from the regulation and carries where it came
+from. This is the top of the lesson plan, verbatim:
+
+> **⭐ Lehrplan Mathematik, 2. Klasse - Bruchrechnung — Angestrebter Standard**
+>
+> Schüler:innen verstehen Brüche als Anteile eines Ganzen, bilden gleichwertige Brüche durch
+> Erweitern und Kürzen und vergleichen Brüche miteinander.
+>
+> **§ Kompetenzbezug** `AT.LP23.SEK1.M.ZAHLEN.K2.01`
+>
+> „Die Schülerinnen und Schüler können Brüche als Anteile eines Ganzen deuten, gleichwertige Brüche
+> durch Erweitern und Kürzen bilden und Brüche der Größe nach vergleichen und ordnen.“
+>
+> Quelle: Lehrpläne der Mittelschulen, ACHTER TEIL, BGBl. II Nr. 185/2012 idF BGBl. II Nr. 178/2025
+> (NOR: NOR40271471; Stand: 2026-07-27)
+
+The quoted sentence is the competence as the curriculum states it, not a paraphrase. The source line
+underneath is what makes it checkable: the section of the regulation, the *Bundesgesetzblatt*
+citation, the RIS record number and the date the text was retrieved.
+
+Material of your own is kept visibly apart from that. In the same document:
+
+> **📁 Lehrkraft-Material (nicht amtlich)**
+>
+> Bruchstreifen falten: Papierstreifen so oft falten, wie der Nenner sagt, und so viele Teile
+> einfärben, wie der Zähler sagt.
+>
+> Herkunft: `docs/mathematik/K2/bruch_merkblatt.md`
+
+And every document ends with the same footer:
+
+> Konsolidierter RIS-Text, unverbindliche Fassung. Rechtsverbindlich ist die im Bundesgesetzblatt
+> (BGBl.) kundgemachte Fassung. Ohne Gewähr: automatisiert erstellt, vor dem Einsatz fachlich
+> prüfen.
