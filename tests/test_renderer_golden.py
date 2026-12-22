@@ -26,6 +26,7 @@ AUSTRIAN_BLOCK_TYPES = frozenset({
     "uebergreifende_themen_tag",
     "niveau_spalte",
     "herkunftsblock",
+    "ki_einsatz",
 })
 SYNCED_RENDERER_FILES = (
     "lesson_common.py",
@@ -112,7 +113,7 @@ def test_fixtures_cover_all_austrian_block_types() -> None:
         case.skill: _block_types(json.loads(case.fixture.read_text(encoding="utf-8")))
         for case in CASES
     }
-    assert {"kompetenzbezug", "uebergreifende_themen_tag", "herkunftsblock"} <= (
+    assert {"kompetenzbezug", "uebergreifende_themen_tag", "herkunftsblock", "ki_einsatz"} <= (
         types_by_skill["at-unterrichtsplanung"]
     )
     assert AUSTRIAN_BLOCK_TYPES <= types_by_skill["at-differenzierung"]

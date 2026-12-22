@@ -27,7 +27,7 @@ from lesson_common import (  # noqa: E402
     md_tokens, workspace_height, label_text, label_sep, table_row_height, preamble_blocks,
     coerce_headers, coerce_rows, kompetenz_citation, resolve_niveau_kind, resolve_herkunft,
     split_abbildungen, resolve_abbildung_path, abbildung_missing_marker, ABB_HEIGHT_RATIO,
-    render_with_abbildungen, DEFAULT_FOOTER_NOTE,
+    render_with_abbildungen, DEFAULT_FOOTER_NOTE, resolve_ki_einsatz, KI_ICON, KI_LABEL,
 )
 
 try:
@@ -583,6 +583,27 @@ def _emit_herkunftsblock(doc, blk, theme):
     doc.add_paragraph(style="LC Spacer")
 
 
+def _emit_ki_einsatz(doc, blk, theme):
+    """Per-task AI-use rule (KI-Strategie, Perspektive 6): icon + bold label + rule text,
+    then the permitted steps as bullets. Plain paragraphs rather than a callout box — it
+    sits next to every task and must not outweigh the task itself. Never more permissive
+    than written: resolve_ki_einsatz() maps anything missing or unknown to "ohne KI"."""
+    _regel, text, schritte, doku = resolve_ki_einsatz(blk)
+    p = doc.add_paragraph()
+    p.add_run(KI_ICON + "  ")
+    p.add_run(f"{KI_LABEL}: ").bold = True
+    add_md(p, text)
+    for s in schritte:
+        add_md(doc.add_paragraph(style="List Bullet"), s)
+    if blk.get("hinweis"):
+        add_md(doc.add_paragraph(), str(blk["hinweis"]))
+    if doku:
+        r = doc.add_paragraph().add_run(doku)
+        r.italic = True
+        r.font.size = Pt(8.5)
+        r.font.color.rgb = _hex_rgb(theme.safe("muted"))
+
+
 def _emit_source_card(doc, blk, theme):
     head = " · ".join(str(blk.get(k))
                       for k in ("title", "author", "date", "origin") if blk.get(k))
@@ -751,6 +772,7 @@ _EMITTERS = {
     "uebergreifende_themen_tag": _emit_themen_tags,
     "niveau_spalte": _emit_niveau_spalte,
     "herkunftsblock": _emit_herkunftsblock,
+    "ki_einsatz": _emit_ki_einsatz,
 }
 
 

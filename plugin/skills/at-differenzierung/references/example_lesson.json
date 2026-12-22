@@ -105,6 +105,10 @@
                   "titel": "Grundlagen festigen",
                   "blocks": [
                     {
+                      "type": "ki_einsatz",
+                      "regel": "nicht"
+                    },
+                    {
                       "type": "group",
                       "blocks": [
                         {
@@ -130,6 +134,10 @@
                   "label": "auf",
                   "titel": "Standard",
                   "blocks": [
+                    {
+                      "type": "ki_einsatz",
+                      "regel": "nicht"
+                    },
                     {
                       "type": "from_shared",
                       "key": "basisaufgabe"
@@ -157,6 +165,14 @@
                   "label": "über",
                   "titel": "Vertiefung",
                   "blocks": [
+                    {
+                      "type": "ki_einsatz",
+                      "regel": "arbeitsschritte",
+                      "arbeitsschritte": [
+                        "Die fertige eigene Reihung mit einer KI-Erklärung vergleichen und Unterschiede begründen"
+                      ],
+                      "hinweis": "Erst nach der eigenen Lösung, und nur mit einer für die Schule freigegebenen Anwendung."
+                    },
                     {
                       "type": "paragraph",
                       "text": "Vergleiche drei Brüche mit unterschiedlichen Nennern gleichzeitig und ordne sie der Größe nach."

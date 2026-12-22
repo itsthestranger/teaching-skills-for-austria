@@ -162,6 +162,11 @@
           "text": "Stimmt Mia zu, weil 5 > 4, oder vergleicht nur die Kinderzahl, ohne einen Anteil pro Kind zu berechnen."
         }
       ]
+    },
+    "ki_regel": {
+      "type": "ki_einsatz",
+      "regel": "nicht",
+      "hinweis": "Brüche vergleichen ist eine Grundkompetenz. Sie wird ohne KI aufgebaut."
     }
   },
   "documents": [
@@ -344,6 +349,10 @@
               "minutes": 15
             },
             {
+              "type": "from_shared",
+              "key": "ki_regel"
+            },
+            {
               "type": "paragraph",
               "text": "Zweiergruppen bearbeiten die fünf Vergleichsaufgaben. Jede Antwort verwendet das Wort 'Anteil'. Hinweiskarten liegen umgedreht auf jedem Tisch."
             },
@@ -453,6 +462,10 @@
             },
             {
               "type": "from_shared",
+              "key": "ki_regel"
+            },
+            {
+              "type": "from_shared",
               "key": "exit_ticket"
             },
             {
@@ -482,6 +495,11 @@
               "type": "labeled",
               "label": "Die 10-minütige Besprechung schützen",
               "text": "Genau hier verbindet sich der Bruchstreifen mit der Nenner-Abkürzung, und 'Anteil pro Kind' festigt sich."
+            },
+            {
+              "type": "labeled",
+              "label": "Die KI-Regel vorab ansagen",
+              "text": "Vor der Erarbeitung sagen, dass Arbeitsblatt und Abschlussfrage ohne KI bearbeitet werden. Die Regel steht auch auf dem Arbeitsblatt."
             }
           ]
         }
@@ -517,6 +535,10 @@
         {
           "heading": "Wer bekommt mehr? Bruchvergleich",
           "blocks": [
+            {
+              "type": "from_shared",
+              "key": "ki_regel"
+            },
             {
               "type": "callout",
               "kind": "student-note",
@@ -602,6 +624,10 @@
         {
           "heading": "Zeig, was du kannst",
           "blocks": [
+            {
+              "type": "from_shared",
+              "key": "ki_regel"
+            },
             {
               "type": "group",
               "blocks": [

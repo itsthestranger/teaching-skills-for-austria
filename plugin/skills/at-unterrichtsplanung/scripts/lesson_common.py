@@ -499,7 +499,7 @@ def expand_document(data: dict, audience: str = "teacher") -> dict:
 DEFAULT_FOOTER_NOTE = (
     "Konsolidierter RIS-Text, unverbindliche Fassung. Rechtsverbindlich ist die im "
     "Bundesgesetzblatt (BGBl.) kundgemachte Fassung. "
-    "Ohne Gewähr: automatisiert erstellt, vor dem Einsatz fachlich prüfen."
+    "Ohne Gewähr: KI-generierter Entwurf, vor dem Einsatz fachlich prüfen."
 )
 
 DEFAULT_THEME = {
@@ -868,6 +868,49 @@ def resolve_herkunft(blk: dict) -> tuple[bool, str, str, str, str]:
     amtlich = blk.get("amtlich") is True
     return (amtlich, HERKUNFT_LABEL[amtlich], HERKUNFT_ICON[amtlich],
             HERKUNFT_SLUG[amtlich], HERKUNFT_ACCENT[amtlich])
+
+
+# ============================================================================
+# AI-use rule per task (ki_einsatz) — the decision the KI-Strategie für Österreichs
+# Schulen (BMB 2026, Perspektive 6) asks the teacher to make before a task and to make
+# transparent to the class: AI "nicht, unterstützend oder für bestimmte Arbeitsschritte".
+# Three values, nothing else. Wherever the value is missing, unknown, or names
+# Arbeitsschritte without listing any, the block renders as the strictest rule ("ohne
+# KI") — a worksheet must never grant more AI use than the author actually wrote down,
+# the same "never default to the permissive reading" principle as resolve_herkunft().
+# pruefe_verankerung.py reports those cases as violations, so the fallback is a print
+# safety net, not a silent repair.
+# ============================================================================
+
+KI_REGELN = ("nicht", "unterstuetzend", "arbeitsschritte")
+KI_ICON = "\U0001F916"  # robot face; the label text carries the meaning in B+W print
+KI_LABEL = "KI-Einsatz"
+KI_TEXT = {
+    "nicht": "Ohne KI. Hier wird ohne KI-Werkzeuge gearbeitet.",
+    "unterstuetzend": ("KI unterstützend erlaubt: für Rückfragen, Hinweise oder zum "
+                       "Überprüfen. Die Lösung entsteht selbst."),
+    "arbeitsschritte": "KI nur für diese Arbeitsschritte:",
+}
+KI_DOKUMENTIEREN = "KI-Einsatz dokumentieren und den eigenen Beitrag erläutern."
+
+
+def resolve_ki_einsatz(blk: dict) -> tuple[str, str, list[str], str]:
+    """Resolve a `ki_einsatz` block to (regel, text, arbeitsschritte, dokumentieren).
+
+    `regel` is always one of KI_REGELN. `arbeitsschritte` is non-empty only for
+    "arbeitsschritte", and only a real list of non-empty strings counts. `dokumentieren`
+    is the reminder that learners document their AI use (Perspektive 6), present exactly
+    when some AI use is allowed."""
+    regel = str(blk.get("regel") or "").strip().lower()
+    roh = blk.get("arbeitsschritte")
+    schritte = [s.strip() for s in (roh if isinstance(roh, list) else [])
+                if isinstance(s, str) and s.strip()]
+    if regel not in KI_REGELN or (regel == "arbeitsschritte" and not schritte):
+        regel = "nicht"
+    if regel != "arbeitsschritte":
+        schritte = []
+    doku = "" if regel == "nicht" else KI_DOKUMENTIEREN
+    return regel, KI_TEXT[regel], schritte, doku
 
 
 # ============================================================================

@@ -59,5 +59,5 @@ Material of your own is kept visibly apart from that. In the same document:
 And every document ends with the same footer:
 
 > Konsolidierter RIS-Text, unverbindliche Fassung. Rechtsverbindlich ist die im Bundesgesetzblatt
-> (BGBl.) kundgemachte Fassung. Ohne Gewähr: automatisiert erstellt, vor dem Einsatz fachlich
+> (BGBl.) kundgemachte Fassung. Ohne Gewähr: KI-generierter Entwurf, vor dem Einsatz fachlich
 > prüfen.

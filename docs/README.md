@@ -80,6 +80,24 @@ verdrängt. Passen mehr Ihrer Dateien zur Anfrage, als die Grenzen zulassen, wer
 einschlägigsten behalten (zuerst ausdrückliche Bindung, dann Fach, dann Stufe) und der Rest bleibt
 außen vor — nie stillschweigend, sondern immer ausgewiesen.
 
+## Datenschutz und Urheberrecht
+
+Was in diesem Ordner liegt, liest das KI-System, mit dem Sie arbeiten. Die KI-Strategie für
+Österreichs Schulen (BMB 2026, Abschnitt 2.3) nennt dafür zwei Regeln, die hier gelten:
+
+- **Keine personenbezogenen Daten von Schüler:innen.** Keine Namen mit Noten, Beurteilungen,
+  Förderbedarf oder Gesundheitsangaben, keine Klassenlisten, keine Elternkorrespondenz. Besondere
+  Datenkategorien (z. B. Gesundheit, Herkunft, Religion) sind laut Strategie überhaupt nicht mit KI
+  zu verarbeiten. Wenn ein Beispiel ohne Personenbezug genügt — und für Unterrichtsmaterial genügt
+  es fast immer —, verwenden Sie anonymisierte oder erfundene Beispiele.
+- **Keine geschützten Werke Dritter ohne Nutzungsrecht.** Ein eingescanntes Schulbuchkapitel oder
+  ein fremdes Arbeitsblatt hochzuladen, kann eine urheberrechtlich relevante Vervielfältigung sein;
+  dass es technisch möglich ist, macht es nicht zulässig. Ihr eigenes Material ist unproblematisch.
+
+Das Plugin prüft Ihre Dateien nicht auf diese Punkte; die Verantwortung liegt bei Ihnen. Fällt der
+Skill beim Lesen auf, dass eine Datei personenbezogene Daten zu enthalten scheint, übernimmt er
+diese nicht in die erzeugten Dokumente und weist Sie darauf hin.
+
 ## Nie amtlich
 
 Nichts aus `docs/` wird je als amtlicher Lehrplantext ausgegeben. Es ist immer klar als Ihr eigenes,
