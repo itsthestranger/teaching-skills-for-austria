@@ -89,6 +89,8 @@ def main() -> int:
     ap.add_argument("--only", nargs="*", default=None,
                     help="document ids to render (default: all)")
     ap.add_argument("--outdir", default=".")
+    ap.add_argument("--prefix", default="",
+                    help="put before every file name, e.g. bauernmarkt_b_")
     args = ap.parse_args()
 
     source = json.loads(Path(args.input).read_text(encoding="utf-8"))
@@ -108,6 +110,7 @@ def main() -> int:
         doc_id = re.sub(r"[^A-Za-z0-9_\-]", "_", Path(doc_id_raw).name) or f"document_{i + 1}"
         if args.only and doc_id_raw not in args.only and doc_id not in args.only:
             continue
+        doc_id = re.sub(r"[^\w\-]", "_", args.prefix) + doc_id
         full = build_doc(source, doc)
         # The HTML twin always ships — docx is the teacher deliverable, html is its
         # always-available preview. Rendering docx alone leaves the twin missing, so

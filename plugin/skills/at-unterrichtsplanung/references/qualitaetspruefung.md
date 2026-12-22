@@ -1,6 +1,6 @@
 # Qualitätsprüfung vor der Ausgabe
 
-Gilt für beide Skills und ist Pflicht, sobald ein Schüler:innen-Dokument entsteht. Ohne
+Gilt für alle Skills und ist Pflicht, sobald ein Schüler:innen-Dokument entsteht. Ohne
 Schüler:innen-Dokument entfallen die Schritte A und B, Schritt C bleibt.
 
 Der Grund: Ein Plan kann amtlich richtig verankert sein und trotzdem eine falsche Lösung, eine

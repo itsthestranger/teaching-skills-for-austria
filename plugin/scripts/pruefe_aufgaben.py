@@ -845,7 +845,8 @@ def _z(wert: Any) -> str:
 
 def _mit_label(block: dict, text: str) -> str:
     label = _z(block.get("label")).rstrip(":")
-    return f"{label}: {text}" if label and text else label or text
+    trenner = ": " if re.search(r"\w", label) else " "  # "★" braucht keinen Doppelpunkt
+    return f"{label}{trenner}{text}" if label and text else label or text
 
 
 def _zeile(zellen: list) -> str:

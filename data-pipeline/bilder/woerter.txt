@@ -60,7 +60,7 @@ E001 | Esel | der | Esel
 1F41F | Fisch | der | Fische
 1F433 | Wal | der | Wale
 1F42C | Delfin | der | Delfine
-1F9AD | Robbe | die | Robben
+1F9AD | Robbe | die | Robben | Seehund
 1F988 | Hai | der | Haie
 1F419 | Krake | der | Kraken | Tintenfisch
 1FABC | Qualle | die | Quallen
@@ -96,7 +96,7 @@ E001 | Esel | der | Esel
 1F341 | Ahornblatt | das | Ahornblätter | Herbst
 1F342 | Laub | das | - | Blatt Herbst Blätter
 1F343 | Blatt | das | Blätter | Wind
-1F344 | Pilz | der | Pilze | Schwammerl
+1F344 | Pilz | der | Pilze | Schwammerl Fliegenpilz
 1F335 | Kaktus | der | Kakteen
 1F334 | Palme | die | Palmen
 1F33E | Getreide | das | - | Ähre Weizen
@@ -105,7 +105,6 @@ E001 | Esel | der | Esel
 1F337 | Tulpe | die | Tulpen
 1F339 | Rose | die | Rosen
 1F33C | Blume | die | Blumen | Blüte
-E002 | Mohnblume | die | Mohnblumen | Klatschmohn
 1F490 | Blumenstrauß | der | Blumensträuße
 1FAA8 | Stein | der | Steine
 1FAB5 | Holz | das | - | Baumstamm
@@ -143,7 +142,7 @@ E002 | Mohnblume | die | Mohnblumen | Klatschmohn
 1F349 | Wassermelone | die | Wassermelonen
 1F347 | Weintrauben | die | -
 1F353 | Erdbeere | die | Erdbeeren
-1FAD0 | Heidelbeeren | die | -
+1FAD0 | Heidelbeeren | die | - | Schwarzbeeren
 1F352 | Kirschen | die | -
 1F351 | Pfirsich | der | Pfirsiche
 1F34D | Ananas | die | Ananas
@@ -163,7 +162,7 @@ E002 | Mohnblume | die | Mohnblumen | Klatschmohn
 1FADB | Erbsen | die | -
 1FAD8 | Bohnen | die | -
 1F346 | Melanzani | die | Melanzani | Aubergine
-1F383 | Kürbis | der | Kürbisse | Halloween
+1F383 | Halloweenkürbis | der | Halloweenkürbisse | Halloween Kürbis
 ## essen
 E0CA | Brot | das | Brote
 1F950 | Kipferl | das | Kipferl | Croissant
@@ -196,12 +195,12 @@ E0CA | Brot | das | Brote
 1F37D | Teller | der | Teller | Besteck essen
 1F374 | Besteck | das | Bestecke | Gabel Messer
 1F944 | Löffel | der | Löffel
-1F52A | Küchenmesser | das | Küchenmesser | Messer
+1F52A | Messer | das | Messer | Küchenmesser Besteck
 ## schule
 1F3EB | Schule | die | Schulen
 1F392 | Rucksack | der | Rucksäcke
 270F | Bleistift | der | Bleistifte | Stift schreiben
-1F58A | Kugelschreiber | der | Kugelschreiber
+1F58A | Kugelschreiber | der | Kugelschreiber | Kuli
 1F58B | Füllfeder | die | Füllfedern | Füller
 1F58C | Pinsel | der | Pinsel | malen
 1F58D | Wachsmalstift | der | Wachsmalstifte | Buntstift
@@ -263,7 +262,8 @@ E345 | Spaten | der | Spaten | Schaufel
 1F457 | Kleid | das | Kleider
 1F9E5 | Mantel | der | Mäntel | Jacke
 1F9E3 | Schal | der | Schals
-1F9E4 | Handschuhe | die | -
+1F9E4 | Fäustlinge | die | - | Handschuhe
+E342 | Handschuhe | die | - | Gartenhandschuhe
 1F9E6 | Socken | die | -
 1F9E2 | Kappe | die | Kappen
 1F452 | Hut | der | Hüte
@@ -277,7 +277,7 @@ E345 | Spaten | der | Spaten | Schaufel
 1F441 | Auge | das | Augen
 1F442 | Ohr | das | Ohren
 1F443 | Nase | die | Nasen
-1F444 | Mund | der | Münder
+1F444 | Mund | der | Münder | Lippen
 1F445 | Zunge | die | Zungen
 1F9B7 | Zahn | der | Zähne
 1F9B4 | Knochen | der | Knochen
@@ -294,7 +294,7 @@ E140 | Verbandskasten | der | Verbandskästen | Erste Hilfe
 1F466 | Bub | der | Buben | Junge
 1F467 | Mädchen | das | Mädchen
 1F9D2 | Kind | das | Kinder
-1F468 | Mann | der | Männer
+1F9D4 | Mann | der | Männer | Bart
 1F469 | Frau | die | Frauen
 1F475 | Oma | die | Omas | Großmutter
 1F474 | Opa | der | Opas | Großvater
@@ -367,7 +367,7 @@ E140 | Verbandskasten | der | Verbandskästen | Erste Hilfe
 1F3ED | Fabrik | die | Fabriken
 1F3EA | Geschäft | das | Geschäfte | Supermarkt
 1F3E2 | Bürogebäude | das | Bürogebäude | Haus Hochhaus Wohnhaus
-26F2 | Brunnen | der | Brunnen
+26F2 | Brunnen | der | Brunnen | Springbrunnen
 26FA | Zelt | das | Zelte
 1F6DD | Rutsche | die | Rutschen | Spielplatz
 1F3A1 | Riesenrad | das | Riesenräder | Prater
@@ -396,6 +396,7 @@ E140 | Verbandskasten | der | Verbandskästen | Erste Hilfe
 1F3B9 | Klavier | das | Klaviere
 1F3B5 | Note | die | Noten | Musik
 1F3C6 | Pokal | der | Pokale
+1F3A3 | Angel | die | Angeln | fischen
 1F4F7 | Kamera | die | Kameras | Fotoapparat
 1FA99 | Münze | die | Münzen | Geld
 1F4B6 | Geldschein | der | Geldscheine | Euro
@@ -409,8 +410,6 @@ E140 | Verbandskasten | der | Verbandskästen | Erste Hilfe
 1F6C0 | baden
 1F938 | turnen | | | Rad schlagen
 1F9D7 | klettern
-1F3A3 | Angel | die | Angeln | fischen
-E342 | Gartenhandschuhe | die | -
 # Own drawings (data-pipeline/bilder/eigene/), Apache-2.0 like the project
 ## eigene
 eigen:tisch | Tisch | der | Tische | zuhause
@@ -424,6 +423,7 @@ eigen:radiergummi | Radiergummi | der | Radiergummis | schule
 eigen:federpennal | Federpennal | das | Federpennale | Federschachtel Mäppchen schule
 eigen:tasse | Tasse | die | Tassen | Häferl essen
 eigen:glas | Glas | das | Gläser | trinken Wasser essen
+eigen:kuerbis | Kürbis | der | Kürbisse | gemüse
 eigen:gabel | Gabel | die | Gabeln | Besteck essen
 eigen:semmel | Semmel | die | Semmeln | Brötchen Gebäck essen
 eigen:haube | Haube | die | Hauben | Mütze Winter kleidung

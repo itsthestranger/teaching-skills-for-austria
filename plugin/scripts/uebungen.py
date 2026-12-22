@@ -576,6 +576,9 @@ def t_schriftlich(p: dict, ctx: Kontext) -> dict:
     ueber = _wahl(p, "uebertrag", None, (None, True, False))
     rest = _wahl(p, "rest", False, (True, False))
     _soll(ueber is None or op in "+-", "„uebertrag“ gilt nur für + und -.")
+    lage = _wahl(p, "teilprodukte", None, (None, "multiplikator", "faktor", "einer", "null"))
+    _soll(lage is None or (op == "·" and stellen[1] > 1),
+          "„teilprodukte“ gilt nur für · mit mehrstelligem Multiplikator.")
     _soll(not rest or op == ":", "„rest“ gilt nur für die Operation „:“.")
     if op == "-":
         _soll(stellen[0] >= stellen[1], "Bei - braucht die erste Zahl mindestens so viele Stellen.")
@@ -616,7 +619,8 @@ def t_schriftlich(p: dict, ctx: Kontext) -> dict:
     aufgaben, ergebnisse, pruefung, zahlenliste = [], [], [], []
     for i, k in enumerate(keys):
         z = pool[k]
-        aufgaben.append({"operation": op, "zahlen": z, "loesung": False})
+        aufgaben.append({"operation": op, "zahlen": z, "loesung": False,
+                         **({"teilprodukte": lage} if lage else {})})
         if op == ":":
             q, r = divmod(z[0], z[1])
             ergebnisse.append(f"{chr(97 + i % 26)}) {q}" + (f" Rest {r}" if r else ""))
@@ -642,7 +646,7 @@ def t_schriftlich(p: dict, ctx: Kontext) -> dict:
                           "aufgaben": [{**a, "loesung": True} for a in teil]})
     wort = {"+": "Addiere", "-": "Subtrahiere", "·": "Multipliziere", ":": "Dividiere"}[op]
     text = ",   ".join(ergebnisse)
-    if op == "·" and stellen[1] > 1:
+    if op == "·" and stellen[1] > 1 and lage is None:
         text += ". Wo die Teilprodukte stehen, ist je nach Schulbuch verschieden."
     return _ergebnis(bloecke, text, auftrag=f"{wort} schriftlich.",
                      visual=loesungen, zahlen=zahlenliste, pruefung=pruefung)
@@ -1066,7 +1070,7 @@ TYPEN = {
     "zahlenmauer": (t_zahlenmauer, "stufen bis anzahl schwierigkeit"),
     "rechendreieck": (t_rechendreieck, "bis anzahl schwierigkeit"),
     "zahlenfolge": (t_zahlenfolge, "anzahl bis schritte richtung"),
-    "schriftlich": (t_schriftlich, "operation stellen anzahl uebertrag rest spalten"),
+    "schriftlich": (t_schriftlich, "operation stellen anzahl uebertrag rest teilprodukte spalten"),
     "uhr": (t_uhr, "genauigkeit anzahl modus"),
     "brueche": (t_brueche, "art nenner_bis anzahl spalten gleichnamig"),
     "wortgitter": (t_wortgitter, "woerter groesse richtungen"),

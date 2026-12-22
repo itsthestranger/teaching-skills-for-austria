@@ -145,3 +145,22 @@ def test_fixture_docx_matches_byte_stable_golden(case: RendererCase, tmp_path: P
         assert first[document_id] == expected, (
             f"{case.skill}/{document_id}.docx differs from its golden file"
         )
+
+
+def test_property_elements_are_in_schema_order() -> None:
+    """Word, unlike LibreOffice, may drop or reject a property at the wrong position."""
+    from docx import Document
+    from docx.oxml.ns import qn
+
+    sys.path.insert(0, str(CASES[0].renderer.parent))
+    from render_lesson_docx import _CHILD_ORDER
+
+    checked = 0
+    for path in GOLDEN_ROOT.rglob("*.docx"):
+        for tag, order in _CHILD_ORDER.items():
+            for el in Document(str(path)).element.iter(qn(f"w:{tag}")):
+                names = [child.tag.split("}")[-1] for child in el]
+                assert set(names) <= set(order), (path.name, tag, names)
+                assert names == sorted(names, key=order.get), (path.name, tag, names)
+                checked += 1
+    assert checked > 500

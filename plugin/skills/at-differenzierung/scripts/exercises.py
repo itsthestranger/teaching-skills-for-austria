@@ -230,6 +230,13 @@ def _uhr(blk: dict, width: float):
 
 # ---- schriftliches Rechnen ---------------------------------------------------------------
 
+# "multiplikator": highest place first, each product ends under its digit of the multiplier.
+# "faktor": highest place first, the first product ends under the first factor.
+# "einer": ones first, each product ends under its digit of the multiplier.
+# "null": highest place first, the empty places filled with zeros.
+TEILPRODUKTE = ("multiplikator", "faktor", "einer", "null")
+
+
 def _rechnung(task: dict) -> tuple:
     """(cells {(column, row): (char, is_answer)}, rules [(row, from, to)], columns, rows)."""
     op = task.get("operation")
@@ -264,17 +271,29 @@ def _rechnung(task: dict) -> tuple:
     x, y = str(nums[0]), str(nums[1])
     if op == "·":
         _need(nums[1] > 0, "Multiplikator muss größer als 0 sein")
-        write(f"{x}·{y}", 0, len(x) + len(y))
-        cols = len(x) + len(y) + 1
-        rules.append((1, 0, cols))
+        # Where the partial products of a multi-digit multiplier end differs between schoolbooks.
+        art = task.get("teilprodukte", "multiplikator")
+        _need(art in TEILPRODUKTE, "„teilprodukte“ ist " + ", ".join(TEILPRODUKTE))
+        # Under the first factor the products start one column further left than the task.
+        left = 1 if art == "faktor" and len(y) > 1 else 0
+        write(f"{x}·{y}", 0, left + len(x) + len(y))
+        cols = left + len(x) + len(y) + 1
+        rules.append((1, left, cols))
         if len(y) == 1:
             write(str(nums[0] * nums[1]), 1, cols - 1, True)
             return cells, rules, cols, 2
-        for i, d in enumerate(y):
-            write(str(nums[0] * int(d)), 1 + i, len(x) + 1 + i, True)
+        first = left + len(x) + (1 if art != "faktor" else -1)
+        ends = [first + i for i in range(len(y))]
+        order = list(zip(y, ends))
+        if art == "einer":
+            order.reverse()
+        for i, (d, end) in enumerate(order):
+            if art == "null":
+                d, end = d + "0" * (ends[-1] - end), ends[-1]
+            write(str(nums[0] * int(d)), 1 + i, end, True)
         last = len(y) + 1  # free row for the carried digits
         rules.append((last + 1, 0, cols))
-        write(str(nums[0] * nums[1]), last + 1, cols - 1, True)
+        write(str(nums[0] * nums[1]), last + 1, ends[-1], True)
         return cells, rules, cols, last + 2
     divisor = nums[1]
     _need(divisor > 0, "Division durch null")

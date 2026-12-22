@@ -56,8 +56,9 @@ Material of your own is kept visibly apart from that. In the same document:
 >
 > Herkunft: `docs/mathematik/K2/bruch_merkblatt.md`
 
-And every document for the teacher ends with the same footer (the worksheet only says *Mit KI
-erstellt.*, "made with AI"):
+And every document for the teacher that comes with curriculum text ends with the same footer (the
+worksheet only says *Mit KI erstellt.*, "made with AI", and an answer key without such text leaves
+out the first two sentences):
 
 > Konsolidierter RIS-Text, unverbindliche Fassung. Rechtsverbindlich ist die im Bundesgesetzblatt
 > (BGBl.) kundgemachte Fassung. Ohne Gewähr: KI-generierter Entwurf, vor dem Einsatz fachlich

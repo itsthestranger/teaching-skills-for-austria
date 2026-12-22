@@ -1,4 +1,4 @@
 <svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
-<g id="color"><path fill="#61b2e4" d="M17 8 H55 C57 8 58 9 58 11 V61 C58 63 57 64 55 64 H17 Z"/><path fill="#1e50a0" d="M12 8 H20 V64 H12 Z"/><path fill="#ffffff" d="M27 17 H51 V33 H27 Z"/></g>
-<g id="line" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8 H55 C57 8 58 9 58 11 V61 C58 63 57 64 55 64 H12 Z"/><path d="M20 8 V64"/><path d="M27 17 H51 V33 H27 Z"/><path d="M31 23 H47"/><path d="M31 28 H42"/></g>
+<g id="color"><path fill="#ffffff" d="M12 62 L16 68 H62 V14 L56 6 V48 L43 62 Z"/><path fill="#61b2e4" d="M12 6 H56 V48 L43 62 H12 Z"/><path fill="#ffffff" d="M56 48 L43 62 V48 Z"/><path fill="#ffffff" d="M20 14 H48 V30 H20 Z"/></g>
+<g id="line" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 62 L16 68 H62 V14 L56 6 V48 L43 62 Z"/><path d="M12 6 H56 V48 L43 62 H12 Z"/><path d="M56 48 L43 62 V48 Z"/><path d="M59 10 V52 L47 65 H14"/><path d="M20 14 H48 V30 H20 Z"/><path d="M24 20 H44 M24 25 H37"/><path d="M9 16 H15 M9 48 H15"/></g>
 </svg>

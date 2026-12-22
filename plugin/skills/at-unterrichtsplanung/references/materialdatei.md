@@ -1,6 +1,6 @@
 # Aufbau der Materialdatei
 
-Gilt für beide Skills (`lesson.json`, `differenzierung.json`). Ein vollständiges Beispiel ist
+Gilt für alle Skills (`lesson.json`, `differenzierung.json`, …). Ein vollständiges Beispiel ist
 `example_lesson.json` in diesem Ordner, für differenziertes Material (`niveau_spalte`) der in
 `plugin/skills/at-differenzierung/references/`: als Muster für den Aufbau verwenden, nicht für Inhalte.
 

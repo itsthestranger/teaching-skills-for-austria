@@ -8,7 +8,8 @@ description: >
   Wiederholen oder Festigen, ein Lernspiel aus Karten oder Bildmaterial zum Deutschlernen will. Diese
   Skill VOR jeder Rückfrage laden. NICHT für eine ganze Unterrichtsstunde oder Einheit (dafür
   at-unterrichtsplanung), nicht für das Differenzieren einer bestehenden Einheit (dafür
-  at-differenzierung), nicht für Beurteilung, Schularbeit oder Test.
+  at-differenzierung), nicht für das Ändern eines
+  vorhandenen Arbeitsblatts (dafür at-arbeitsblatt-anpassen), nicht für Beurteilung, Schularbeit oder Test.
 license: Complete terms in LICENSE
 ---
 
@@ -74,7 +75,7 @@ ein eigenes Dokument mit Bildkarten und Wortkarten zum Ausschneiden (Memory, Zuo
 | `zahlenmauer` | `stufen` (3/4), `bis` (20), `anzahl` (6), `schwierigkeit` ("leicht": nur addieren; "mittel": auch Lücken unten; "schwer": mehrere Schritte zurückrechnen) |
 | `rechendreieck` | `bis` (20), `anzahl` (6), `schwierigkeit` ("mittel") |
 | `zahlenfolge` | `schritte` ([2,5,10]), `bis` (100), `anzahl` (6), `richtung` ("vorwaerts"/"rueckwaerts"/"gemischt") |
-| `schriftlich` | `operation` ("+"/"-"/"·"/":"), `stellen` (z. B. [4,3]), `anzahl` (6), `uebertrag` (true/false), `rest` (false) |
+| `schriftlich` | `operation` ("+"/"-"/"·"/":"), `stellen` (z. B. [4,3]), `anzahl` (6), `uebertrag` (true/false), `rest` (false), `teilprodukte` ("multiplikator"/"faktor"/"einer"/"null"), siehe unten |
 | `uhr` | `genauigkeit` ("stunde"/"halbe"/"viertel"/"fuenf"/"minute"), `modus` ("ablesen"/"einzeichnen"), `anzahl` (8) |
 | `brueche` | `art` ("kuerzen"/"erweitern"/"vergleichen"/"addieren"), `nenner_bis` (12), `anzahl` (8), `gleichnamig` (true) |
 | `menge` | `bilder` (Pflicht), `bis` (10), `anzahl` (6): zählen und Zahl aufschreiben |
@@ -89,6 +90,12 @@ ein eigenes Dokument mit Bildkarten und Wortkarten zum Ausschneiden (Memory, Zuo
 - Bilder vorher suchen: `python3 plugin/scripts/bilder.py igel sessel`. Was es sonst mit Bildern gibt
   (Bildwörterlisten, Szenen, Fotos), steht in
   `plugin/skills/at-unterrichtsplanung/references/bilder.md`.
+- `teilprodukte` legt fest, wo beim Malnehmen mit mehrstelligem Multiplikator die Teilprodukte auf dem
+  Lösungsblatt stehen: `"multiplikator"` (Standard; höchste Stelle zuerst, jedes unter seiner Ziffer des
+  Multiplikators), `"faktor"` (höchste Stelle zuerst, das erste endet unter dem ersten Faktor),
+  `"einer"` (Einer zuerst, nach links eingerückt) oder `"null"` (höchste Stelle zuerst, mit
+  angeschriebenen Nullen). Schulbücher machen das verschieden: die Lehrkraft
+  fragen oder ihr sagen, welche Schreibweise gewählt wurde.
 - Bei `purzelsatz` und `lueckentext` nur eine Lösung zulassen: Passt ein Wort in zwei Lücken, den Satz
   ändern. Bei `mehrzahl` und `artikel` nur Wörter, die das Bild eindeutig zeigt.
 
@@ -127,5 +134,4 @@ Ordnung und kein Grund, eine Kompetenz zu ergänzen.
 
 Kurz: welche Dateien, was darauf geübt wird, was selbst festgelegt wurde (Zahlenraum, Zahl der
 Aufgaben), und ein Angebot, z. B. „Soll ich eine leichtere Fassung oder neue Zahlen machen?“. Bei
-schriftlichem Rechnen dazusagen, dass die Schreibweise der Teilrechnungen vom Schulbuch der Klasse
-abweichen kann. Nie behaupten, das Blatt sei fehlerfrei.
+schriftlichem Rechnen dazusagen, welche Schreibweise das Lösungsblatt zeigt, und eine andere anbieten. Nie behaupten, das Blatt sei fehlerfrei.

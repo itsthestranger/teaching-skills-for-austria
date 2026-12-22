@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RENDER = ROOT / "plugin" / "skills" / "at-unterrichtsplanung" / "scripts"
 sys.path.insert(0, str(RENDER))
 
+import exercises  # noqa: E402
 from visuals import MM, build_drawing  # noqa: E402
 
 CELL = 5 * MM
@@ -148,3 +149,16 @@ def test_wraps_instead_of_overflowing(width):
 def test_copies_are_identical():
     other = ROOT / "plugin" / "skills" / "at-differenzierung" / "scripts" / "exercises.py"
     assert other.read_bytes() == (RENDER / "exercises.py").read_bytes()
+
+
+def test_partial_products_can_follow_the_class_schoolbook():
+    def rows(art):
+        cells = exercises._rechnung({"operation": "·", "zahlen": [234, 56], "loesung": True,
+                                     **({"teilprodukte": art} if art else {})})[0]
+        width = max(c for c, _ in cells) + 1
+        return ["".join(cells.get((c, r), " ")[0] for c in range(width)) for r in (0, 1, 2, 4)]
+
+    assert rows(None) == rows("multiplikator") == ["234·56", " 1170 ", "  1404", " 13104"]
+    assert rows("faktor") == [" 234·56", "1170   ", " 1404  ", "13104  "]
+    assert rows("einer") == ["234·56", "  1404", " 1170 ", " 13104"]
+    assert rows("null") == ["234·56", " 11700", "  1404", " 13104"]

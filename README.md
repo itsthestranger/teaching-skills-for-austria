@@ -1,7 +1,7 @@
 # AI Skills Unterrichtsplanung & Differenzierung
 
-Three Claude skills that help Austrian teachers plan a lesson, differentiate it into ability tiers and
-make quick practice sheets, working from the official competence descriptions of the Austrian national curriculum
+Four Claude skills that help Austrian teachers plan a lesson, differentiate it into ability tiers,
+make quick practice sheets and adapt worksheets they already have, working from the official competence descriptions of the Austrian national curriculum
 (*Lehrplan 2023*), primary and lower secondary. The skills speak German; this README is in English.
 
 > **A prototype, not a product.** It works and it is tested, but it has never been through a school
@@ -38,6 +38,7 @@ without the skills changing. You have to start somewhere — the longer argument
 | **`at-unterrichtsplanung`** — plan a new unit | lesson plan + observation sheet (teacher), student material (class) + answer key |
 | **`at-differenzierung`** — tier an existing unit | 1 differentiation plan (teacher) + 3 tiered materials (students) + answer key |
 | **`at-uebungsmaterial`** — quick practice | exercise sheet(s), optionally in versions A and B (students) + answer key |
+| **`at-arbeitsblatt-anpassen`** — adapt your own worksheet | your sheet, changed as you asked; Word files keep their layout + answer key |
 
 The axis a unit is tiered along comes from the curriculum rather than from me: *grundlegend ·
 erweitert · vertiefend* in primary school, *Standard / Standard AHS* in lower secondary from the
@@ -80,7 +81,7 @@ Apache-2.0 ([`LICENSE`](LICENSE)) · attribution in [`NOTICE`](NOTICE) · pictur
 [`k12-teacher-skills`](https://github.com/anthropics/k12-teacher-skills) · curriculum text public
 domain under § 7 UrhG. Feel free to take a look, or to improve on any of it.
 
-*Auf Deutsch: Drei Claude-Skills für Unterrichtsplanung, Differenzierung und Übungsmaterial nach dem Lehrplan 2023,
+*Auf Deutsch: Vier Claude-Skills für Unterrichtsplanung, Differenzierung, Übungsmaterial und das Anpassen eigener Arbeitsblätter nach dem Lehrplan 2023,
 Primarstufe und Sekundarstufe I. Kein amtliches Angebot des BMB, des IQS oder von Anthropic. Die
 Skills und alle erzeugten Dokumente sind auf Deutsch; die Anleitung unter [`guide/`](guide/) ist
 englisch. Erzeugte Dokumente sind Entwürfe und vor dem Einsatz im Unterricht fachlich zu prüfen.*

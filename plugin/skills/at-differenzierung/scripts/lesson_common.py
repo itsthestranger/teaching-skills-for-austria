@@ -437,6 +437,14 @@ def _text_or_list(label: str, value) -> list[dict]:
     return [{"type": "labeled", "label": label, "text": str(value)}]
 
 
+def _steps_label(shared: dict) -> str:
+    """"Rechenweg" if any task of the material calculates, else the neutral "Lösungsweg"."""
+    steps = [v["loesung"].get("rechenweg") for v in shared.values()
+             if isinstance(v, dict) and isinstance(v.get("loesung"), dict)]
+    text = " ".join(str(x) for s in steps if s for x in (s if isinstance(s, list) else [s]))
+    return "Rechenweg" if re.search(r"[=<>⟦]|\d\s*[+\-−·*:/]\s*\d", text) else "Lösungsweg"
+
+
 def expand_loesung(blk: dict, shared: dict) -> list[dict]:
     """Teacher-only answer-sheet entry for one task. `pruefung` is never printed."""
     key = str(blk.get("key", ""))
@@ -450,7 +458,7 @@ def expand_loesung(blk: dict, shared: dict) -> list[dict]:
     prompt = _short_prompt({k: v for k, v in val.items() if k != "loesung"})
     out = [{"type": "labeled", "label": label, "text": prompt}]
     out += _text_or_list("Ergebnis", sol.get("ergebnis"))
-    out += _text_or_list("Rechenweg", sol.get("rechenweg"))
+    out += _text_or_list(_steps_label(shared), sol.get("rechenweg"))
     visual = sol.get("visual")
     for v in visual if isinstance(visual, list) else [visual]:
         if isinstance(v, dict) and btype(v) in VISUAL_TYPES + (
@@ -607,6 +615,9 @@ DEFAULT_FOOTER_NOTE = (
     "Ohne Gewähr: KI-generierter Entwurf, vor dem Einsatz fachlich prüfen."
 )
 
+# An answer sheet without any curriculum text (practice, an adapted worksheet).
+PLAIN_FOOTER_NOTE = "Ohne Gewähr: KI-generierter Entwurf, vor dem Einsatz fachlich prüfen."
+
 # A worksheet quotes no curriculum text, so the legal notice has nothing to refer to there; it
 # stays on every teacher document. The AI label is needed on both.
 STUDENT_FOOTER_NOTE = "Mit KI erstellt."
@@ -666,6 +677,9 @@ def _closing_note(data: dict) -> str:
     if data.get("audience") == "student" and not data.get("standard_text") \
             and not _quotes_official_text(data.get("sections")):
         return STUDENT_FOOTER_NOTE
+    if data.get("id") == "loesungen" and not data.get("standard_text") \
+            and not _quotes_official_text([data.get("shared"), data.get("sections")]):
+        return PLAIN_FOOTER_NOTE
     return DEFAULT_FOOTER_NOTE
 
 
@@ -898,7 +912,7 @@ def label_sep(label: str) -> str:
     word labels ("Anchor task", "Exit ticket") get a colon. A label that already ends in a
     period gets no extra separator."""
     s = label.strip()
-    if s.endswith("."):
+    if s.endswith(".") or not re.search(r"\w", s):  # "★" stands on its own
         return ""
     return "." if re.fullmatch(r"\d+[a-z]?", s, re.IGNORECASE) else ":"
 

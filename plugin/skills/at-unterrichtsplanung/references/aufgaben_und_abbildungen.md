@@ -1,6 +1,6 @@
 # Aufgaben, Lösungen und Abbildungen
 
-Gilt für beide Skills. Der Grundaufbau der Datei steht in `materialdatei.md`. Hier steht, wie Aufgaben in der Materialdatei angelegt werden, damit sie
+Gilt für alle Skills. Der Grundaufbau der Datei steht in `materialdatei.md`. Hier steht, wie Aufgaben in der Materialdatei angelegt werden, damit sie
 gelöst, geprüft und sauber gedruckt werden können.
 
 ## 1. Jede Aufgabe trägt ihre Lösung

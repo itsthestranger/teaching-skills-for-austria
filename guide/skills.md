@@ -1,4 +1,4 @@
-# The three skills
+# The four skills
 
 All skills are used in German, and everything they produce is in German.
 
@@ -46,6 +46,21 @@ fractions; word searches, jumbled letters and sentences, gap texts, pictures to 
 based on a small scene, and picture and word cards to cut out.
 
 > „Übungsblatt Einmaleins 3er und 4er, zwei Varianten."
+
+## `at-arbeitsblatt-anpassen` — adapt your own worksheet
+
+Bring a sheet you already use, as a Word file, PDF, photo or pasted text, and say what should change:
+simpler language, support for pupils learning German, easier or more demanding, a version B with other
+numbers, shorter, larger type, or only a check for mistakes and an answer key.
+
+A Word file is changed **in place**: layout, fonts and pictures stay, and your original is never
+overwritten. A PDF or photo is rebuilt as a new sheet. Either way a script lists every changed number
+and reports any part of the original that would otherwise have disappeared unnoticed. Mistakes found in
+the original are reported to you, not silently corrected.
+
+Textbook and publisher's pages are not rebuilt; the skill offers its own tasks on the same topic instead.
+
+> „Mach mir von diesem Blatt eine Fassung in einfacher Sprache und ein Lösungsblatt dazu."
 
 ## Subject coverage
 

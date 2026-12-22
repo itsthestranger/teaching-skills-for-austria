@@ -209,6 +209,45 @@ def _add_abbildung_run(para, meta, theme):
         para.add_run(abbildung_missing_marker(meta))
 
 
+# Word expects the children of these elements in exactly this order (ISO 29500, wml.xsd).
+# LibreOffice does not mind, Word may ignore a misplaced one or call the file damaged.
+_BORDER_ORDER = "top left start bottom right end insideH insideV tl2br tr2bl"
+_CHILD_ORDER = {tag: {name: i for i, name in enumerate(names.split())} for tag, names in {
+    "pPr": "pStyle keepNext keepLines pageBreakBefore framePr widowControl numPr "
+           "suppressLineNumbers pBdr shd tabs suppressAutoHyphens kinsoku wordWrap overflowPunct "
+           "topLinePunct autoSpaceDE autoSpaceDN bidi adjustRightInd snapToGrid spacing ind "
+           "contextualSpacing mirrorIndents suppressOverlap jc textDirection textAlignment "
+           "textboxTightWrap outlineLvl divId cnfStyle rPr sectPr pPrChange",
+    "rPr": "rStyle rFonts b bCs i iCs caps smallCaps strike dstrike outline shadow emboss imprint "
+           "noProof snapToGrid vanish webHidden color spacing w kern position sz szCs highlight u "
+           "effect bdr shd fitText vertAlign rtl cs em lang eastAsianLayout specVanish oMath",
+    "tblPr": "tblStyle tblpPr tblOverlap bidiVisual tblStyleRowBandSize tblStyleColBandSize tblW "
+             "jc tblCellSpacing tblInd tblBorders shd tblLayout tblCellMar tblLook tblCaption "
+             "tblDescription",
+    "tcPr": "cnfStyle tcW gridSpan hMerge vMerge tcBorders shd noWrap tcMar textDirection "
+            "tcFitText vAlign hideMark",
+    "tblBorders": _BORDER_ORDER, "tcBorders": _BORDER_ORDER, "pBdr": "top left bottom right",
+    "tblCellMar": _BORDER_ORDER, "tcMar": _BORDER_ORDER,
+}.items()}
+
+
+def _schema_order(doc):
+    """Sort property elements into schema order, in the body, styles, headers and footers."""
+    roots = [doc.element, doc.styles.element]
+    roots += [rel.target_part.element for rel in doc.part.rels.values()
+              if rel.reltype.endswith(("/header", "/footer"))]
+    for root in roots:
+        for tag, order in _CHILD_ORDER.items():
+            for el in root.iter(qn(f"w:{tag}")):
+                kids = list(el)
+                ranked = sorted(kids, key=lambda k: order.get(k.tag.split("}")[-1], 99))
+                if ranked != kids:
+                    el[:] = ranked
+    for zoom in doc.settings.element.iter(qn("w:zoom")):  # python-docx's template lacks it
+        if zoom.get(qn("w:percent")) is None:
+            zoom.set(qn("w:percent"), "100")
+
+
 # ---- table primitives --------------------------------------------------------
 
 def _set_borders(tbl, color="CBD2D8", sides=("top", "bottom", "left", "right",
@@ -1110,6 +1149,7 @@ def render(data: dict, out_path: str) -> int:
     else:
         add_rich(doc.add_paragraph(style="LC Muted"), footer_text(data))
 
+    _schema_order(doc)
     doc.save(out_path)
     # Post-expansion count, so multi-document sources report accurately.
     return len(data.get("sections", []))

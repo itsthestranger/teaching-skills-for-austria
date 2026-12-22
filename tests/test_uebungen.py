@@ -567,3 +567,14 @@ def test_renders_without_markers(tmp_path, fmt):
             for f in files:
                 page = f.read_text(encoding="utf-8")
                 assert "fehlerhaft" not in page and "Lösung fehlt" not in page
+
+
+def test_partial_product_layout_is_passed_on_and_limited():
+    basis = {"typ": "schriftlich", "operation": "·", "anzahl": 2}
+    data = uebungen.build({"titel": "T", "fach": "PRIM.M", "grade": "4. Schulstufe", "uebungen": [
+        {**basis, "stellen": [3, 2], "teilprodukte": "faktor"}]})
+    assert '"teilprodukte": "faktor"' in json.dumps(data)
+    assert "je nach Schulbuch" not in json.dumps(data, ensure_ascii=False)
+    with pytest.raises(uebungen.AuftragFehler, match="mehrstelligem"):
+        uebungen.build({"titel": "T", "fach": "PRIM.M", "grade": "3. Schulstufe", "uebungen": [
+            {**basis, "stellen": [3, 1], "teilprodukte": "faktor"}]})
