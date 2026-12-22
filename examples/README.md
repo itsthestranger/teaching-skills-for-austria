@@ -30,22 +30,21 @@ python plugin/skills/at-unterrichtsplanung/scripts/render_documents.py \
 Every competence in a generated document is quoted from the regulation and carries where it came
 from. This is the top of the lesson plan, verbatim:
 
-> **⭐ Lehrplan Mathematik, 2. Klasse - Bruchrechnung — Angestrebter Standard**
+> **§ Kompetenzbezug** `AT.LP23.SEK1.M.ZAHLEN.K2.02`
 >
-> Schüler:innen verstehen Brüche als Anteile eines Ganzen, bilden gleichwertige Brüche durch
-> Erweitern und Kürzen und vergleichen Brüche miteinander.
+> „Die Schülerinnen und Schüler können nichtnegative Dezimal- und Bruchzahlen sowie ganze Zahlen
+> interpretieren, darstellen und vergleichen;“
 >
-> **§ Kompetenzbezug** `AT.LP23.SEK1.M.ZAHLEN.K2.01`
->
-> „Die Schülerinnen und Schüler können Brüche als Anteile eines Ganzen deuten, gleichwertige Brüche
-> durch Erweitern und Kürzen bilden und Brüche der Größe nach vergleichen und ordnen.“
->
-> Quelle: Lehrpläne der Mittelschulen, ACHTER TEIL, BGBl. II Nr. 185/2012 idF BGBl. II Nr. 178/2025
-> (NOR: NOR40271471; Stand: 2026-07-27)
+> Quelle: Lehrpläne der Mittelschulen, ACHTER TEIL, BGBl. II Nr. 185/2012 zuletzt geändert durch
+> BGBl. II Nr. 178/2025 (NOR: NOR40271471; Stand: 2026-07-27)
 
-The quoted sentence is the competence as the curriculum states it, not a paraphrase. The source line
+The quoted sentence is the competence as the curriculum states it, not a paraphrase — the trailing
+semicolon included, because in the regulation the sentence continues into a list. The source line
 underneath is what makes it checkable: the section of the regulation, the *Bundesgesetzblatt*
-citation, the RIS record number and the date the text was retrieved.
+citation, the RIS record number and the date the text was retrieved. The binding application areas
+the lesson works on follow in their own box, also quoted word for word, and the same check that
+every generated plan must pass (`plugin/scripts/pruefe_verankerung.py`) runs on this example in the
+test suite.
 
 Material of your own is kept visibly apart from that. In the same document:
 
@@ -59,5 +58,5 @@ Material of your own is kept visibly apart from that. In the same document:
 And every document ends with the same footer:
 
 > Konsolidierter RIS-Text, unverbindliche Fassung. Rechtsverbindlich ist die im Bundesgesetzblatt
-> (BGBl.) kundgemachte Fassung. Ohne Gewähr: automatisiert erstellt, vor dem Einsatz fachlich
+> (BGBl.) kundgemachte Fassung. Ohne Gewähr: KI-generierter Entwurf, vor dem Einsatz fachlich
 > prüfen.

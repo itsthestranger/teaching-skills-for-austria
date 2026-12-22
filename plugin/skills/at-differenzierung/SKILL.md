@@ -201,6 +201,28 @@ amtliche Eins-zu-eins-Bindung an die gewählte Kompetenz auszuweisen ist. Die fe
 nicht mitliefert und hier nicht als bereits vorhanden behauptet — die Achse selbst bleibt aber, wie
 oben beschrieben, in jedem Fall aus `finde_differenzierung` gelesen, nie angenommen.
 
+## KI-Einsatz je Stufe (zu Schritt 3 und 4)
+
+Wie in `at-unterrichtsplanung` („KI-Einsatz je Aufgabe“, dort der volle Vertrag): Die Lehrkraft legt
+vor einer Aufgabe fest, ob KI „nicht, unterstützend oder für bestimmte Arbeitsschritte“ verwendet
+werden darf (KI-Strategie für Österreichs Schulen, BMB 2026, Perspektive 6). Diese Skill schlägt
+die Festlegung vor.
+
+- Jede Stufe beginnt mit einem eigenen Block `{"type": "ki_einsatz", "regel": …}` — im
+  `niveau_spalte`-Tier des Differenzierungsplans und im jeweiligen Stufen-Dokument. `regel` ist
+  `"nicht"`, `"unterstuetzend"` oder `"arbeitsschritte"` (dann mit nicht-leerer Liste
+  `"arbeitsschritte"`); optional `"hinweis"`.
+- **Standard ist `"nicht"`** für jede Stufe, die die Zielkompetenz aufbaut oder nachweist. Die
+  Unter-Stufe wird durch Darstellungen und Stützen getragen, nicht durch KI — mehr KI-Einsatz ist
+  kein Ersatz für Förderung, weil sonst genau die Denkschritte wegfallen, die aufgebaut werden
+  sollen. Die Über-Stufe darf KI für klar benannte Arbeitsschritte erlauben, etwa das Prüfen einer
+  bereits fertigen eigenen Lösung; dann im `hinweis` festhalten, dass das erst nach der eigenen
+  Lösung und nur mit einer für die Schule freigegebenen Anwendung geschieht.
+- Unterschiedliche Regeln je Stufe im Differenzierungsplan begründen, wie jede andere
+  Stufen-Entscheidung.
+- Ein fehlender oder ungültiger Wert wird als „Ohne KI“ gedruckt und von `pruefe_verankerung.py`
+  als `ki-einsatz-ungueltig` gemeldet.
+
 ## Schritt 4 — In einem Turn Material und DOCX ausgeben
 
 Sobald die Angaben ausreichen, den gesamten folgenden Ablauf in **einer** Antwort ohne

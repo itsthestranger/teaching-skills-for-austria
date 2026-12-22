@@ -64,6 +64,21 @@ Jeder Treffer trägt `herkunft: "docs"` und `amtlich: False`. Beim Einbetten in 
 Nur `amtlich is True` rendert als amtliche RIS-Quelle — hier also nie. Fehlendes/leeres `docs/` →
 `finde_lernaufgaben` gibt `[]` zurück, der Ablauf läuft normal weiter, kein Fehler.
 
+## Personenbezogene Daten und fremde Werke — nicht übernehmen
+
+`docs/` ist das Material der Lehrkraft, und das Plugin prüft es nicht. Fällt beim Lesen eines
+Treffers auf, dass er **personenbezogene Daten von Schüler:innen** enthält (Namen zusammen mit
+Noten, Beurteilungen, Förderbedarf, Gesundheits- oder Herkunftsangaben; Klassenlisten;
+Elternkorrespondenz), diese Angaben **nicht** in `lesson.json` oder ein erzeugtes Dokument
+übernehmen — auch nicht zusammengefasst — und die Lehrkraft in der Antwort darauf hinweisen, mit
+Dateipfad. Grundlage: KI-Strategie für Österreichs Schulen (BMB 2026), Abschnitt 2.3.2 —
+Datenminimierung; besondere Datenkategorien sind nicht mit KI zu verarbeiten.
+
+Erkennbar fremde, geschützte Werke (eingescannte Schulbuchseiten, Verlagsarbeitsblätter) nicht
+wörtlich in ein erzeugtes Dokument übernehmen; die Lehrkraft auf Abschnitt 2.3.3 hinweisen
+(Urheberrecht: das Hochladen allein macht die Nutzung nicht zulässig). Eigenes Material der
+Lehrkraft ist davon nicht betroffen.
+
 ## Aufruf
 
 ```python

@@ -53,6 +53,16 @@ ul.check{list-style:none;padding-left:4pt}ul.check li:before{content:"\2610  "}
 .co.herkunft-amtlich{border-color:#7A8CC4;border-left:3pt solid #7A8CC4;background:#F5F6FB}
 .co.herkunft-docs{border-color:#B2652E;border-left:3pt solid #B2652E;background:#FBF1E8}
 
+/* --- per-task AI-use rule (ki_einsatz, KI-Strategie Perspektive 6) ------------
+   Compact: it sits next to every task. The label text carries the rule in B+W print;
+   the left border is a bonus signal. */
+.ki-regel{border-left:3pt solid var(--border);padding:2pt 0 2pt 8pt;margin:4pt 0 8pt;
+    font-size:9.5pt;page-break-inside:avoid}
+.ki-regel p{margin:0 0 2pt}
+.ki-regel ul{margin:2pt 0 2pt 14pt;padding:0}
+.ki-regel.ki-nicht{border-left-color:#B2652E}
+.ki-regel.ki-unterstuetzend,.ki-regel.ki-arbeitsschritte{border-left-color:#5BB088}
+
 /* --- inline formula images (⟦ABB:...⟧ glyphs embedded in a kompetenzbezug quote) ---
    Source images are 17px @ 96dpi = 12.75pt at the 10.5pt reference body size, ≈1.214x
    the type size (matches lesson_common.ABB_HEIGHT_RATIO) — sized off the current

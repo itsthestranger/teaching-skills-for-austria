@@ -26,12 +26,12 @@ SKILLS = ("at-differenzierung", "at-unterrichtsplanung")
 DEFAULT_FOOTER_NOTE = (
     "Konsolidierter RIS-Text, unverbindliche Fassung. Rechtsverbindlich ist die im "
     "Bundesgesetzblatt (BGBl.) kundgemachte Fassung. "
-    "Ohne Gewähr: automatisiert erstellt, vor dem Einsatz fachlich prüfen."
+    "Ohne Gewähr: KI-generierter Entwurf, vor dem Einsatz fachlich prüfen."
 )
 
-#: The two claims the footer must always make, kept separate from the exact
+#: The claims the footer must always make, kept separate from the exact
 #: wording above so a future reword cannot silently drop one of them.
-PFLICHTAUSSAGEN = ("Bundesgesetzblatt (BGBl.)", "Ohne Gewähr")
+PFLICHTAUSSAGEN = ("Bundesgesetzblatt (BGBl.)", "Ohne Gewähr", "KI-generiert")
 
 MINIMAL_DATA = {"title": "Testdokument", "sections": []}
 OVERRIDDEN_NOTE = "Interne Testfassung — nicht amtlich."
@@ -104,12 +104,14 @@ def test_html_explicit_footer_note_overrides_default(skill: str, tmp_path: Path)
     assert DEFAULT_FOOTER_NOTE not in html
 
 
-def test_default_footer_makes_both_required_statements():
-    """Wording may be revised; neither claim may quietly disappear.
+def test_default_footer_makes_all_required_statements():
+    """Wording may be revised; no claim may quietly disappear.
 
-    The BGBl.-precedence half is the legal-source statement (E11-03); the
-    "Ohne Gewähr" half is the no-warranty statement the public release depends
-    on. A reword that drops either one would still pass the exact-string tests
+    The BGBl.-precedence part is the legal-source statement (E11-03); the
+    "Ohne Gewähr" part is the no-warranty statement the public release depends
+    on; "KI-generiert" labels the document as AI-generated, the transparency the
+    KI-Strategie für Österreichs Schulen asks for (section 2.3.1, AI Act Art. 50).
+    A reword that drops any one of them would still pass the exact-string tests
     above only if that literal were updated in lockstep -- this check states the
     requirement semantically instead.
     """

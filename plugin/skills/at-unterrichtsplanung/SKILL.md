@@ -167,6 +167,37 @@ als isoliertes Thema zu behandeln:
 Die vorgeschlagenen Methoden, Aufgaben und Sprachhilfen sind pädagogische Ausgestaltung. Sie
 werden klar von den amtlichen RIS-Zitaten getrennt und nie als Lehrplantext ausgegeben.
 
+## KI-Einsatz je Aufgabe (zu Schritt 3 und 4)
+
+Die KI-Strategie für Österreichs Schulen (BMB 2026, Perspektive 6) sieht vor, dass die Lehrkraft
+vor einer Aufgabe festlegt, ob KI „nicht, unterstützend oder für bestimmte Arbeitsschritte“
+verwendet werden darf, und das der Lerngruppe transparent macht. Diese Skill schlägt die
+Festlegung vor; entscheiden tut die Lehrkraft.
+
+- Jeder Aufgabenabschnitt im `schueler_material` und jede Erarbeitungs-, Übungs- und Exit-Phase
+  der `unterrichtsplanung` trägt einen Block `{"type": "ki_einsatz", "regel": …}`. Gilt eine Regel
+  für mehrere aufeinanderfolgende Aufgaben, genügt ein Block am Anfang des Abschnitts bzw. direkt
+  nach dem `phase_header`. Der `beobachtungsbogen` braucht keinen.
+- `regel` ist genau einer von drei Werten: `"nicht"`; `"unterstuetzend"` (Rückfragen, Hinweise,
+  Überprüfen — die Lösung entsteht selbst); `"arbeitsschritte"`, dann zusätzlich
+  `"arbeitsschritte": ["…"]` mit mindestens einem konkret benannten Schritt. Optional `"hinweis"`:
+  ein kurzer Satz, der für Lehrkraft **und** Schüler:innen passt.
+- **Standard ist `"nicht"`**, sobald die Aufgabe eine Grundkompetenz aufbaut oder nachweist —
+  Lesen, Schreiben, Rechnen, Argumentieren, Informationen prüfen, fachliche Probleme bearbeiten.
+  Das trifft auf die Zielkompetenz fast jeder regulären Stunde zu und immer auf das Exit-Ticket.
+  `"unterstuetzend"` oder `"arbeitsschritte"` nur, wenn die Lehrkraft es ausdrücklich wünscht oder
+  der KI-Einsatz selbst Gegenstand der Aufgabe ist; dann im `hinweis` festhalten, dass nur eine für
+  die Schule freigegebene Anwendung verwendet wird. Die Erinnerung, den KI-Einsatz zu
+  dokumentieren, fügt der Renderer bei diesen beiden Werten selbst hinzu.
+- Den Block **einmal** in `shared` anlegen und per `from_shared` referenzieren, damit Plan und
+  Arbeitsblatt dieselbe Regel zeigen. **Nicht** in `teacher`/`student`-Facetten aufteilen — die
+  Lehrkraft-Ansicht zeigt beide Facetten, die Regel stünde doppelt. Anweisungen an die Lehrkraft
+  (z. B. „Regel vor der Erarbeitung ansagen“) gehören in einen eigenen Block der
+  `unterrichtsplanung`.
+- Ein fehlender oder ungültiger Wert wird als „Ohne KI“ gedruckt, und `pruefe_verankerung.py`
+  meldet ihn als `ki-einsatz-ungueltig`. Beides ist ein Sicherheitsnetz, kein Ersatz für den
+  richtig gesetzten Wert.
+
 ## Schritt 4 — In einem Turn `lesson.json` und DOCX ausgeben
 
 Sobald die Angaben ausreichend sind, den gesamten folgenden Ablauf in **einer** Antwort und ohne
@@ -181,7 +212,7 @@ Bestätigungsrunde ausführen:
    `blocks`. Die amtliche Verankerung (`kompetenzbezug` mitsamt `quelle`) gehört in `shared` und
    wird von jedem Dokument, das sie zeigt, per `from_shared` referenziert — nie in einem zweiten
    Dokument erneut abgetippt, damit Wortlaut und Provenienz nicht zwischen den Dokumenten
-   auseinanderlaufen können.
+   auseinanderlaufen können. Ebenso die `ki_einsatz`-Regel (siehe „KI-Einsatz je Aufgabe“).
 2. Die Verankerung als `kompetenzbezug` schreiben: `kompetenz_id`, vollständiger wörtlicher Text
    und die unveränderte `provenienz` als `quelle`. Übergreifende Themen als
    `uebergreifende_themen_tag` ausgeben, sobald mindestens eines vorliegt.

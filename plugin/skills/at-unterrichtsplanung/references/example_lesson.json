@@ -3,8 +3,6 @@
     "grade": "2. Klasse",
     "subject": "Mathematik",
     "duration": 50,
-    "standard_code": "Lehrplan Mathematik, 2. Klasse - Bruchrechnung",
-    "standard_text": "Schüler:innen verstehen Brüche als Anteile eines Ganzen, bilden gleichwertige Brüche durch Erweitern und Kürzen und vergleichen Brüche miteinander.",
     "anchor_task": {
       "teacher": [
         "Zwei Gruppenfotos an die Tafel hängen (Beschriftung zunächst verdeckt).",
@@ -162,6 +160,11 @@
           "text": "Stimmt Mia zu, weil 5 > 4, oder vergleicht nur die Kinderzahl, ohne einen Anteil pro Kind zu berechnen."
         }
       ]
+    },
+    "ki_regel": {
+      "type": "ki_einsatz",
+      "regel": "nicht",
+      "hinweis": "Brüche vergleichen ist eine Grundkompetenz. Sie wird ohne KI aufgebaut."
     }
   },
   "documents": [
@@ -176,17 +179,15 @@
           "heading": "Auf einen Blick",
           "blocks": [
             {
-              "type": "from_shared",
-              "key": "standard"
-            },
-            {
               "type": "kompetenzbezug",
-              "kompetenz_id": "AT.LP23.SEK1.M.ZAHLEN.K2.01",
-              "text": "Die Schülerinnen und Schüler können Brüche als Anteile eines Ganzen deuten, gleichwertige Brüche durch Erweitern und Kürzen bilden und Brüche der Größe nach vergleichen und ordnen.",
+              "kompetenz_id": "AT.LP23.SEK1.M.ZAHLEN.K2.02",
+              "text": "Die Schülerinnen und Schüler können nichtnegative Dezimal- und Bruchzahlen sowie ganze Zahlen interpretieren, darstellen und vergleichen;",
               "quelle": {
+                "quelle": "RIS Bundesrecht konsolidiert",
                 "kurztitel": "Lehrpläne der Mittelschulen",
                 "nor": "NOR40271471",
-                "kundmachung": "BGBl. II Nr. 185/2012 idF BGBl. II Nr. 178/2025",
+                "kundmachung": "BGBl. II Nr. 185/2012 zuletzt geändert durch BGBl. II Nr. 178/2025",
+                "anlage": "Anl. 1",
                 "teil": "ACHTER TEIL",
                 "stand": "2026-07-27"
               }
@@ -194,26 +195,41 @@
             {
               "type": "uebergreifende_themen_tag",
               "themen": [
-                "Informatische Bildung",
-                "Medienbildung"
+                "Sprachliche Bildung und Lesen"
               ]
             },
             {
               "type": "herkunftsblock",
               "amtlich": true,
               "quelle": {
+                "quelle": "RIS Bundesrecht konsolidiert",
                 "kurztitel": "Lehrpläne der Mittelschulen",
                 "nor": "NOR40271471",
-                "kundmachung": "BGBl. II Nr. 185/2012 idF BGBl. II Nr. 178/2025",
+                "kundmachung": "BGBl. II Nr. 185/2012 zuletzt geändert durch BGBl. II Nr. 178/2025",
+                "anlage": "Anl. 1",
                 "teil": "ACHTER TEIL",
                 "stand": "2026-07-27"
               },
               "blocks": [
                 {
-                  "type": "paragraph",
-                  "text": "Der Lehrplan ordnet die Bruchrechnung dem Kompetenzbereich 'Zahlen und Maße' zu und verlangt den sicheren Vergleich von Brüchen bis zum Ende der 2. Klasse."
+                  "type": "list",
+                  "label": "Verbindliche Anwendungsbereiche (Auswahl für diese Stunde)",
+                  "items": [
+                    "Wiederholen und Festigen: Deuten, Erweitern und Kürzen von Brüchen; Darstellen am Zahlenstrahl, Vergleichen und Ordnen nichtnegativer Dezimal- und Bruchzahlen;",
+                    "Deuten von Brüchen als relative Anteile und relative Häufigkeiten;"
+                  ]
+                },
+                {
+                  "type": "labeled",
+                  "label": "Vorläufer aus der 1. Klasse (AT.LP23.SEK1.M.ZAHLEN.K1.01)",
+                  "text": "Die Schülerinnen und Schüler können natürliche Zahlen sowie nichtnegative Dezimal- und Bruchzahlen interpretieren, darstellen und vergleichen;"
                 }
               ]
+            },
+            {
+              "type": "labeled",
+              "label": "Optionale Erweiterung (allenfalls, nicht verpflichtend)",
+              "text": "Für diese Kompetenz liegt keine verknüpfte optionale Präzisierung vor."
             },
             {
               "type": "herkunftsblock",
@@ -258,12 +274,9 @@
               ]
             },
             {
-              "type": "list",
-              "label": "Prozessbezogene Kompetenzen",
-              "items": [
-                "Modellieren: Alltagssituationen als Bruchvergleich darstellen",
-                "Argumentieren: Vergleiche mit Bruchteilen begründen"
-              ]
+              "type": "labeled",
+              "label": "Bildungsstandard-Bezug (M8)",
+              "text": "Der Datensatz ordnet den Lehrplanbereich Zahlen und Maße vier Bereichen der Bildungsstandards M8 zu. Diese Stunde berührt vor allem: Darstellen, Modellbilden – Zahlen und Maße; Argumentieren, Begründen – Zahlen und Maße. Hinweis aus dem Datensatz: Bereichsbezug; keine 1:1-Zuordnung von Lehrplan-Kompetenzen zu Bildungsstandard-Deskriptoren."
             }
           ]
         },
@@ -342,6 +355,10 @@
               "type": "phase_header",
               "name": "Erarbeitung: Wer bekommt mehr?",
               "minutes": 15
+            },
+            {
+              "type": "from_shared",
+              "key": "ki_regel"
             },
             {
               "type": "paragraph",
@@ -453,6 +470,10 @@
             },
             {
               "type": "from_shared",
+              "key": "ki_regel"
+            },
+            {
+              "type": "from_shared",
               "key": "exit_ticket"
             },
             {
@@ -482,6 +503,11 @@
               "type": "labeled",
               "label": "Die 10-minütige Besprechung schützen",
               "text": "Genau hier verbindet sich der Bruchstreifen mit der Nenner-Abkürzung, und 'Anteil pro Kind' festigt sich."
+            },
+            {
+              "type": "labeled",
+              "label": "Die KI-Regel vorab ansagen",
+              "text": "Vor der Erarbeitung sagen, dass Arbeitsblatt und Abschlussfrage ohne KI bearbeitet werden. Die Regel steht auch auf dem Arbeitsblatt."
             }
           ]
         }
@@ -517,6 +543,10 @@
         {
           "heading": "Wer bekommt mehr? Bruchvergleich",
           "blocks": [
+            {
+              "type": "from_shared",
+              "key": "ki_regel"
+            },
             {
               "type": "callout",
               "kind": "student-note",
@@ -603,6 +633,10 @@
           "heading": "Zeig, was du kannst",
           "blocks": [
             {
+              "type": "from_shared",
+              "key": "ki_regel"
+            },
+            {
               "type": "group",
               "blocks": [
                 {
@@ -637,6 +671,19 @@
         {
           "heading": "Worauf achten",
           "blocks": [
+            {
+              "type": "list",
+              "label": "Verbindliche Anwendungsbereiche (Look-fors)",
+              "items": [
+                "Wiederholen und Festigen: Deuten, Erweitern und Kürzen von Brüchen; Darstellen am Zahlenstrahl, Vergleichen und Ordnen nichtnegativer Dezimal- und Bruchzahlen;",
+                "Deuten von Brüchen als relative Anteile und relative Häufigkeiten;"
+              ]
+            },
+            {
+              "type": "labeled",
+              "label": "Optionale Erweiterung (allenfalls, nicht verpflichtend)",
+              "text": "Für diese Kompetenz liegt keine verknüpfte optionale Präzisierung vor."
+            },
             {
               "type": "from_shared",
               "key": "merkmale"

@@ -31,6 +31,13 @@ Five violation classes, none of which requires anything to be non-empty:
 - ``verbindlich-optional-vermischt`` / ``erfundenes-verbindliches-item`` /
   ``erfundenes-optionales-item`` / ``optionales-item-als-verbindlich...`` /
   ``verbindliches-item-als-optional...`` -- see :func:`_pruefe_anwendungsblock`.
+- ``ki-einsatz-ungueltig`` -- a ``ki_einsatz`` block (per-task AI-use rule,
+  KI-Strategie Perspektive 6) whose ``regel`` is not one of ``nicht`` /
+  ``unterstuetzend`` / ``arbeitsschritte``, or that says ``arbeitsschritte``
+  without listing any. The renderers print such a block as the strictest rule
+  ("ohne KI"); this check makes sure that fallback is never relied on silently.
+  Like every other rule here it only validates blocks that are present -- a
+  document without any ``ki_einsatz`` block is not a violation.
 
 **Critical constraint this module must never violate:** ``keine`` and
 ``prosa`` shards (``PRIM.M``, ``SEK1.E``) legitimately have *zero*
@@ -86,6 +93,12 @@ REGEL_ERFUNDENES_VERBINDLICHES_ITEM = "erfundenes-verbindliches-item"
 REGEL_ERFUNDENES_OPTIONALES_ITEM = "erfundenes-optionales-item"
 REGEL_OPTIONAL_ALS_VERBINDLICH = "optionales-item-als-verbindlich-ausgegeben"
 REGEL_VERBINDLICH_ALS_OPTIONAL = "verbindliches-item-als-optional-ausgegeben"
+REGEL_KI_EINSATZ_UNGUELTIG = "ki-einsatz-ungueltig"
+
+#: The three AI-use rules the KI-Strategie names ("nicht, unterstützend oder für
+#: bestimmte Arbeitsschritte"). Kept here rather than imported from the renderer's
+#: lesson_common.py, because this module never imports skill scripts (see above).
+KI_REGELN = ("nicht", "unterstuetzend", "arbeitsschritte")
 
 #: A list block is a binding/optional claim only when its label matches one
 #: of these -- an unlabelled list (ordinary lesson activities) never is.
@@ -299,6 +312,28 @@ def _pruefe_anwendungsblock(
     return verletzungen
 
 
+def _pruefe_ki_einsatz(block_pfad: str, block: dict[str, Any]) -> list[Verletzung]:
+    """Validate one per-task AI-use rule block (see the module docstring)."""
+    regel = block.get("regel")
+    if not isinstance(regel, str) or regel.strip().lower() not in KI_REGELN:
+        return [Verletzung(
+            REGEL_KI_EINSATZ_UNGUELTIG,
+            f"ki_einsatz.regel ist {regel!r}; erlaubt sind nur {', '.join(KI_REGELN)}",
+            block_pfad,
+        )]
+    if regel.strip().lower() == "arbeitsschritte":
+        schritte = block.get("arbeitsschritte")
+        if not isinstance(schritte, list) or not any(
+            isinstance(x, str) and x.strip() for x in schritte
+        ):
+            return [Verletzung(
+                REGEL_KI_EINSATZ_UNGUELTIG,
+                "ki_einsatz.regel ist 'arbeitsschritte', nennt aber keine Arbeitsschritte",
+                block_pfad,
+            )]
+    return []
+
+
 # ---------------------------------------------------------------------------
 # Whole-document check
 # ---------------------------------------------------------------------------
@@ -350,6 +385,10 @@ def pruefe_daten(daten: Any) -> list[Verletzung]:
         verletzungen.extend(
             _pruefe_anwendungsblock(block_pfad, block, kandidaten, echte_items)
         )
+
+    for block_pfad, block in bloecke:
+        if block.get("type") == "ki_einsatz":
+            verletzungen.extend(_pruefe_ki_einsatz(block_pfad, block))
 
     if not anker_gefunden:
         verletzungen.insert(

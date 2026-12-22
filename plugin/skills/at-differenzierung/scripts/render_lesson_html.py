@@ -39,7 +39,7 @@ from lesson_common import (  # noqa: E402
     workspace_height, normalize_text, label_text, label_sep, table_row_height,
     coerce_headers, coerce_rows, kompetenz_citation, resolve_niveau_kind, resolve_herkunft,
     split_abbildungen, resolve_abbildung_path, abbildung_missing_marker, abbildung_alt,
-    render_with_abbildungen, DEFAULT_FOOTER_NOTE,
+    render_with_abbildungen, DEFAULT_FOOTER_NOTE, resolve_ki_einsatz, KI_ICON, KI_LABEL,
 )
 
 FILL_IN_SIZES = {"short": "6em", "med": "14em", "long": "100%"}
@@ -365,6 +365,20 @@ def render_block(blk: dict, theme: Theme) -> str:
                 foot_text = f"Herkunft: {hinweis}"
         foot = f"<p class=\"kb-cite\">{md(foot_text)}</p>" if foot_text else ""
         return f"<div class=\"co herkunft-{slug}\">{head}{body}{foot}</div>"
+    if t == "ki_einsatz":
+        # Per-task AI-use rule (KI-Strategie, Perspektive 6). Deliberately compact — it sits
+        # next to every task — and never more permissive than written: resolve_ki_einsatz()
+        # maps anything missing or unknown to "ohne KI".
+        regel, text, schritte, doku = resolve_ki_einsatz(blk)
+        body = (f"<p><span class=\"co-icon\">{KI_ICON}</span> <b>{KI_LABEL}:</b> "
+                f"{md(text)}</p>")
+        if schritte:
+            body += "<ul>" + "".join(f"<li>{md(s)}</li>" for s in schritte) + "</ul>"
+        if blk.get("hinweis"):
+            body += f"<p>{md(str(blk['hinweis']))}</p>"
+        if doku:
+            body += f"<p class=\"kb-cite\">{md(doku)}</p>"
+        return f"<div class=\"ki-regel ki-{regel}\">{body}</div>"
     # NEVER dump raw JSON into the page — a printed worksheet with {"type": ...} on it is a
     # blocking print-safety failure (seen in real model output: "list" and "labeled_box").
     if blk.get("text"):
