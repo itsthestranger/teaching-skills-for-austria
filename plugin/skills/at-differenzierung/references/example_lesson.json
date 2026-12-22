@@ -3,8 +3,6 @@
     "grade": "2. Klasse",
     "subject": "Mathematik",
     "duration": 50,
-    "standard_code": "Lehrplan Mathematik, 2. Klasse - Bruchrechnung",
-    "standard_text": "Schüler:innen verstehen Brüche als Anteile eines Ganzen, bilden gleichwertige Brüche durch Erweitern und Kürzen und vergleichen Brüche miteinander.",
     "basisaufgabe": {
       "type": "paragraph",
       "text": "Vergleiche 3/4 und 2/3. Welcher Bruch ist größer? Begründe mit einem Bruchstreifen oder einem gemeinsamen Nenner."
@@ -33,17 +31,15 @@
           "heading": "Auf einen Blick",
           "blocks": [
             {
-              "type": "from_shared",
-              "key": "standard"
-            },
-            {
               "type": "kompetenzbezug",
-              "kompetenz_id": "AT.LP23.SEK1.M.ZAHLEN.K2.01",
-              "text": "Die Schülerinnen und Schüler können Brüche als Anteile eines Ganzen deuten, gleichwertige Brüche durch Erweitern und Kürzen bilden und Brüche der Größe nach vergleichen und ordnen.",
+              "kompetenz_id": "AT.LP23.SEK1.M.ZAHLEN.K2.02",
+              "text": "Die Schülerinnen und Schüler können nichtnegative Dezimal- und Bruchzahlen sowie ganze Zahlen interpretieren, darstellen und vergleichen;",
               "quelle": {
+                "quelle": "RIS Bundesrecht konsolidiert",
                 "kurztitel": "Lehrpläne der Mittelschulen",
                 "nor": "NOR40271471",
-                "kundmachung": "BGBl. II Nr. 185/2012 idF BGBl. II Nr. 178/2025",
+                "kundmachung": "BGBl. II Nr. 185/2012 zuletzt geändert durch BGBl. II Nr. 178/2025",
+                "anlage": "Anl. 1",
                 "teil": "ACHTER TEIL",
                 "stand": "2026-07-27"
               }
@@ -51,24 +47,7 @@
             {
               "type": "uebergreifende_themen_tag",
               "themen": [
-                "Informatische Bildung"
-              ]
-            },
-            {
-              "type": "herkunftsblock",
-              "amtlich": true,
-              "quelle": {
-                "kurztitel": "Lehrpläne der Mittelschulen",
-                "nor": "NOR40271471",
-                "kundmachung": "BGBl. II Nr. 185/2012 idF BGBl. II Nr. 178/2025",
-                "teil": "ACHTER TEIL",
-                "stand": "2026-07-27"
-              },
-              "blocks": [
-                {
-                  "type": "paragraph",
-                  "text": "Die Differenzierungsachse folgt Standard/Standard AHS gemäß Lehrplan; die vertiefende Stufe verwendet 'allenfalls'-Inhalte, keine eigenständige Standard-AHS-Kennzeichnung je Aufgabe."
-                }
+                "Sprachliche Bildung und Lesen"
               ]
             },
             {
@@ -90,7 +69,7 @@
             {
               "type": "labeled",
               "label": "Differenzierungsachse",
-              "text": "Standard/Standard AHS (Mathematik Sek I ab 2. Klasse)"
+              "text": "Standard / Standard AHS, laut Datensatz ab der 2. Klasse wirksam: eine Einstufung der ganzen Stufe, keine Markierung einzelner Aufgaben. Für diese Kompetenz gibt es keine allenfalls-Inhalte; die Über-Stufe ist eigene Vertiefung, rückgebunden an den Wortlaut der Kompetenz."
             }
           ]
         },
@@ -114,6 +93,26 @@
                         {
                           "type": "from_shared",
                           "key": "wiederholung_vorjahr"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "herkunftsblock",
+                      "amtlich": true,
+                      "quelle": {
+                        "quelle": "RIS Bundesrecht konsolidiert",
+                        "kurztitel": "Lehrpläne der Mittelschulen",
+                        "nor": "NOR40271471",
+                        "kundmachung": "BGBl. II Nr. 185/2012 zuletzt geändert durch BGBl. II Nr. 178/2025",
+                        "anlage": "Anl. 1",
+                        "teil": "ACHTER TEIL",
+                        "stand": "2026-07-27"
+                      },
+                      "blocks": [
+                        {
+                          "type": "labeled",
+                          "label": "Vorklasse-Stützung (AT.LP23.SEK1.M.ZAHLEN.K1.01)",
+                          "text": "Die Schülerinnen und Schüler können natürliche Zahlen sowie nichtnegative Dezimal- und Bruchzahlen interpretieren, darstellen und vergleichen;"
                         }
                       ]
                     },
@@ -146,16 +145,22 @@
                       "type": "herkunftsblock",
                       "amtlich": true,
                       "quelle": {
+                        "quelle": "RIS Bundesrecht konsolidiert",
                         "kurztitel": "Lehrpläne der Mittelschulen",
                         "nor": "NOR40271471",
-                        "kundmachung": "BGBl. II Nr. 185/2012 idF BGBl. II Nr. 178/2025",
+                        "kundmachung": "BGBl. II Nr. 185/2012 zuletzt geändert durch BGBl. II Nr. 178/2025",
+                        "anlage": "Anl. 1",
                         "teil": "ACHTER TEIL",
                         "stand": "2026-07-27"
                       },
                       "blocks": [
                         {
-                          "type": "paragraph",
-                          "text": "Erwartete Kompetenz: Brüche vergleichen und ordnen, wie im Lehrplan für die 2. Klasse gefordert."
+                          "type": "list",
+                          "label": "Verbindliche Anwendungsbereiche",
+                          "items": [
+                            "Wiederholen und Festigen: Deuten, Erweitern und Kürzen von Brüchen; Darstellen am Zahlenstrahl, Vergleichen und Ordnen nichtnegativer Dezimal- und Bruchzahlen;",
+                            "Deuten von Brüchen als relative Anteile und relative Häufigkeiten;"
+                          ]
                         }
                       ]
                     }
@@ -179,8 +184,14 @@
                     },
                     {
                       "type": "labeled",
-                      "label": "Allenfalls",
+                      "label": "Noch weiter",
                       "text": "Bruch mit zweistelligem Nenner: Ordne 5/12, 7/18 und 2/9 der Größe nach."
+                    },
+                    {
+                      "type": "callout",
+                      "kind": "teacher-note",
+                      "label": "Herkunft",
+                      "text": "Eigene Vertiefung, rückgebunden an den Wortlaut der Kompetenz. Der Datensatz liefert für diese Kompetenz keine allenfalls-Inhalte."
                     }
                   ]
                 }
