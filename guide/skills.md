@@ -74,9 +74,13 @@ mistakes, not all of them. The documents remain drafts for you to check.
 Austria's AI strategy for schools (BMB 2026, *Perspektive 6*) asks teachers to decide before a
 task whether students may use AI — "nicht, unterstützend oder für bestimmte Arbeitsschritte" (not
 at all, as support, or for named steps only) — and to tell the class. Both skills propose that
-decision and print it next to the tasks, on the plan and on the worksheet:
+decision and print it next to the tasks. On the plan:
 
 > 🤖 **KI-Einsatz:** Ohne KI. Hier wird ohne KI-Werkzeuge gearbeitet.
+
+On the worksheet, in one line for the pupils:
+
+> **KI:** Arbeite hier ohne KI.
 
 The default is *ohne KI* (no AI) wherever a task builds or demonstrates a basic competence, which
 covers the target competence of almost every lesson and every exit ticket. Where some AI use is
@@ -84,8 +88,9 @@ allowed, the line adds the reminder that students document how they used it. If 
 missing or unclear, the documents print the strictest version and the built-in check reports it.
 The decision stays yours: change the line before you hand the sheet out.
 
-Every generated document is also labelled in its footer as an AI-generated draft
-(*KI-generierter Entwurf*) that a teacher has to check before using it.
+Every teacher document is also labelled in its footer as an AI-generated draft
+(*KI-generierter Entwurf*) that a teacher has to check before using it. Worksheets carry the short
+label *Mit KI erstellt.* (made with AI).
 
 ## What the skills will not do
 

@@ -39,6 +39,7 @@ REGEL_RECHNUNG_UNLESBAR = "rechnung-unlesbar"
 REGEL_PRUEFUNG_FEHLT = "pruefung-fehlt"
 REGEL_ABBILDUNG = "abbildung-ungueltig"
 REGEL_BRUCH = "bruch-ungesetzt"
+REGEL_LESETEXT = "lesetext-ungueltig"
 
 LOESUNGEN_ID = "loesungen"
 ANTWORTFELDER = ("workspace", "answer_box", "labeled_box", "fill_in", "fill_table")
@@ -701,6 +702,7 @@ def pruefe_daten(daten: dict) -> list[Verletzung]:
                 if e.block.get("type") == "loesung":
                     v.append(Verletzung(REGEL_LOESUNG_IM_SCHUELERMATERIAL,
                                         "loesung-Block in einem Schülerdokument.", e.pfad))
+        v.extend(_pruefe_lesetexte(pfad, doc, shared))
         if ist_mathe:
             v.extend(_pruefe_brueche(pfad, doc, shared))
     if hat_aufgaben and not blatt:
@@ -720,6 +722,43 @@ def pruefe_daten(daten: dict) -> list[Verletzung]:
             v.extend(Verletzung(REGEL_ABBILDUNG, f"{art}: {grund}.", pfad)
                      for grund in _VISUAL_PRUEFER[art](block))
     return v
+
+
+def _absaetze(b: dict) -> list[str]:
+    """Paragraphs as the renderer counts them (lesson_common.lesetext_absaetze)."""
+    roh = b.get("absaetze") or b.get("text") or []
+    if isinstance(roh, str):
+        roh = re.split(r"\n\s*\n", roh)
+    return [str(a).strip() for a in _liste(roh) if a is not None and str(a).strip()]
+
+
+_ABSATZ = re.compile(r"\bAbs(?:atz|ätzen?)\s+(\d{1,2})(?:\s*(?:bis|und|oder|[-–/,])\s*(\d{1,2}))?")
+
+
+def _pruefe_lesetexte(pfad: str, doc: dict, shared: dict) -> Iterator[Verletzung]:
+    """Reading texts have content, and "Absatz 3" in a task exists and is numbered."""
+    texte, stellen = [], []
+    for s, sektion in enumerate(_liste(doc.get("sections"))):
+        for e in _ereignisse(_liste(_dict(sektion).get("blocks")), shared,
+                             f"{pfad}.sections[{s}].blocks"):
+            if e.block.get("type") == "lesetext":
+                texte.append(e.block)
+                if not _absaetze(e.block):
+                    yield Verletzung(REGEL_LESETEXT, "Lesetext ohne absaetze.", e.pfad)
+            elif e.block.get("type") != "from_shared":
+                flach = {k: w for k, w in e.block.items()
+                         if k not in ("blocks", "left", "right", "niveaus")}
+                stellen += _texte(flach, e.pfad)
+    if not texte:
+        return
+    hoechste = max((len(_absaetze(t)) for t in texte if t.get("nummerieren") is not False
+                    and len(_absaetze(t)) > 1), default=0)
+    for p, text in stellen:
+        for m in _ABSATZ.finditer(text):
+            if max(int(n) for n in m.groups() if n) > hoechste:
+                yield Verletzung(
+                    REGEL_LESETEXT, f"„{m.group(0)}“ gibt es nicht: Der Lesetext hat "
+                    f"{hoechste or 'keine'} nummerierte Absätze.", p)
 
 
 def _pruefe_brueche(pfad: str, doc: dict, shared: dict) -> Iterator[Verletzung]:
@@ -891,8 +930,16 @@ def _block_zeilen(b: dict, shared: dict, tags: set[str], aus_shared: bool = Fals
     if art == "ki_einsatz":
         regel = str(b.get("regel") or "").strip().lower()
         schritte = ", ".join(map(_z, _liste(b.get("arbeitsschritte"))))
-        return [" ".join(x for x in (f"KI-Einsatz: {_KI.get(regel, _KI['nicht'])}.",
-                                     schritte, _z(b.get("hinweis"))) if x)]
+        erlaubt = regel in _KI and regel != "nicht"  # as printed: no reason for "ohne KI"
+        return [" ".join(x for x in (f"KI-Einsatz: {_KI.get(regel, _KI['nicht'])}.", schritte,
+                                     _z(b.get("hinweis")) if erlaubt else "") if x)]
+    if art == "lesetext":
+        absaetze = _absaetze(b)
+        nummern = b.get("nummerieren") is not False and len(absaetze) > 1
+        titel = _z(b.get("titel") or b.get("title"))
+        return ([titel] if titel else []) + [
+            f"({i}) {_z(a)}" if nummern else _z(a) for i, a in enumerate(absaetze, 1)] + (
+            [f"Quelle: {_z(b['quelle'])}"] if b.get("quelle") else [])
     if art == "uebergreifende_themen_tag":
         return ["Themen: " + ", ".join(map(_z, _liste(b.get("themen"))))]
     if art == "source_card":

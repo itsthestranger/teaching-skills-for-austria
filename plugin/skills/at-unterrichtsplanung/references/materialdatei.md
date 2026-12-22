@@ -1,7 +1,8 @@
 # Aufbau der Materialdatei
 
 Gilt für beide Skills (`lesson.json`, `differenzierung.json`). Ein vollständiges Beispiel ist
-`example_lesson.json` in diesem Ordner: als Muster für den Aufbau verwenden, nicht für Inhalte.
+`example_lesson.json` in diesem Ordner, für differenziertes Material (`niveau_spalte`) der in
+`plugin/skills/at-differenzierung/references/`: als Muster für den Aufbau verwenden, nicht für Inhalte.
 
 ```json
 {
@@ -49,17 +50,18 @@ Gilt für beide Skills (`lesson.json`, `differenzierung.json`). Ein vollständig
 | `cards` | `items`: Liste aus `title` und `text`, z. B. für das Einordnen des Exit-Tickets |
 | `phase_header` | `name`, `minutes` |
 | `columns` | `left`, `right`: je eine Liste von Bausteinen |
-| `group` | `blocks` |
-| `answer_box` | `size` oder `height_pt`, `lineatur` |
+| `group` | `blocks`: bleibt auf einer Seite, auch mit Tabelle |
+| `answer_box` | `zeilen` (Anzahl) oder `size`, `lineatur` |
+| `lesetext` | `titel`, `absaetze`, optional `quelle`, `rand`, `nummerieren`: Text, mit dem gearbeitet wird, siehe `aufgaben_und_abbildungen.md` |
 | `fill_in` | `label`, `size` (`short`, `med`, `long`) |
-| `source_card` | `title`, `author`, `date`, `origin`, `text`: nur echte, belegte Quellen |
+| `source_card` | `title`, `author`, `date`, `origin`, `text`: kurzer Auszug, nur echte, belegte Quellen |
 | `page_break` | keine. Vor einem Exit-Ticket, das getrennt ausgeteilt wird, als **letzter** Baustein des Abschnitts davor |
 | `from_shared` | `key`, optional `label` |
 | `kompetenzbezug` | `kompetenz_id`, `text`, `quelle` |
 | `uebergreifende_themen_tag` | `themen` |
 | `herkunftsblock` | `amtlich`, `quelle` (amtlich) oder `quelle_hinweis` (Lehrkraft), `blocks` |
 | `niveau_spalte` | `niveaus`: Liste aus `label` (`unter`, `auf`, `über`), `titel`, `blocks` |
-| `ki_einsatz` | `regel`, optional `arbeitsschritte`, `hinweis` (Begründung, nicht die Regel wiederholen) |
+| `ki_einsatz` | `regel`, optional `arbeitsschritte`, `hinweis` (Begründung oder Bedingung, nicht die Regel wiederholen) |
 | `loesung` | `key`, `label`: nur im Dokument `loesungen` |
 | Abbildungen | siehe `aufgaben_und_abbildungen.md` |
 
@@ -72,4 +74,8 @@ sonst kein Markdown und kein HTML.
   dazukommen. Eine dritte Seite nur, wenn der Platz zum Schreiben sie verlangt.
 - Die KI-Regel einmal pro Arbeitsblatt angeben, wenn sie für alle Aufgaben gilt, und bei einem
   getrennten Exit-Ticket noch einmal.
+- Schriftgröße, KI-Hinweis und Fußzeile passt der Renderer bei `audience: "student"` selbst an:
+  größere Schrift in der Volksschule, eine kurze Zeile „Arbeite hier ohne KI.“ (der `hinweis` steht
+  dann nur im Plan) und statt des RIS-Hinweises „Mit KI erstellt.“ mit Seitenzahl. `body_size` und
+  `footer_note` dafür nicht setzen.
 - Auf jede Seite, die einzeln eingesammelt wird, gehört eine Namenszeile.

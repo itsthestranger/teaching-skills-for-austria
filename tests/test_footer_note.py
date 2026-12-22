@@ -2,7 +2,8 @@
 # Copyright 2026 Learning Commons
 # SPDX-License-Identifier: Apache-2.0
 
-"""Every generated document must carry the BGBl.-precedence legal notice, whether or not the
+"""Every generated document except a worksheet that quotes no official text (see
+`test_schuelerblatt.py`) must carry the BGBl.-precedence legal notice, whether or not the
 lesson data supplies a `footer_note`.
 
 The renderer-side default lives once, as `DEFAULT_FOOTER_NOTE` in `lesson_common.py`, and both

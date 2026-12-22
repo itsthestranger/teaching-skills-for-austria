@@ -53,7 +53,7 @@ Die Materialdatei jetzt lesen wie eine erfahrene Kollegin, die sie morgen unterr
 Punkt eine Stelle im Material suchen, die ihn belegt oder widerlegt. „Passt“ ohne Stelle zählt nicht.
 
 Steht ein Agent-/Subagent-Werkzeug zur Verfügung, dafür einen zweiten frischen Agenten beauftragen, der
-nur liest: Er bekommt den Pfad der Materialdatei, die Punkte 1 bis 14 und den Auftrag, nur echte
+nur liest: Er bekommt den Pfad der Materialdatei, die Punkte 1 bis 15 und den Auftrag, nur echte
 Mängel zu nennen, die schwersten zuerst, je mit Zitat, Folge im Unterricht und Ersatztext. Wer das
 Material nicht geschrieben hat, findet deutlich mehr. Jeden Vorschlag prüfen, bevor er übernommen wird.
 
@@ -92,7 +92,9 @@ Material nicht geschrieben hat, findet deutlich mehr. Jeden Vorschlag prüfen, b
     Mittelschule. Keine Begriffe aus deutschen Bundesländern.
 13. **Kontexte:** glaubwürdig für Kinder in Österreich, ohne Klischees und ohne Beschämung. Kein Kind
     muss Privates preisgeben.
-14. **Fachliche Richtigkeit:** Jede Sachaussage prüfen. Was nicht sicher ist, streichen oder in der
+14. **Lesetexte:** Jede Frage lässt sich mit dem Text beantworten, und zwar nicht schon ohne ihn. Länge
+   und Satzbau passen zur Schulstufe. Keine leichtere Fassung verlangt mehr als eine schwerere.
+15. **Fachliche Richtigkeit:** Jede Sachaussage prüfen. Was nicht sicher ist, streichen oder in der
     Antwort als „bitte prüfen“ nennen.
 
 Gefundene Mängel beheben und danach A erneut ausführen. Wurde eine Aufgabe geändert, auch B für diese

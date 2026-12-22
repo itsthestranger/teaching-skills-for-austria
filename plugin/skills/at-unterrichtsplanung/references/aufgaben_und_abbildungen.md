@@ -88,12 +88,57 @@ Schwarz-Weiß lesbar.
 
 ## 4. Platz zum Schreiben
 
-`{"type": "answer_box", "size": "small" | "med" | "large", "lineatur": …}`:
+`{"type": "answer_box", "zeilen": 8, "lineatur": "linien"}` oder mit `"size": "small" | "med" | "large"`:
 
 - `"karo"` für Rechnungen und Skizzen,
 - `"linien"` für Sätze ab der 3. Schulstufe,
 - `"volksschule"` für die Schreibschrift in der 1. und 2. Schulstufe,
 - ohne `lineatur` eine freie Fläche.
 
+Für Sätze immer `zeilen` angeben (1 bis 40): pro verlangtem Satz zwei Zeilen, bei „4 bis 5 Sätze“ also
+zehn. In der 1. und 2. Schulstufe drei Zeilen pro Satz. Bei `"karo"` zählt `zeilen` die Kästchenreihen
+zu 5 mm. Den Schreibplatz nie verkleinern, damit etwas auf eine Seite passt. Lieber eine Seite mehr
+oder eine Aufgabe weniger.
+
 Die Größe richtet sich nach der erwarteten Antwort. Leere halbe Seiten kosten Kopien und wirken auf
 Kinder wie eine Aufforderung, viel zu schreiben.
+
+## 5. Lesetexte
+
+Ein Text, den die Schüler:innen lesen, markieren oder zusammenfassen, ist ein `lesetext`, kein
+`paragraph`. Er liegt in `shared`:
+
+```json
+"igel": {
+  "type": "lesetext",
+  "titel": "Der Igel im Winter",
+  "absaetze": ["Im Herbst frisst der Igel besonders viel. …", "Wenn es kalt wird, …"],
+  "rand": true
+}
+```
+
+- Auf dem Arbeitsblatt erscheint er groß, mit weitem Zeilenabstand zum Unterstreichen und mit
+  nummerierten Absätzen. Im Plan steht er kompakt, mit der gezählten Wortzahl. Dafür
+  den Text (bei Niveaus: jede Fassung) auch im Plan per `from_shared` einbinden.
+- `"rand": true` fügt rechts eine Spalte „Notizen“ an, z. B. für Stichwörter je Absatz. Nur verwenden,
+  wenn eine Aufgabe das verlangt.
+- Aufgaben verweisen mit „Absatz 2“ auf den Text. Der Checker meldet Absätze, die es nicht gibt.
+  `"nummerieren": false` ist für Gedichte und Geschichten gedacht, auf die niemand so verweist.
+  Verse mit `\n` trennen, jede Strophe ist ein Absatz.
+- `quelle` angeben, wenn der Text nicht für diese Stunde geschrieben wurde, z. B. „Text der Lehrkraft“.
+  Fremde Texte nur verwenden, wenn die Lehrkraft sie mitliefert. Nie einen veröffentlichten Text aus
+  dem Gedächtnis wiedergeben und nie eine Quelle erfinden.
+- Selbst geschriebene Sachtexte enthalten nur Angaben, die sicher stimmen. Im Plan steht automatisch,
+  dass sie zu prüfen sind; die Stellen, die am ehesten falsch sein könnten, der Lehrkraft nennen.
+- Verlangte Länge einhalten: Die Wortzahl im gerenderten Plan mit dem Auftrag vergleichen.
+- Beim Differenzieren sagen alle Fassungen dasselbe. Die leichtere hat kürzere Sätze, häufigere Wörter
+  und eine Worterklärung (`table` oder `list`, mit Überschrift in einer `group`), aber dieselben Absätze und dieselben Hauptaussagen. Jede Frage
+  muss sich mit der eigenen Fassung beantworten lassen.
+- Reihenfolge: Leseauftrag („Lies und unterstreiche …“), Text, Schreibaufgaben. Fachwörter im Auftrag
+  beim ersten Mal erklären, z. B. „Schlüsselwörter sind die wichtigsten Wörter“.
+- Text und Schreibaufgaben dürfen auf zwei Seiten stehen: `page_break` als letzter Baustein des
+  Leseabschnitts, dann eine Namenszeile als `paragraph`. Der Lehrkraft sagen, dass einseitig zu
+  drucken ist, damit beide Seiten nebeneinander liegen.
+- Beim Unterstreichen gibt es kein Antwortfeld. Die Aufgabe trotzdem mit `loesung` in `shared` anlegen
+  und auf das Lösungsblatt setzen. `visual` kann dort derselbe `lesetext` sein, mit den gesuchten
+  Wörtern **fett**.

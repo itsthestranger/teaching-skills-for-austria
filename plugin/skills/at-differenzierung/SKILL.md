@@ -184,6 +184,12 @@ fachgetrieben:
    skill-eigene, an `stammsatz`/`text` rückgebundene Vertiefung — nie eine behauptete
    Standard-AHS-Abfrage.
 
+Lautet `niveaus` `grundlegend`/`erweitert`/`vertiefend` (alle Fächer der Volksschule), entsprechen sie
+der Reihe nach unter/auf/über. Diese Bezeichnungen stehen nur in Dokumenten für die Lehrkraft. Auf den
+Blättern der Schüler:innen steht kein Niveau und kein Zeichen, das eine Rangfolge zeigt (nicht
+„leicht“, nicht ●/●●/●●●), sondern ein neutrales Merkmal, z. B. „Blatt Ahorn“, „Blatt Birke“, „Blatt
+Eiche“. Die Zuordnung steht im Plan.
+
 Jede Stufe enthält mindestens eine offene oder Selbstreflexions-Aufforderung und mindestens eine
 Aufgabe, die über reines Rechnen/Abrufen hinausgeht. Stufen-Zuweisung wird im Differenzierungsplan
 begründet und ausdrücklich als anhand formativer Evidenz revidierbar gekennzeichnet, nicht als
@@ -232,7 +238,7 @@ Vor dem Schreiben der Materialdatei
 `plugin/skills/at-unterrichtsplanung/references/materialdatei.md` (Aufbau und alle Bausteine) und
 `plugin/skills/at-unterrichtsplanung/references/aufgaben_und_abbildungen.md` lesen (Pflicht). In der
 zweiten steht, wie eine Aufgabe mit ihrer `loesung` in `shared` angelegt wird, wie Brüche gesetzt werden
-(`⟦3/4⟧`) und welche Abbildungen es gibt. Jede Aufgabe jeder Stufe hat einen eigenen Schlüssel; kommt
+(`⟦3/4⟧`) und welche Abbildungen und Lesetexte es gibt. Jede Aufgabe jeder Stufe hat einen eigenen Schlüssel; kommt
 dieselbe Aufgabe in mehreren Stufen vor, denselben Schlüssel verwenden. Stützen der Unter-Stufe (z. B.
 Bruchstreifen zum Färben) erleichtern den Zugang, verraten aber nicht die Antwort.
 

@@ -64,7 +64,7 @@ def build_doc(source: dict, doc: dict) -> dict:
 
 
 # Visible placeholders the renderers print instead of content that could not be produced.
-_MARKER = re.compile(r"\[(?:Abbildung fehlerhaft|Abbildung fehlt|Lösung fehlt)"
+_MARKER = re.compile(r"\[(?:Abbildung fehlerhaft|Abbildung fehlt|Lösung fehlt|Lesetext fehlt)"
                      r"(?:[^\[\]<]|\[[^\]<]*\])*\]?")
 
 

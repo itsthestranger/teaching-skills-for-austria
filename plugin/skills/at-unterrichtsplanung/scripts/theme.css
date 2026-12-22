@@ -114,7 +114,7 @@ table.headless td:first-child{font-weight:600}
 .fillin-row{margin:0 0 10pt}
 .fillin{display:inline-block;border-bottom:0.8pt solid var(--text);height:1.1em;vertical-align:baseline}
 .ans{margin:0 0 14pt}
-.ansline{border-bottom:0.7pt solid #C9CFD4}
+.ansline{border-bottom:0.7pt solid #8A9299}
 .cols{display:flex;gap:24pt}.cols>div{flex:1;min-width:0}
 
 /* --- registry block types (source_card, number_line) -------------------- */
@@ -133,6 +133,21 @@ table.headless td:first-child{font-weight:600}
                      transform:translateX(-5pt)}
 .numberline .nl-mlab{position:absolute;top:-22pt;left:0;transform:translateX(-50%);
                      font-size:8.5pt;font-weight:600;white-space:nowrap;color:var(--primary)}
+
+/* --- worksheets: one readable size throughout (body size comes from the school year) --- */
+.nameline{margin:6pt 0 22pt;font-size:10.5pt}
+.schueler table,.schueler .h3,.schueler .co-label,.schueler .card-title,.schueler .card-body,
+.schueler .sourcecard .sc-body{font-size:inherit}
+.schueler .ki-regel{border-left:none;padding-left:0;font-size:inherit}
+
+/* --- reading text (lesetext) -------------------------------------------- */
+.lesetext{margin:6pt 0 14pt}
+.lesetext .lt-titel{font-size:1.15em;font-weight:700;margin-bottom:4pt;page-break-after:avoid}
+.lesetext table{table-layout:fixed;border:none;border-radius:0;font-size:inherit;
+                line-height:inherit;margin:0 0 4pt}
+.lesetext td{border:none;padding:0 0 8pt}
+.lesetext td.lt-nr{color:var(--muted);font-weight:700;font-size:0.8em;line-height:2.25}
+.lesetext td.lt-rand{border-left:0.8pt solid #9AA2A9;padding-left:8pt;color:var(--muted);font-size:9pt;line-height:1.4}
 
 /* --- misc -------------------------------------------------------------- */
 .pagebreak{page-break-after:always;border:none;margin:0;height:0}

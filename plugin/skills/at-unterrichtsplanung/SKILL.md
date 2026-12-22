@@ -184,7 +184,8 @@ Festlegung vor; entscheiden tut die Lehrkraft.
 - `regel` ist genau einer von drei Werten: `"nicht"`; `"unterstuetzend"` (Rückfragen, Hinweise,
   Überprüfen — die Lösung entsteht selbst); `"arbeitsschritte"`, dann zusätzlich
   `"arbeitsschritte": ["…"]` mit mindestens einem konkret benannten Schritt. Optional `"hinweis"`:
-  ein kurzer Satz, der für Lehrkraft **und** Schüler:innen passt.
+  ein kurzer Satz, der für Lehrkraft **und** Schüler:innen passt. Bei `"nicht"` druckt das
+  Arbeitsblatt nur „Arbeite hier ohne KI.“, der `hinweis` steht dann allein im Plan.
 - **Standard ist `"nicht"`**, sobald die Aufgabe eine Grundkompetenz aufbaut oder nachweist —
   Lesen, Schreiben, Rechnen, Argumentieren, Informationen prüfen, fachliche Probleme bearbeiten.
   Das trifft auf die Zielkompetenz fast jeder regulären Stunde zu und immer auf das Exit-Ticket.
@@ -208,7 +209,7 @@ Bausteine), danach `references/aufgaben_und_abbildungen.md` (Pflicht, sobald ein
 entsteht). In der zweiten steht, wie eine Aufgabe mit ihrer `loesung` in `shared` angelegt
 wird, wie Brüche gesetzt werden (`⟦3/4⟧`) und welche Abbildungen es gibt: Bruchstreifen,
 Zahlenstrahl, geometrische Figur, Säulendiagramm sowie karierter, linierter und
-Volksschul-Schreibplatz.
+Volksschul-Schreibplatz. Texte zum Lesen und Bearbeiten stehen als `lesetext` (Abschnitt 5).
 
 ## Schritt 4 — In einem Turn `lesson.json` und DOCX ausgeben
 

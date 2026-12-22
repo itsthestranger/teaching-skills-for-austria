@@ -18,7 +18,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from visuals import FRACTION_RE, VISUAL_TYPES  # noqa: E402
+from visuals import FRACTION_RE, MM, VISUAL_TYPES, volksschule_row  # noqa: E402
 
 # ---- render-time print-safety repair ---------------------------------------------------
 # Two failure classes survive prompt instructions and are repaired structurally instead:
@@ -453,7 +453,8 @@ def expand_loesung(blk: dict, shared: dict) -> list[dict]:
     out += _text_or_list("Rechenweg", sol.get("rechenweg"))
     visual = sol.get("visual")
     for v in visual if isinstance(visual, list) else [visual]:
-        if isinstance(v, dict) and btype(v) in VISUAL_TYPES + ("table", "columns", "group"):
+        if isinstance(v, dict) and btype(v) in VISUAL_TYPES + (
+                "table", "columns", "group", "lesetext"):
             out.append(v)
         elif v:  # a dropped drawing must be visible (and fails the render), never silent
             out.append({"type": "paragraph", "text": "[Abbildung fehlerhaft: „visual“ kennt "
@@ -602,6 +603,31 @@ DEFAULT_FOOTER_NOTE = (
     "Ohne Gewähr: KI-generierter Entwurf, vor dem Einsatz fachlich prüfen."
 )
 
+# A worksheet quotes no curriculum text, so the legal notice has nothing to refer to there; it
+# stays on every teacher document. The AI label is needed on both.
+STUDENT_FOOTER_NOTE = "Mit KI erstellt."
+
+
+def _quotes_official_text(value) -> bool:
+    if isinstance(value, dict):
+        if value.get("type") == "kompetenzbezug" or (
+                value.get("type") == "herkunftsblock" and value.get("amtlich") is True):
+            return True
+        value = list(value.values())
+    return isinstance(value, list) and any(map(_quotes_official_text, value))
+
+
+def footer_text(data: dict) -> str:
+    """Closing note of an already expanded document. Anything not marked as a student
+    document, or quoting official text, carries the full legal notice."""
+    if data.get("footer_note"):
+        return str(data["footer_note"])
+    if data.get("audience") == "student" and not data.get("standard_text") \
+            and not _quotes_official_text(data.get("sections")):
+        return STUDENT_FOOTER_NOTE
+    return DEFAULT_FOOTER_NOTE
+
+
 DEFAULT_THEME = {
     "primary": "#17A267", "title_color": "#14613F",
     "text": "#222222", "muted": "#666666", "rule": "#D0D4D8", "border": "#CBD2D8",
@@ -660,6 +686,15 @@ class Theme:
         # year (for the handwriting lineatur). Both are set by the renderer.
         self.avail = 460.0
         self.school_year = None
+
+    def set_audience(self, data: dict) -> None:
+        """Audience and school year; worksheets get type children of that age can read
+        unless the source sets `body_size` itself."""
+        self.student_doc = data.get("audience") == "student"
+        self.school_year = grade_number(data)
+        if self.student_doc and not (data.get("theme") or {}).get("body_size"):
+            year = self.school_year
+            self.raw["body_size"] = (11 if year is None or year > 4 else 13 if year > 2 else 14)
 
     @contextmanager
     def narrowed(self, width: float):
@@ -780,6 +815,8 @@ def workspace_height(blk: dict, theme: Theme) -> float:
     """Resolve a workspace block's height in points (format-agnostic)."""
     h = blk.get("height_pt")
     if h is None:
+        h = _lines_height(blk, theme)
+    if h is None:
         h = WORKSPACE_SIZES.get(str(blk.get("size", "")).lower())
     if h is None:
         h = theme.answer_height
@@ -787,6 +824,19 @@ def workspace_height(blk: dict, theme: Theme) -> float:
         return float(h)
     except (TypeError, ValueError):
         return float(theme.answer_height)
+
+
+def _lines_height(blk: dict, theme: Theme):
+    """Height for `zeilen` writing lines (`karo`: rows of squares), or None."""
+    n = blk.get("zeilen")
+    if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= 40:
+        return None
+    kind = lineatur_kind(blk)
+    if kind == "karo":
+        return n * 5 * MM
+    if kind == "volksschule":
+        return n * volksschule_row(theme.school_year)
+    return n * float(theme.answer_gap)
 
 
 def lineatur_kind(blk: dict) -> str:
@@ -1059,6 +1109,76 @@ def resolve_ki_einsatz(blk: dict) -> tuple[str, str, list[str], str]:
         schritte = []
     doku = "" if regel == "nicht" else KI_DOKUMENTIEREN
     return regel, KI_TEXT[regel], schritte, doku
+
+
+# What the class reads: the same rule in one short sentence, addressed to the pupils.
+KI_TEXT_SCHUELER = {
+    "nicht": "Arbeite hier ohne KI.",
+    "unterstuetzend": ("Du darfst KI für Fragen, Hinweise und zum Überprüfen verwenden. "
+                       "Die Lösung findest du selbst."),
+    "arbeitsschritte": "Du darfst KI nur dafür verwenden:",
+}
+KI_DOKUMENTIEREN_SCHUELER = ("Schreib dazu, wofür du KI verwendet hast und was du selbst "
+                             "gemacht hast.")
+
+
+def ki_anzeige(blk: dict, student: bool) -> dict:
+    """Everything a renderer prints for a `ki_einsatz` block. On a worksheet "ohne KI" is one
+    line: its `hinweis` is the reason for the rule and belongs to the teacher. Wherever some
+    AI use is allowed the `hinweis` may restrict it, so there it always prints."""
+    regel, text, schritte, doku = resolve_ki_einsatz(blk)
+    hinweis = str(blk.get("hinweis") or "")
+    if not student:
+        return {"regel": regel, "icon": KI_ICON, "label": KI_LABEL, "text": text,
+                "schritte": schritte, "hinweis": hinweis, "doku": doku}
+    return {"regel": regel, "icon": "", "label": "KI", "text": KI_TEXT_SCHUELER[regel],
+            "schritte": schritte, "hinweis": "" if regel == "nicht" else hinweis,
+            "doku": KI_DOKUMENTIEREN_SCHUELER if doku else ""}
+
+
+# ============================================================================
+# Reading text (lesetext) — a text pupils work with: large type, open line spacing for
+# underlining, numbered paragraphs to refer to, optional margin for notes.
+# ============================================================================
+
+LESETEXT_MARKER = "[Lesetext fehlt: „absaetze“ ist leer]"
+LESETEXT_RAND = 125.0  # pt, note column
+LESETEXT_NUMMER = 22.0  # pt, number column
+
+
+def lesetext_absaetze(blk: dict) -> list[str]:
+    raw = blk.get("absaetze") or blk.get("text") or []
+    if isinstance(raw, str):
+        raw = re.split(r"\n\s*\n", raw)
+    return [str(a).strip() for a in (raw if isinstance(raw, list) else [])
+            if a is not None and str(a).strip()]
+
+
+def lesetext_nummeriert(blk: dict) -> bool:
+    """Numbered unless switched off; a single paragraph needs no number."""
+    return blk.get("nummerieren") is not False and len(lesetext_absaetze(blk)) > 1
+
+
+def resolve_lesetext(blk: dict, theme: Theme) -> dict:
+    """Format-neutral layout of a reading text. Teacher documents show it compactly, with
+    its length and a reminder to check facts when no source is given."""
+    absaetze = lesetext_absaetze(blk)
+    year = theme.school_year
+    quelle = str(blk.get("quelle") or "").strip()
+    fuss = f"Quelle: {quelle}" if quelle else ""
+    if theme.student_doc:
+        size = 13.0 if year is None else 16.0 if year <= 2 else 14.0 if year <= 4 \
+            else 13.0 if year <= 6 else 12.0
+        size = max(size, float(theme.raw.get("body_size", 10.5)))
+    else:
+        size = float(theme.raw.get("body_size", 10.5))
+        woerter = len(re.findall(r"\w+(?:[-’'.,]\w+)*", " ".join(absaetze).replace("*", "")))
+        fuss = (f"{woerter} Wörter · "
+                + (fuss or "Für diese Stunde verfasst: Sachangaben vor dem Einsatz prüfen."))
+    return {"titel": str(blk.get("titel") or blk.get("title") or ""), "absaetze": absaetze,
+            "nummern": lesetext_nummeriert(blk),
+            "rand": blk.get("rand") is True and theme.student_doc,
+            "size": size, "leading": 1.8 if theme.student_doc else 1.4, "fuss": fuss}
 
 
 # ============================================================================

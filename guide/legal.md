@@ -52,7 +52,8 @@ Verantwortung. Die erzeugten Dokumente entstehen automatisiert und sind **vor de
 Unterricht fachlich zu prüfen**. Es wird nicht zugesichert, dass ein Ergebnis fachlich richtig,
 vollständig, altersgemäß oder für Ihre Klasse geeignet ist. Die pädagogische Verantwortung bleibt
 vollständig bei Ihnen als Lehrkraft. Diesen Hinweis und den Verordnungsvorbehalt trägt auch die
-Fußzeile jedes erzeugten Dokuments. Rechtlich gilt der Gewährleistungsausschluss der
+Fußzeile jedes Dokuments für die Lehrkraft. Arbeitsblätter tragen stattdessen den kurzen Vermerk „Mit
+KI erstellt.“, außer sie zitieren amtlichen Text. Rechtlich gilt der Gewährleistungsausschluss der
 **Apache-2.0**-Lizenz ([`LICENSE`](../LICENSE), Abschnitte 7 und 8).
 
 **Vorab-Release.** Die Versionsnummer sagt dasselbe: **0.9.x**. Datensatz und Skills sind vollständig

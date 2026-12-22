@@ -949,6 +949,11 @@ def _saeulendiagramm(blk: dict, width: float):
 
 # ---- writing surfaces --------------------------------------------------------------------
 
+def volksschule_row(school_year=None) -> float:
+    """Height in points of one handwriting line including the gap below it."""
+    return 3.8 * (5 if school_year is not None and school_year <= 1 else 4) * MM
+
+
 def lineatur_drawing(kind: str, width: float, height: float, school_year=None) -> Drawing:
     """`karo` (5 mm squares) or `volksschule` (four-line handwriting system)."""
     height = max(20.0, min(float(height), 620.0))
@@ -962,7 +967,7 @@ def lineatur_drawing(kind: str, width: float, height: float, school_year=None) -
         alt = "Karierte Schreibfläche"
     else:
         band = (5 if school_year is not None and school_year <= 1 else 4) * MM
-        row = 3 * band + 0.8 * band
+        row = volksschule_row(school_year)
         rows = max(2, round(height / row))
         w = width - 2
         for i in range(rows):

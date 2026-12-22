@@ -36,11 +36,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lesson_common import (  # noqa: E402
     DEFAULT_THEME, Theme, CALLOUT_KINDS,
     btype as _btype, resolve_callout_kind as _resolve_callout_kind,
-    answer_profile, expand_document, build_header, preamble_blocks, grade_number,
+    answer_profile, expand_document, build_header, preamble_blocks,
     workspace_height, normalize_text, label_text, label_sep, table_row_height,
     coerce_headers, coerce_rows, kompetenz_citation, resolve_niveau_kind, resolve_herkunft,
     split_abbildungen, resolve_abbildung_path, abbildung_missing_marker, abbildung_alt,
-    render_with_abbildungen, DEFAULT_FOOTER_NOTE, resolve_ki_einsatz, KI_ICON, KI_LABEL,
+    render_with_abbildungen, footer_text, ki_anzeige, resolve_lesetext,
+    LESETEXT_MARKER, LESETEXT_NUMMER, LESETEXT_RAND,
     lineatur_kind,
 )
 from visuals import (  # noqa: E402
@@ -145,6 +146,23 @@ def visual_html(blk: dict, theme) -> str:
     body = (f"<p class=\"vis-error\">{escape(error_marker(drawing.error), quote=True)}</p>"
             if drawing.error else to_svg(drawing))
     return f"<div class=\"vis\">{label}{body}</div>"
+
+
+def lesetext_html(blk: dict, theme: Theme) -> str:
+    lt = resolve_lesetext(blk, theme)
+    if not lt["absaetze"]:
+        return f"<p class=\"vis-error\">{md(LESETEXT_MARKER)}</p>"
+    title = f"<div class=\"lt-titel\">{md(lt['titel'])}</div>" if lt["titel"] else ""
+    num_w = f"style=\"width:{LESETEXT_NUMMER:g}pt\""
+    rand_w = f"style=\"width:{LESETEXT_RAND:g}pt\""
+    rows = ""
+    for i, a in enumerate(lt["absaetze"], 1):
+        rows += ("<tr>" + (f"<td class=\"lt-nr\" {num_w}>{i}</td>" if lt["nummern"] else "")
+                 + f"<td>{md(a)}</td>"
+                 + (f"<td class=\"lt-rand\" {rand_w}>{'Notizen' if i == 1 else ''}</td>" if lt["rand"] else "") + "</tr>")
+    foot = f"<p class=\"kb-cite\">{md(lt['fuss'])}</p>" if lt["fuss"] else ""
+    return (f"<div class=\"lesetext\" style=\"font-size:{lt['size']:g}pt;"
+            f"line-height:{lt['leading']:g}\">{title}<table>{rows}</table>{foot}</div>")
 
 
 def css(theme: Theme, extras: bool = False) -> str:
@@ -381,16 +399,18 @@ def render_block(blk: dict, theme: Theme) -> str:
         # Per-task AI-use rule (KI-Strategie, Perspektive 6). Deliberately compact — it sits
         # next to every task — and never more permissive than written: resolve_ki_einsatz()
         # maps anything missing or unknown to "ohne KI".
-        regel, text, schritte, doku = resolve_ki_einsatz(blk)
-        body = (f"<p><span class=\"co-icon\">{KI_ICON}</span> <b>{KI_LABEL}:</b> "
-                f"{md(text)}</p>")
-        if schritte:
-            body += "<ul>" + "".join(f"<li>{md(s)}</li>" for s in schritte) + "</ul>"
-        if blk.get("hinweis"):
-            body += f"<p>{md(str(blk['hinweis']))}</p>"
-        if doku:
-            body += f"<p class=\"kb-cite\">{md(doku)}</p>"
-        return f"<div class=\"ki-regel ki-{regel}\">{body}</div>"
+        ki = ki_anzeige(blk, theme.student_doc)
+        icon = f"<span class=\"co-icon\">{ki['icon']}</span> " if ki["icon"] else ""
+        body = f"<p>{icon}<b>{ki['label']}:</b> {md(ki['text'])}</p>"
+        if ki["schritte"]:
+            body += "<ul>" + "".join(f"<li>{md(s)}</li>" for s in ki["schritte"]) + "</ul>"
+        if ki["hinweis"]:
+            body += f"<p>{md(ki['hinweis'])}</p>"
+        if ki["doku"]:
+            body += f"<p class=\"kb-cite\">{md(ki['doku'])}</p>"
+        return f"<div class=\"ki-regel ki-{ki['regel']}\">{body}</div>"
+    if t == "lesetext":
+        return lesetext_html(blk, theme)
     # NEVER dump raw JSON into the page — a printed worksheet with {"type": ...} on it is a
     # blocking print-safety failure (seen in real model output: "list" and "labeled_box").
     if blk.get("text"):
@@ -408,8 +428,7 @@ def render(data: dict) -> str:
     theme = Theme(data.get("theme"))
     (theme.answer_height, theme.answer_gap,
      theme.answer_row, theme.ruled_default) = answer_profile(data)
-    theme.student_doc = data.get("audience") == "student"
-    theme.school_year = grade_number(data)
+    theme.set_audience(data)
     hdr = build_header(data)
     out = ["<div class=\"hdr\">"]
     if hdr["eyebrow"]:
@@ -419,7 +438,7 @@ def render(data: dict) -> str:
         out.append(f"<div class=\"meta\">{md(hdr['meta'])}</div>")
     out.append("</div>")
     if hdr["name_line"]:
-        out.append(f"<p style=\"margin:6pt 0 22pt\">{md(hdr['name_line'])}</p>")
+        out.append(f"<p class=\"nameline\">{md(hdr['name_line'])}</p>")
 
     for blk in preamble_blocks(data):
         out.append(render_block(blk, theme))
@@ -448,7 +467,7 @@ def render(data: dict) -> str:
         for blk in blocks:
             out.append(render_block(blk, theme))
 
-    out.append(f"<div class=\"footer\">{md(data.get('footer_note') or DEFAULT_FOOTER_NOTE)}</div>")
+    out.append(f"<div class=\"footer\">{md(footer_text(data))}</div>")
 
     raw_title = str(data.get("title", "Unterrichtsplanung"))
     title = escape(plain(raw_title) if FRACTION_RE.search(raw_title) else raw_title, quote=True)
@@ -456,7 +475,7 @@ def render(data: dict) -> str:
     extras = any(f"class=\"{c}" in body for c in ("frac", "vis"))
     return ("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + title
             + "</title><style>" + css(theme, extras) + "</style></head><body>"
-            "<div class=\"page\">" + body + "</div></body></html>")
+            f"<div class=\"page{' schueler' if theme.student_doc else ''}\">" + body + "</div></body></html>")
 
 
 def main() -> int:

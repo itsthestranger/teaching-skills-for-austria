@@ -62,6 +62,10 @@ wird eine bedingte Kompetenz fälschlich als unbedingt dargestellt.
 Alle drei Shards: `bildungsstandard_bezug: "verordnet"` (Deskriptor-Crosswalk noch offen, siehe
 `kompetenzdaten.md`).
 
+## Lesetexte und Schreibaufgaben
+
+Aufbau, Länge, Quellenangabe und Schreibplatz: `aufgaben_und_abbildungen.md`, Abschnitte 4 und 5.
+
 ## Datenzugriff
 
 `fach="PRIM.D"`, `fach="SEK1.D"` bzw. `fach="SEK1.E"`. Vollständiger Vertrag:

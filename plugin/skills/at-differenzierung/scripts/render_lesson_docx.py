@@ -24,11 +24,12 @@ from xml.sax.saxutils import escape as xml_escape, quoteattr
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lesson_common import (  # noqa: E402
     Theme, CALLOUT_KINDS, FILL_IN_CHARS, btype as _btype,
-    resolve_callout_kind, answer_profile, build_header, expand_document, grade_number,
+    resolve_callout_kind, answer_profile, build_header, expand_document,
     md_tokens, workspace_height, label_text, label_sep, table_row_height, preamble_blocks,
     coerce_headers, coerce_rows, kompetenz_citation, resolve_niveau_kind, resolve_herkunft,
     split_abbildungen, resolve_abbildung_path, abbildung_missing_marker, ABB_HEIGHT_RATIO,
-    render_with_abbildungen, DEFAULT_FOOTER_NOTE, resolve_ki_einsatz, KI_ICON, KI_LABEL,
+    render_with_abbildungen, footer_text, ki_anzeige, resolve_lesetext,
+    LESETEXT_MARKER, LESETEXT_NUMMER, LESETEXT_RAND,
     split_fractions, lineatur_kind,
 )
 from visuals import (  # noqa: E402
@@ -478,11 +479,18 @@ def _emit_list(doc, blk, theme, *, checklist=False):
     style = "List Number" if ordered else "List Bullet"
     paras = []
     for item in blk.get("items", []):
-        p = doc.add_paragraph(style=style)
-        if checklist:
+        if checklist:  # the box is the bullet
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Pt(18)
+            p.paragraph_format.first_line_indent = Pt(-18)
+            p.paragraph_format.space_after = Pt(3)
             p.add_run("☐  ")
+        else:
+            p = doc.add_paragraph(style=style)
         add_md_abb(p, item, blk.get("abbildungen"), theme)
         paras.append(p)
+    if checklist and paras:
+        paras[-1].paragraph_format.space_after = Pt(8)
     if ordered and paras:
         _restart_numbering(doc, paras)
 
@@ -592,7 +600,8 @@ def _emit_group(doc, blk, theme):
     blocks = blk.get("blocks", [])
     # A figure must stay with its prompt and writing space even when the prompt is a
     # boxed (table) callout or the paragraph carries no plain text.
-    figures = any(_btype(b) in VISUAL_TYPES or lineatur_kind(b) for b in blocks)
+    figures = any(_btype(b) in (*VISUAL_TYPES, "table", "fill_table") or lineatur_kind(b)
+                  for b in blocks)
     container = doc._body._body if hasattr(doc, "_body") else doc._tc
     old = set(container.iterchildren()) if figures else set()
     head = set()
@@ -604,6 +613,13 @@ def _emit_group(doc, blk, theme):
         for p in doc.paragraphs[before:-1]:
             if p.text.strip() or _has_art(p):
                 _keep_with_next(p)
+    if blocks and _btype(blocks[-1]) in ("table", "fill_table"):
+        # A grouped table that ends the group: all of its rows but the last one.
+        last = [e for e in container.iterchildren()
+                if e not in old and e not in head and e.tag == qn("w:tbl")]
+        for row in (r for t in last for r in t.findall(qn("w:tr"))[:-1]):
+            for p in row.iter(qn("w:p")):
+                _keep_with_next(Paragraph(p, None))
     for element in (e for e in container.iterchildren() if e in head):
         paras = [element] if element.tag == qn("w:p") else element.iter(qn("w:p"))
         for p in paras:
@@ -649,7 +665,10 @@ def _emit_workspace(doc, blk, theme, *, labeled=False):
         for row in tbl.rows:
             row.height = Pt(gap)
             row.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
-            _cell_borders(row.cells[0], ["bottom"], color="C9CFD4", sz="6")
+            _cell_borders(row.cells[0], ["bottom"], color="8A9299", sz="6")
+        if h <= 620:  # what fits one page stays on one page
+            for row in tbl.rows[:-1]:
+                _keep_with_next(row.cells[0].paragraphs[0])
     else:
         tbl = doc.add_table(rows=1, cols=1)
         tbl.rows[0].height = Pt(h)
@@ -729,7 +748,8 @@ def _emit_niveau_spalte(doc, blk, theme):
     tbl = doc.add_table(rows=1, cols=len(niveaus))
     _set_borders(tbl, color=theme.safe("border").lstrip("#"))
     _set_cell_margins(tbl)
-    _cant_split(tbl)
+    # The row may split: three full tiers rarely fit the rest of a page, and an unsplittable
+    # row would leave that rest blank.
     for cell, n in zip(tbl.rows[0].cells, niveaus):
         disp, _slug, color = resolve_niveau_kind(n.get("label"))
         _cell_borders(cell, ["left"], color=color.lstrip("#"), sz="24")
@@ -787,20 +807,69 @@ def _emit_ki_einsatz(doc, blk, theme):
     then the permitted steps as bullets. Plain paragraphs rather than a callout box — it
     sits next to every task and must not outweigh the task itself. Never more permissive
     than written: resolve_ki_einsatz() maps anything missing or unknown to "ohne KI"."""
-    _regel, text, schritte, doku = resolve_ki_einsatz(blk)
+    ki = ki_anzeige(blk, theme.student_doc)
     p = doc.add_paragraph()
-    p.add_run(KI_ICON + "  ")
-    p.add_run(f"{KI_LABEL}: ").bold = True
-    add_md(p, text)
-    for s in schritte:
+    if ki["icon"]:
+        p.add_run(ki["icon"] + "  ")
+    p.add_run(f"{ki['label']}: ").bold = True
+    add_md(p, ki["text"])
+    for s in ki["schritte"]:
         add_md(doc.add_paragraph(style="List Bullet"), s)
-    if blk.get("hinweis"):
-        add_md(doc.add_paragraph(), str(blk["hinweis"]))
-    if doku:
-        r = doc.add_paragraph().add_run(doku)
+    if ki["hinweis"]:
+        add_md(doc.add_paragraph(), ki["hinweis"])
+    if ki["doku"]:
+        r = doc.add_paragraph().add_run(ki["doku"])
         r.italic = True
         r.font.size = Pt(8.5)
         r.font.color.rgb = _hex_rgb(theme.safe("muted"))
+
+
+def _emit_lesetext(doc, blk, theme):
+    """Reading text: one table row per paragraph, so its number and note space stay beside it."""
+    lt = resolve_lesetext(blk, theme)
+    if not lt["absaetze"]:
+        doc.add_paragraph().add_run(LESETEXT_MARKER).bold = True
+        return
+    size, muted = lt["size"], _hex_rgb(theme.safe("muted"))
+    if lt["titel"]:
+        p = doc.add_paragraph()
+        p.paragraph_format.keep_with_next = True
+        for r in add_rich(p, lt["titel"], bold=True, size=size * 1.15):
+            r.bold = True
+            r.font.size = Pt(size * 1.15)
+    widths = ([LESETEXT_NUMMER] if lt["nummern"] else []) + [0.0] \
+        + ([LESETEXT_RAND] if lt["rand"] else [])
+    text_col = 1 if lt["nummern"] else 0
+    widths[text_col] = max(120.0, theme.avail - sum(widths))
+    tbl = doc.add_table(rows=len(lt["absaetze"]), cols=len(widths))
+    tbl.autofit = False
+    _cant_split(tbl)
+    for col, width in zip(tbl.columns, widths):
+        col.width = Pt(width)
+    for i, row in enumerate(tbl.rows):
+        for cell, width in zip(row.cells, widths):
+            cell.width = Pt(width)
+        if lt["rand"]:
+            _cell_borders(row.cells[-1], ["left"], color="9AA2A9", sz="6")
+            if i == 0:
+                r = row.cells[-1].paragraphs[0].add_run("Notizen")
+                r.font.size, r.font.color.rgb = Pt(9), muted
+        if lt["nummern"]:
+            p = row.cells[0].paragraphs[0]
+            p.paragraph_format.line_spacing = lt["leading"] / 1.15
+            r = p.add_run(str(i + 1))
+            r.bold, r.font.size, r.font.color.rgb = True, Pt(size), muted
+        p = row.cells[text_col].paragraphs[0]
+        # Relative to the font's own line height (about 1.15 em), so formulas are not clipped.
+        p.paragraph_format.line_spacing = lt["leading"] / 1.15
+        add_md(p, lt["absaetze"][i], size=size)
+        for r in p.runs:
+            r.font.size = Pt(size)
+    if lt["fuss"]:
+        r = doc.add_paragraph().add_run(lt["fuss"])
+        r.font.size, r.font.color.rgb = Pt(8.5), muted
+    else:
+        doc.add_paragraph(style="LC Spacer")
 
 
 def _emit_source_card(doc, blk, theme):
@@ -882,6 +951,7 @@ _EMITTERS = {
     "niveau_spalte": _emit_niveau_spalte,
     "herkunftsblock": _emit_herkunftsblock,
     "ki_einsatz": _emit_ki_einsatz,
+    "lesetext": _emit_lesetext,
 }
 
 
@@ -897,6 +967,33 @@ def emit_block(doc, blk: dict, theme: Theme):
                        blk.get("abbildungen"), theme)
 
 
+def _page_footer(doc, note: str, theme: Theme):
+    """Note and page number in the real page footer: on every sheet of a copied worksheet, and
+    never the one line that spills onto an extra page."""
+    section = doc.sections[0]
+    section.footer_distance = Inches(0.3)
+    p = section.footer.paragraphs[0]
+    p.style = doc.styles["LC Muted"]
+    p.paragraph_format.space_before = Pt(0)
+    for stop in list(p.paragraph_format.tab_stops):
+        stop.clear()
+    p.paragraph_format.tab_stops.add_tab_stop(Inches(theme.content_width),
+                                              WD_TAB_ALIGNMENT.RIGHT)
+    add_rich(p, note)
+    p.add_run("\tSeite ")
+    for i, name in enumerate(("PAGE", "NUMPAGES")):
+        if i:
+            p.add_run(" von ")
+        field = OxmlElement("w:fldSimple")
+        field.set(qn("w:instr"), name)
+        run = OxmlElement("w:r")
+        text = OxmlElement("w:t")
+        text.text = "1"
+        run.append(text)
+        field.append(run)
+        p._p.append(field)
+
+
 # ---- document assembly -------------------------------------------------------
 
 def render(data: dict, out_path: str) -> int:
@@ -904,8 +1001,7 @@ def render(data: dict, out_path: str) -> int:
     theme = Theme(data.get("theme"))
     (theme.answer_height, theme.answer_gap,
      theme.answer_row, theme.ruled_default) = answer_profile(data)
-    theme.student_doc = data.get("audience") == "student"
-    theme.school_year = grade_number(data)
+    theme.set_audience(data)
 
     doc = Document()
     for s in doc.sections:
@@ -930,6 +1026,8 @@ def render(data: dict, out_path: str) -> int:
     if hdr["name_line"]:
         p = doc.add_paragraph()
         add_md(p, hdr["name_line"])
+        for r in p.runs:
+            r.font.size = Pt(10.5)  # sized to fit one line whatever the worksheet's type size
         p.paragraph_format.space_after = Pt(16)
 
     for blk in preamble_blocks(data):
@@ -942,8 +1040,10 @@ def render(data: dict, out_path: str) -> int:
         for blk in section.get("blocks", []):
             emit_block(doc, blk, theme)
 
-    add_rich(doc.add_paragraph(style="LC Muted"),
-             str(data.get("footer_note") or DEFAULT_FOOTER_NOTE))
+    if theme.student_doc:
+        _page_footer(doc, footer_text(data), theme)
+    else:
+        add_rich(doc.add_paragraph(style="LC Muted"), footer_text(data))
 
     doc.save(out_path)
     # Post-expansion count, so multi-document sources report accurately.
