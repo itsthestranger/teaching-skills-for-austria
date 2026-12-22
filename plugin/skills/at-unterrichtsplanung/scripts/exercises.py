@@ -231,7 +231,8 @@ def _uhr(blk: dict, width: float):
 # ---- schriftliches Rechnen ---------------------------------------------------------------
 
 # "multiplikator": highest place first, each product ends under its digit of the multiplier.
-# "faktor": highest place first, the first product ends under the first factor.
+# "faktor" (default, the plugin owner's choice of 2026-12-22): highest place first, the first
+# product ends under the first factor.
 # "einer": ones first, each product ends under its digit of the multiplier.
 # "null": highest place first, the empty places filled with zeros.
 TEILPRODUKTE = ("multiplikator", "faktor", "einer", "null")
@@ -272,7 +273,7 @@ def _rechnung(task: dict) -> tuple:
     if op == "·":
         _need(nums[1] > 0, "Multiplikator muss größer als 0 sein")
         # Where the partial products of a multi-digit multiplier end differs between schoolbooks.
-        art = task.get("teilprodukte", "multiplikator")
+        art = task.get("teilprodukte", "faktor")
         _need(art in TEILPRODUKTE, "„teilprodukte“ ist " + ", ".join(TEILPRODUKTE))
         # Under the first factor the products start one column further left than the task.
         left = 1 if art == "faktor" and len(y) > 1 else 0

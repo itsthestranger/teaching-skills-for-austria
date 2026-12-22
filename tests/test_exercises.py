@@ -61,16 +61,18 @@ def test_addition_and_subtraction_are_right_aligned():
 
 
 @pytest.mark.parametrize("a,b", [(473, 26), (805, 307), (92, 8), (4736, 59)])
-def test_multiplication_partial_products_start_under_their_digit(a, b):
+def test_multiplication_partial_products_start_under_the_first_factor(a, b):
     rows = rows_of(one("·", [a, b]))
     head, *partials, total = rows
     assert head[2] == f"{a}·{b}" and int(total[2]) == a * b
     units_of_multiplier = head[1]
-    assert total[1] == units_of_multiplier
-    if len(str(b)) > 1:
+    if len(str(b)) == 1:
+        assert total[1] == units_of_multiplier
+    else:
         assert [int(p[2]) for p in partials] == [a * int(d) for d in str(b)]
-        first_digit = units_of_multiplier - len(str(b)) + 1
-        assert [p[1] for p in partials] == [first_digit + i for i in range(len(str(b)))]
+        first_factor = units_of_multiplier - len(str(b)) - 1
+        assert [p[1] for p in partials] == [first_factor + i for i in range(len(str(b)))]
+        assert total[1] == partials[-1][1]
 
 
 @pytest.mark.parametrize("a,b", [(7384, 4), (1205, 5), (999, 8), (4000, 25), (103, 3)])
@@ -158,7 +160,7 @@ def test_partial_products_can_follow_the_class_schoolbook():
         width = max(c for c, _ in cells) + 1
         return ["".join(cells.get((c, r), " ")[0] for c in range(width)) for r in (0, 1, 2, 4)]
 
-    assert rows(None) == rows("multiplikator") == ["234·56", " 1170 ", "  1404", " 13104"]
-    assert rows("faktor") == [" 234·56", "1170   ", " 1404  ", "13104  "]
+    assert rows("multiplikator") == ["234·56", " 1170 ", "  1404", " 13104"]
+    assert rows(None) == rows("faktor") == [" 234·56", "1170   ", " 1404  ", "13104  "]
     assert rows("einer") == ["234·56", "  1404", " 1170 ", " 13104"]
     assert rows("null") == ["234·56", " 11700", "  1404", " 13104"]

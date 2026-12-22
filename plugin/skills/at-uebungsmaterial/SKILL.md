@@ -91,8 +91,8 @@ ein eigenes Dokument mit Bildkarten und Wortkarten zum Ausschneiden (Memory, Zuo
   (Bildwörterlisten, Szenen, Fotos), steht in
   `plugin/skills/at-unterrichtsplanung/references/bilder.md`.
 - `teilprodukte` legt fest, wo beim Malnehmen mit mehrstelligem Multiplikator die Teilprodukte auf dem
-  Lösungsblatt stehen: `"multiplikator"` (Standard; höchste Stelle zuerst, jedes unter seiner Ziffer des
-  Multiplikators), `"faktor"` (höchste Stelle zuerst, das erste endet unter dem ersten Faktor),
+  Lösungsblatt stehen: `"faktor"` (Standard; höchste Stelle zuerst, das erste endet unter dem ersten Faktor),
+  `"multiplikator"` (höchste Stelle zuerst, jedes unter seiner Ziffer des Multiplikators),
   `"einer"` (Einer zuerst, nach links eingerückt) oder `"null"` (höchste Stelle zuerst, mit
   angeschriebenen Nullen). Schulbücher machen das verschieden: die Lehrkraft
   fragen oder ihr sagen, welche Schreibweise gewählt wurde.
