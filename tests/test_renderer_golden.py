@@ -33,6 +33,7 @@ SYNCED_RENDERER_FILES = (
     "render_lesson_docx.py",
     "render_lesson_html.py",
     "theme.css",
+    "visuals.py",
 )
 
 
@@ -57,11 +58,12 @@ class RendererCase:
 CASES = (
     RendererCase(
         skill="at-unterrichtsplanung",
-        document_ids=("unterrichtsplanung", "schueler_material", "beobachtungsbogen"),
+        document_ids=("unterrichtsplanung", "schueler_material", "beobachtungsbogen",
+                      "loesungen"),
     ),
     RendererCase(
         skill="at-differenzierung",
-        document_ids=("differenzierungsplan",),
+        document_ids=("differenzierungsplan", "loesungen"),
     ),
 )
 
@@ -118,6 +120,7 @@ def test_fixtures_cover_all_austrian_block_types() -> None:
     )
     assert AUSTRIAN_BLOCK_TYPES <= types_by_skill["at-differenzierung"]
     assert AUSTRIAN_BLOCK_TYPES <= set().union(*types_by_skill.values())
+    assert {"loesung", "bruchstreifen", "number_line"} <= types_by_skill["at-unterrichtsplanung"]
 
 
 def test_paired_renderer_sources_stay_byte_identical() -> None:

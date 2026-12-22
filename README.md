@@ -35,8 +35,8 @@ without the skills changing. You have to start somewhere — the longer argument
 
 | Skill | What you get |
 |---|---|
-| **`at-unterrichtsplanung`** — plan a new unit | lesson plan + observation sheet (teacher), student material (class) |
-| **`at-differenzierung`** — tier an existing unit | 1 differentiation plan (teacher) + 3 tiered materials (students) |
+| **`at-unterrichtsplanung`** — plan a new unit | lesson plan + observation sheet (teacher), student material (class) + answer key |
+| **`at-differenzierung`** — tier an existing unit | 1 differentiation plan (teacher) + 3 tiered materials (students) + answer key |
 
 The axis a unit is tiered along comes from the curriculum rather than from me: *grundlegend ·
 erweitert · vertiefend* in primary school, *Standard / Standard AHS* in lower secondary from the

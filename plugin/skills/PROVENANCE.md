@@ -96,11 +96,20 @@ The files above were originally verified byte-identical to the pinned upstream c
   official; `False`, missing, `None`, `1`, `"true"` and any other stray value render as
   teacher-supplied. Origin marking must never default to claiming official status — a
   reader who cannot tell is shown "not official", never the reverse.
+- Answer key and drawings (2026-12): `scripts/visuals.py` is new and not from upstream. It turns
+  `bruchstreifen`, `number_line`, `figur`, `saeulendiagramm` and the `lineatur` writing spaces into
+  one list of primitives, drawn as SVG in HTML and as DrawingML vector shapes in Word, so both
+  formats show the same geometry. `number_line` replaces upstream's table-built version, which
+  moved marks to the nearest segment. `⟦3/4⟧` prints a stacked fraction (native equation in Word).
+  The teacher-only `loesung` block prints a task's solution in the fourth document, `loesungen`.
+- Word pages are A4 (upstream: US Letter), and writing space follows Austrian grades: "2. Klasse" of
+  lower secondary counts as school year 6, not grade 2.
 - Document type ids: `lesson_plan` → `unterrichtsplanung`, `student_materials` →
   `schueler_material`, `observation_template` → `beobachtungsbogen` are now the agreed
   Austrian names and are used as-is in `references/example_lesson.json`.
   **Decided 2026-07-27:** upstream's fourth document type, `hint_cards`, is **dropped**.
-  The Austrian document set is exactly the three above, per the specification. Nothing in
+  The Austrian document set was then exactly the three above, per the specification
+  (`loesungen` was added in 2026-12). Nothing in
   the renderer hardcodes document ids — they are free-form JSON `id`s — so the drop was a
   fixture-only change and the renderer retains no dead code for it. Tiered support material
   for `at-differenzierung` is served by the `niveau_spalte` block, not by a separate

@@ -16,7 +16,8 @@ Visual design principles:
 Block types (canonical names; legacy aliases accepted, see ALIASES in lesson_common):
   paragraph, labeled, list, h2, h3, callout, table, cards, columns, group, page_break,
   phase_header, fill_in, instructions, workspace, checklist, kompetenzbezug,
-  uebergreifende_themen_tag, niveau_spalte, herkunftsblock
+  uebergreifende_themen_tag, niveau_spalte, herkunftsblock, bruchstreifen, number_line,
+  figur, saeulendiagramm, loesung
 
 Usage:
     python render_lesson_html.py lesson.json -o lesson_preview.html
@@ -35,14 +36,32 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lesson_common import (  # noqa: E402
     DEFAULT_THEME, Theme, CALLOUT_KINDS,
     btype as _btype, resolve_callout_kind as _resolve_callout_kind,
-    answer_profile, expand_document, build_header, preamble_blocks, coerce_marks,
+    answer_profile, expand_document, build_header, preamble_blocks, grade_number,
     workspace_height, normalize_text, label_text, label_sep, table_row_height,
     coerce_headers, coerce_rows, kompetenz_citation, resolve_niveau_kind, resolve_herkunft,
     split_abbildungen, resolve_abbildung_path, abbildung_missing_marker, abbildung_alt,
     render_with_abbildungen, DEFAULT_FOOTER_NOTE, resolve_ki_einsatz, KI_ICON, KI_LABEL,
+    lineatur_kind,
+)
+from visuals import (  # noqa: E402
+    FRACTION_RE, VISUAL_TYPES, build_drawing, lineatur_drawing, error_marker, to_svg, plain,
 )
 
 FILL_IN_SIZES = {"short": "6em", "med": "14em", "long": "100%"}
+
+_MIXED_FRACTION = re.compile(r"(\d*)" + FRACTION_RE.pattern)
+# theme.css keeps the rules for fractions and figures below this line; they are only
+# embedded in pages that need them.
+_CSS_EXTRAS = "/* === Brueche und Abbildungen === */"
+
+
+def _fraction_html(m) -> str:
+    whole, num, den = m.groups()
+    label = f"{num or '☐'}/{den or '☐'}"
+    parts = "".join(f"<span aria-hidden=\"true\">{v or '<i class=\"frac-box\"></i>'}</span>"
+                    for v in (num, den))
+    frac = f"<span class=\"frac\" role=\"img\" aria-label=\"{label}\">{parts}</span>"
+    return f"<span class=\"mixed\">{whole}{frac}</span>" if whole else frac
 
 
 def md(text) -> str:
@@ -52,7 +71,7 @@ def md(text) -> str:
     # Preserve line structure: text fields use \n for meaningful line breaks (sub-parts,
     # multi-paragraph callouts). Collapsing them produced unreadable prose blobs.
     t = re.sub(r"[ \t]*\n[ \t]*", "<br>", t)
-    return t
+    return _MIXED_FRACTION.sub(_fraction_html, t)
 
 
 def md_abb(text, abbildungen) -> str:
@@ -105,9 +124,13 @@ def verbatim_html(text, abbildungen=None) -> str:
 
 
 def answer_space(blk: dict, theme) -> str:
-    """Open writing space — blank whitespace, or ruled lines for lower-grade prose."""
+    """Writing space: blank, ruled lines, squared paper or handwriting lines."""
     h = workspace_height(blk, theme)
-    if blk.get("ruled", theme.ruled_default):
+    kind = lineatur_kind(blk)
+    if kind in ("karo", "volksschule"):
+        drawing = lineatur_drawing(kind, theme.avail, h, theme.school_year)
+        return f"<div class=\"vis\">{to_svg(drawing)}</div>"
+    if kind == "linien" or blk.get("ruled", theme.ruled_default):
         gap = float(theme.answer_gap)
         n = max(2, int(round(h / gap)))
         lines = f"<div class=\"ansline\" style=\"height:{gap:g}pt\"></div>" * n
@@ -115,12 +138,26 @@ def answer_space(blk: dict, theme) -> str:
     return f"<div class=\"ans\" style=\"height:{h:g}pt\"></div>"
 
 
-def css(theme: Theme) -> str:
+def visual_html(blk: dict, theme) -> str:
+    drawing = build_drawing(blk, theme.avail)
+    label = (f"<div class=\"vis-label\">{md(label_text(blk))}</div>"
+             if blk.get("label") else "")
+    body = (f"<p class=\"vis-error\">{escape(error_marker(drawing.error), quote=True)}</p>"
+            if drawing.error else to_svg(drawing))
+    return f"<div class=\"vis\">{label}{body}</div>"
+
+
+def css(theme: Theme, extras: bool = False) -> str:
     """All styling lives in theme.css (next to this script) so the designer can edit it
     directly. CSS custom properties carry the few themeable values."""
     css_path = Path(__file__).resolve().parent / "theme.css"
     base = css_path.read_text(encoding="utf-8") if css_path.exists() else ""
-    if not base:
+    base, _, rest = base.partition(_CSS_EXTRAS)
+    if extras:
+        base += _CSS_EXTRAS + rest
+    else:
+        base = base.rstrip() + "\n"
+    if not base.strip():
         print(f"warning: {css_path} not found — output will be unstyled", file=sys.stderr)
     try:
         title_size = float(theme.raw.get("title_size", DEFAULT_THEME["title_size"]))
@@ -234,8 +271,9 @@ def render_block(blk: dict, theme: Theme) -> str:
         klass = f" class=\"{' '.join(classes)}\"" if classes else ""
         return f"<table{klass}>{head}{''.join(rows)}</table>"
     if t == "columns":
-        left = "".join(render_block(b, theme) for b in blk.get("left", []))
-        right = "".join(render_block(b, theme) for b in blk.get("right", []))
+        with theme.narrowed((theme.avail - 24) / 2):
+            left = "".join(render_block(b, theme) for b in blk.get("left", []))
+            right = "".join(render_block(b, theme) for b in blk.get("right", []))
         return f"<div class=\"cols\"><div>{left}</div><div>{right}</div></div>"
     if t == "source_card":
         bits = " · ".join(md(str(blk.get(k))) for k in ("author", "date", "origin")
@@ -278,37 +316,8 @@ def render_block(blk: dict, theme: Theme) -> str:
             n = min(max(1, n), 50)
             body = ("<tr>" + (f"<td style=\"height:{row_h:g}pt\"></td>" * cols) + "</tr>") * n
         return f"<table>{head}{body}</table>"
-    if t == "number_line":
-        lo, hi = blk.get("min", 0), blk.get("max", 10)
-        try:
-            raw_ticks = None if blk.get("ticks") is None else int(blk.get("ticks"))
-        except (TypeError, ValueError):
-            raw_ticks = None
-        # An explicit 0 means "blank line — students partition it themselves": the
-        # bar and its end labels still draw, but with no tick marks at all.
-        is_blank = raw_ticks == 0
-        ticks = 10 if raw_ticks is None else raw_ticks
-        ticks = min(max(1, ticks), 100)
-        marks = coerce_marks(blk.get("marks"))
-        try:
-            lo_f, hi_f = float(lo), float(hi)
-            span = hi_f - lo_f or 1.0
-        except (TypeError, ValueError):
-            lo_f, hi_f, span = 0.0, float(ticks), float(ticks)
-        eps = abs(span) * 0.002
-        marks = [(v, lab) for v, lab in marks
-                 if abs(v - lo_f) > eps and abs(v - hi_f) > eps]
-        tick_html = "".join(
-            f"<span class=\"nl-tick\" style=\"left:{(i/ticks)*100:.2f}%"
-            + (";border-left:none" if is_blank else "") + "\">"
-            f"<span class=\"nl-lab\">{md(lo if i == 0 else hi if i == ticks else '')}</span></span>"
-            for i in range(ticks + 1))
-        mark_html = "".join(
-            f"<span class=\"nl-mark\" style=\"left:{((v-lo_f)/span)*100:.2f}%\"></span>"
-            + (f"<span class=\"nl-mlab\" style=\"left:{((v-lo_f)/span)*100:.2f}%\">{md(lab)}</span>" if lab else "")
-            for v, lab in marks)
-        return (f"<div class=\"numberline\"><div class=\"nl-bar\">{tick_html}{mark_html}"
-                f"</div></div>")
+    if t in VISUAL_TYPES:
+        return visual_html(blk, theme)
     if t == "kompetenzbezug":
         # Legally load-bearing: the quote must render as an exact quotation (verbatim —
         # no markdown bold/italic parsing, no reflow) and its citation must always
@@ -336,11 +345,13 @@ def render_block(blk: dict, theme: Theme) -> str:
         # render_block() dispatch, so official curriculum blocks (e.g. kompetenzbezug) and
         # teacher-authored prose keep whatever visual distinction they already have.
         tiers = []
+        count = max(1, len(blk.get("niveaus", [])))
         for n in blk.get("niveaus", []):
             disp, slug, _color = resolve_niveau_kind(n.get("label"))
             titel = (f"<span class=\"niveau-titel\">{md(n.get('titel', ''))}</span>"
                      if n.get("titel") else "")
-            body = "".join(render_block(b, theme) for b in n.get("blocks", []))
+            with theme.narrowed((theme.avail - 14 * (count - 1)) / count - 27):
+                body = "".join(render_block(b, theme) for b in n.get("blocks", []))
             tiers.append(f"<div class=\"niveau niveau-{slug}\">"
                          f"<div class=\"niveau-head\"><span class=\"niveau-label\">{md(disp)}"
                          f"</span>{titel}</div>{body}</div>")
@@ -353,7 +364,8 @@ def render_block(blk: dict, theme: Theme) -> str:
         amtlich, label, icon, slug, _accent = resolve_herkunft(blk)
         head = (f"<div class=\"co-label\"><span class=\"co-icon\">{icon}</span>"
                 f"<b>{label}</b></div>")
-        body = "".join(render_block(b, theme) for b in blk.get("blocks", []))
+        with theme.narrowed(theme.avail - 28):
+            body = "".join(render_block(b, theme) for b in blk.get("blocks", []))
         foot_text = ""
         if amtlich:
             cite = kompetenz_citation(blk.get("quelle"))
@@ -397,6 +409,7 @@ def render(data: dict) -> str:
     (theme.answer_height, theme.answer_gap,
      theme.answer_row, theme.ruled_default) = answer_profile(data)
     theme.student_doc = data.get("audience") == "student"
+    theme.school_year = grade_number(data)
     hdr = build_header(data)
     out = ["<div class=\"hdr\">"]
     if hdr["eyebrow"]:
@@ -413,7 +426,7 @@ def render(data: dict) -> str:
 
     LIGHT_TYPES = {"paragraph", "labeled", "list", "checklist", "h2", "h3", "callout",
                    "instructions"}
-    HEAVY_TYPES = {"group", "workspace", "labeled_box"}
+    HEAVY_TYPES = {"group", "workspace", "labeled_box", *VISUAL_TYPES}
     for section in data.get("sections", []):
         h1 = (f"<div class=\"h1\"><span>{md(str(section.get('heading', '')).rstrip(': '))}"
               "</span></div>")
@@ -437,10 +450,13 @@ def render(data: dict) -> str:
 
     out.append(f"<div class=\"footer\">{md(data.get('footer_note') or DEFAULT_FOOTER_NOTE)}</div>")
 
-    title = escape(str(data.get("title", "Unterrichtsplanung")), quote=True)
+    raw_title = str(data.get("title", "Unterrichtsplanung"))
+    title = escape(plain(raw_title) if FRACTION_RE.search(raw_title) else raw_title, quote=True)
+    body = "".join(out)
+    extras = any(f"class=\"{c}" in body for c in ("frac", "vis"))
     return ("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + title
-            + "</title><style>" + css(theme) + "</style></head><body><div class=\"page\">"
-            + "".join(out) + "</div></body></html>")
+            + "</title><style>" + css(theme, extras) + "</style></head><body>"
+            "<div class=\"page\">" + body + "</div></body></html>")
 
 
 def main() -> int:

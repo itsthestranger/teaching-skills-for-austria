@@ -138,7 +138,20 @@ table.headless td:first-child{font-weight:600}
 .pagebreak{page-break-after:always;border:none;margin:0;height:0}
 .footer{color:var(--muted);font-size:8pt;margin-top:20pt}
 
+@page{size:A4;margin:15mm 18mm}
 @media print{.page{padding:0}body{background:#fff}}
 
 /* --- large display tables (K-2 word grids, sort cards) ------------------ */
 table.display-large td{font-size:18pt;font-weight:600;text-align:center;padding:10pt 12pt;letter-spacing:0.5pt}
+
+/* === Brueche und Abbildungen === */
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+      font-size:0.88em;line-height:1.15;margin:0 0.1em}
+.frac>span{display:block;padding:0 0.2em}
+.frac>span:first-child{border-bottom:0.09em solid currentColor}
+.frac-box{display:inline-block;width:1.2em;height:1.15em;border:0.8pt solid currentColor;
+          margin:0.12em 0;vertical-align:middle}
+.mixed{white-space:nowrap}
+.vis{margin:6pt 0 12pt;page-break-inside:avoid}
+.vis-label{font-weight:700;margin-bottom:4pt}
+.vis-error{font-weight:700;color:#B23A3A}

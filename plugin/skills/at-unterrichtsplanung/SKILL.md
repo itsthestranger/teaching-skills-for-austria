@@ -57,7 +57,7 @@ Person. "Lehrkraft-seitig" bezeichnet die Zielgruppe eines Dokuments, im Untersc
 
 ## Dokumenten-Set
 
-Diese Skill erzeugt aus einer einzigen Material-Quelle (`lesson.json`) bis zu drei Dokumente in
+Diese Skill erzeugt aus einer einzigen Material-Quelle (`lesson.json`) bis zu vier Dokumente in
 einem Ausgabe-Turn:
 
 - **`unterrichtsplanung`** (Lehrkraft) — der eigentliche Stundenverlauf, verankert in mindestens
@@ -67,6 +67,9 @@ einem Ausgabe-Turn:
   abzugebendes Exit-Ticket). Eine reine Plenums- oder Gesprächsstunde ohne eigenes
   Schüler:innen-Dokument liefert **kein** `schueler_material` — das Weglassen ist die korrekte
   Antwort, kein unvollständiges Ergebnis.
+- **`loesungen`** (Lehrkraft) — immer dann, wenn es ein `schueler_material` gibt: Ergebnis,
+  Rechenweg, Erwartung bei offenen Aufgaben und typische Fehler zu **jeder** Aufgabe, mit denselben
+  Nummern wie auf dem Arbeitsblatt. Lösungen stehen nur hier, nie im `schueler_material`.
 - **`beobachtungsbogen`** (Lehrkraft) — für jede reguläre, kompetenztragende Stunde (Schritt 2
   wurde durchlaufen). Die Look-fors sind unverändert die bereits abgefragten
   `finde_anwendungsbereiche(id, nur_verbindlich=True)`-Items bzw., bei `lehrstoff_quelle:
@@ -198,6 +201,15 @@ Festlegung vor; entscheiden tut die Lehrkraft.
   meldet ihn als `ki-einsatz-ungueltig`. Beides ist ein Sicherheitsnetz, kein Ersatz für den
   richtig gesetzten Wert.
 
+## Aufgaben, Lösungen und Abbildungen (zu Schritt 3 und 4)
+
+Vor dem Schreiben der Materialdatei `references/materialdatei.md` lesen (Pflicht: Aufbau und alle
+Bausteine), danach `references/aufgaben_und_abbildungen.md` (Pflicht, sobald ein `schueler_material`
+entsteht). In der zweiten steht, wie eine Aufgabe mit ihrer `loesung` in `shared` angelegt
+wird, wie Brüche gesetzt werden (`⟦3/4⟧`) und welche Abbildungen es gibt: Bruchstreifen,
+Zahlenstrahl, geometrische Figur, Säulendiagramm sowie karierter, linierter und
+Volksschul-Schreibplatz.
+
 ## Schritt 4 — In einem Turn `lesson.json` und DOCX ausgeben
 
 Sobald die Angaben ausreichend sind, den gesamten folgenden Ablauf in **einer** Antwort und ohne
@@ -208,7 +220,7 @@ Bestätigungsrunde ausführen:
    `{"id": "beobachtungsbogen", "audience": "teacher", …}`, und `{"id": "schueler_material",
    "audience": "student", …}` nur dann, wenn die Stunde tatsächlich ein eigenständiges
    Schüler:innen-Dokument braucht (siehe Dokumenten-Set oben — Weglassen ist hier die korrekte
-   Antwort). Die Datei enthält `shared` und `documents`; jeder Abschnitt enthält `heading` und
+   Antwort). Mit dem `schueler_material` kommt immer `{"id": "loesungen", "audience": "teacher", …}`. Die Datei enthält `shared` und `documents`; jeder Abschnitt enthält `heading` und
    `blocks`. Die amtliche Verankerung (`kompetenzbezug` mitsamt `quelle`) gehört in `shared` und
    wird von jedem Dokument, das sie zeigt, per `from_shared` referenziert — nie in einem zweiten
    Dokument erneut abgetippt, damit Wortlaut und Provenienz nicht zwischen den Dokumenten
@@ -231,7 +243,17 @@ Bestätigungsrunde ausführen:
    Bei Exit-Code ungleich 0 die gemeldeten Verletzungen beheben (Schritt 2 erneut, nie den
    Checker umgehen) und danach erneut prüfen. Kein Plan wird ausgegeben, der diesen Checker
    nicht besteht.
-6. Unmittelbar danach den vorhandenen Renderer ausführen — keine Rendererlogik kopieren:
+6. **Aufgaben lösen und kritisch durchsehen:** `references/qualitaetspruefung.md` lesen und die
+   Schritte A bis C ausführen — maschinelle Prüfung, blindes Lösen, kritische Durchsicht. Die
+   maschinelle Prüfung allein genügt nicht. Ändert sich dabei die Materialdatei, Punkt 5
+   wiederholen.
+
+   ```bash
+   python3 plugin/scripts/pruefe_aufgaben.py <pfad>/lesson.json
+   ```
+
+   Kein Arbeitsblatt wird ausgegeben, das diese Prüfung nicht besteht.
+7. Unmittelbar danach den vorhandenen Renderer ausführen — keine Rendererlogik kopieren:
 
    ```bash
    python3 plugin/skills/at-unterrichtsplanung/scripts/render_documents.py \
@@ -240,11 +262,11 @@ Bestätigungsrunde ausführen:
 
    Der Befehl erzeugt die editierbare `.docx` und ihre HTML-Vorschau. In der Antwort die
    tatsächlich geschriebenen Pfade nennen und nur dann Erfolg melden, wenn der Renderer mit
-   Status 0 beendet wurde.
+   Status 0 beendet wurde. Danach Schritt D und E der `references/qualitaetspruefung.md`: die Ausgabe
+   ansehen und der Lehrkraft kurz sagen, was geprüft und geändert wurde und was offen ist.
 
 Diese Aufgabe erzeugt die `unterrichtsplanung` und, für jede kompetenztragende Stunde, den
-`beobachtungsbogen`; das `schueler_material` kommt hinzu, sobald die Stunde ein eigenständiges
-Schüler:innen-Dokument braucht. Die vollständige `docs/`-Ingestion (PDF/DOCX-Konvertierung,
-`docs/.cache/`, Größen-/Anzahl-/Token-Grenzen) ist dagegen eine nachgelagerte Erweiterung und
-wird hier nicht als bereits geliefert behauptet — `finde_lernaufgaben` liest heute nur native
-`.md`/`.txt`-Dateien.
+`beobachtungsbogen`; `schueler_material` und `loesungen` kommen hinzu, sobald die Stunde ein
+eigenständiges Schüler:innen-Dokument braucht. Eigenes Material der Lehrkraft aus `docs/` liefert
+`finde_lernaufgaben` (`.md`, `.txt`, `.docx`; PDFs werden derzeit übersprungen — Grenzen
+und Regeln in `references/lehrkraft_material.md`).

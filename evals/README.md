@@ -142,6 +142,12 @@ Amtliche **RIS-Inhalte** müssen deutlich von **Lehrkraft-bereitgestellten** (`d
 
 ---
 
+## Lösungen und Aussagekraft der Aufgaben (seit 2026-12)
+
+`O19-AT` (Lösungsblatt) und `R5-AT` (Aufgaben decken Fehlstrategien auf) ergänzen die gemeinsamen
+Kriterien. Die Skills prüfen beides vor der Ausgabe selbst (`references/qualitaetspruefung.md`); die
+Rubrics bewerten unabhängig davon das fertige Ergebnis.
+
 ## Hinweise für Bewertende
 
 - **Bedingte Kriterien**: Einige Kriterien gelten nur unter bestimmten Bedingungen (gekennzeichnet in der `Conditional`-Spalte). Überspringen Sie ein Kriterium, wenn seine Bedingung nicht erfüllt ist. Bei mehreren, mit `; ` getrennten Bedingungen muss **jede** erfüllt sein.

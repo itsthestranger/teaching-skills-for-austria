@@ -4,12 +4,42 @@
     "subject": "Mathematik",
     "duration": 50,
     "basisaufgabe": {
-      "type": "paragraph",
-      "text": "Vergleiche 3/4 und 2/3. Welcher Bruch ist größer? Begründe mit einem Bruchstreifen oder einem gemeinsamen Nenner."
+      "student": "Vergleiche ⟦3/4⟧ und ⟦2/3⟧. Welcher Bruch ist größer? Begründe mit einem Bruchstreifen oder einem gemeinsamen Nenner.",
+      "loesung": {
+        "ergebnis": "⟦3/4⟧",
+        "rechenweg": "⟦3/4⟧ = ⟦9/12⟧ und ⟦2/3⟧ = ⟦8/12⟧, also ⟦3/4⟧ > ⟦2/3⟧",
+        "visual": {
+          "type": "bruchstreifen",
+          "streifen": [
+            {
+              "teile": 4,
+              "gefaerbt": 3,
+              "label": "⟦3/4⟧"
+            },
+            {
+              "teile": 3,
+              "gefaerbt": 2,
+              "label": "⟦2/3⟧"
+            }
+          ]
+        },
+        "typische_fehler": [
+          {
+            "antwort": "Beide gleich groß, weil jeweils ein Teil fehlt",
+            "deutet_auf": "Beachtet nicht, dass ⟦1/4⟧ kleiner ist als ⟦1/3⟧."
+          }
+        ],
+        "pruefung": [
+          "3/4 = 9/12",
+          "2/3 = 8/12",
+          "3/4 > 2/3",
+          "1/4 < 1/3"
+        ]
+      }
     },
     "lehrkraft_zusatzkarte": {
       "type": "paragraph",
-      "text": "Zusatzkarte 'Bruchstreifen falten': Papierstreifen so oft falten, wie der Nenner sagt, und so viele Teile einfärben, wie der Zähler sagt."
+      "text": "Zusatzkarte 'Bruchstreifen falten': Den Papierstreifen in so viele gleich große Teile teilen, wie der Nenner sagt, und so viele Teile einfärben, wie der Zähler sagt."
     },
     "wiederholung_vorjahr": {
       "type": "list",
@@ -17,6 +47,19 @@
         "Einen Bruch als Anteil eines Ganzen lesen und benennen",
         "Einfache Brüche mit gleichem Nenner vergleichen"
       ]
+    },
+    "vertiefungsaufgabe": {
+      "student": "Ordne ⟦5/12⟧, ⟦7/18⟧ und ⟦2/9⟧ der Größe nach. Beginne mit dem kleinsten Bruch und begründe deinen Weg.",
+      "loesung": {
+        "ergebnis": "⟦2/9⟧ < ⟦7/18⟧ < ⟦5/12⟧",
+        "rechenweg": "Gemeinsamer Nenner 36: ⟦2/9⟧ = ⟦8/36⟧, ⟦7/18⟧ = ⟦14/36⟧, ⟦5/12⟧ = ⟦15/36⟧",
+        "pruefung": [
+          "2/9 = 8/36",
+          "7/18 = 14/36",
+          "5/12 = 15/36",
+          "2/9 < 7/18 < 5/12"
+        ]
+      }
     }
   },
   "documents": [
@@ -179,13 +222,8 @@
                       "hinweis": "Erst nach der eigenen Lösung, und nur mit einer für die Schule freigegebenen Anwendung."
                     },
                     {
-                      "type": "paragraph",
-                      "text": "Vergleiche drei Brüche mit unterschiedlichen Nennern gleichzeitig und ordne sie der Größe nach."
-                    },
-                    {
-                      "type": "labeled",
-                      "label": "Noch weiter",
-                      "text": "Bruch mit zweistelligem Nenner: Ordne 5/12, 7/18 und 2/9 der Größe nach."
+                      "type": "from_shared",
+                      "key": "vertiefungsaufgabe"
                     },
                     {
                       "type": "callout",
@@ -196,6 +234,34 @@
                   ]
                 }
               ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loesungen",
+      "audience": "teacher",
+      "eyebrow": "2. Klasse · Mathematik · Nur für die Lehrkraft",
+      "title": "Lösungen: Bruchvergleich",
+      "sections": [
+        {
+          "heading": "Auf dem Niveau",
+          "blocks": [
+            {
+              "type": "loesung",
+              "key": "basisaufgabe",
+              "label": "Basisaufgabe"
+            }
+          ]
+        },
+        {
+          "heading": "Über dem Niveau",
+          "blocks": [
+            {
+              "type": "loesung",
+              "key": "vertiefungsaufgabe",
+              "label": "Vertiefung"
             }
           ]
         }

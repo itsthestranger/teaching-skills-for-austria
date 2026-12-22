@@ -37,23 +37,48 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import re
 import sys
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lesson_common import is_sek1  # noqa: E402
 
 
 def build_doc(source: dict, doc: dict) -> dict:
     """Merge a document entry with the source's shared block and default theme."""
     out = dict(doc)
     out.setdefault("shared", source.get("shared", {}))
+    # "2. Klasse" means school year 6 in lower secondary. Only the whole source may show
+    # that (a worksheet often cites no competence id itself), so hand the finding over.
+    if is_sek1(source):
+        out["_sek1"] = True
     theme = dict(source.get("theme") or {})
     theme.update(doc.get("theme") or {})
     if theme:
         out["theme"] = theme
     return out
+
+
+# Visible placeholders the renderers print instead of content that could not be produced.
+_MARKER = re.compile(r"\[(?:Abbildung fehlerhaft|Abbildung fehlt|Lösung fehlt)"
+                     r"(?:[^\[\]<]|\[[^\]<]*\])*\]?")
+
+
+def find_markers(path: Path) -> list[str]:
+    """Placeholder markers in a rendered .html or .docx, each once, in order."""
+    if path.suffix == ".docx":
+        with zipfile.ZipFile(path) as z:
+            xml = z.read("word/document.xml").decode("utf-8")
+        # One line per paragraph, so a marker split over several runs is still whole.
+        text = "\n".join("".join(re.findall(r"<w:t(?: [^>]*)?>([^<]*)</w:t>", p))
+                         for p in xml.split("</w:p>"))
+    else:
+        text = path.read_text(encoding="utf-8")
+    return list(dict.fromkeys(_MARKER.findall(html.unescape(text))))
 
 
 def main() -> int:
@@ -75,6 +100,7 @@ def main() -> int:
     outdir.mkdir(parents=True, exist_ok=True)
 
     written = []
+    problems: dict[tuple[str, str], None] = {}
     for i, doc in enumerate(docs):
         # Sanitize the document id before it becomes a filename: the id comes from generated
         # JSON, so strip path separators and anything outside [A-Za-z0-9_-].
@@ -90,18 +116,22 @@ def main() -> int:
         path = outdir / f"{doc_id}.html"
         path.write_text(render_html(full), encoding="utf-8")
         written.append(str(path))
+        problems.update(dict.fromkeys((doc_id, m) for m in find_markers(path)))
         if args.format in ("docx", "both"):
             from render_lesson_docx import render as render_docx
             path = outdir / f"{doc_id}.docx"
             render_docx(full, str(path))
             written.append(str(path))
+            problems.update(dict.fromkeys((doc_id, m) for m in find_markers(path)))
 
     if not written:
         print("nothing rendered — check --only ids against the documents' `id` fields",
               file=sys.stderr)
         return 1
     print("wrote " + ", ".join(written))
-    return 0
+    for doc_id, marker in problems:
+        print(f"error: {doc_id}: {marker}", file=sys.stderr)
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":

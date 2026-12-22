@@ -6,7 +6,7 @@ Both skills are used in German, and everything they produce is in German.
 
 From a topic, it produces a **lesson plan** (*Unterrichtsplanung*) and an **observation sheet**
 (*Beobachtungsbogen*) for the teacher, plus **student material** (*Schüler:innen-Material*) for the
-class.
+class and an **answer key** (*Lösungen*) that goes with it.
 
 The plan is bound to one specific official competence, with binding and `allenfalls`
 ("where appropriate") application areas listed separately, with a look back at the previous year
@@ -16,7 +16,8 @@ The plan is bound to one specific official competence, with binding and `allenfa
 
 ## `at-differenzierung` — tier an existing unit
 
-Adapts an **existing** unit into 1 differentiation plan (teacher) + 3 tiered materials (students).
+Adapts an **existing** unit into 1 differentiation plan (teacher) + 3 tiered materials (students)
++ 1 answer key covering all tiers (teacher).
 
 The point is that the axis along which the material is tiered is **taken from the curriculum, not
 invented**, and it depends on the stage rather than the subject:
@@ -46,6 +47,27 @@ Exactly six subject×stage combinations, deliberately not more:
 English is included as *(Erste) Lebende Fremdsprache* in lower secondary only; *Sachunterricht*
 (general studies) exists in primary only. **Not included:** upper secondary, vocational schools,
 iKMPLUS diagnostics, *Deutschförderklassen*.
+
+## Answer keys, drawings and the check before output
+
+Every task a student writes an answer to has a solution: the result, the working, what to look for
+in open answers, and what typical wrong answers may point to. These hints are the skill's own
+suggestions, not research findings or a diagnosis. Solutions are printed only in the answer key.
+
+Worksheets can contain proper fractions, fraction strips, number lines, geometric figures, column
+charts, and squared, lined or primary-school handwriting space. In Word they are editable drawings
+and equations, not pictures.
+
+Before a worksheet is handed over, the skill
+
+1. checks the arithmetic in the answer key exactly, and that no task lacks a solution,
+2. solves the worksheet again without seeing the answers, using a separate agent where one is
+   available, and settles every difference,
+3. reads the material critically: would a wrong method still give the right answer, is everything
+   the plan mentions actually there, does the time add up?
+
+It then tells you briefly what was checked, what changed and what is still open. This catches many
+mistakes, not all of them. The documents remain drafts for you to check.
 
 ## AI use, task by task
 

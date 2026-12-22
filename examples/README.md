@@ -1,12 +1,13 @@
 # Example output
 
-Three documents as the plugin renders them, so you can see what comes out without installing
+Four documents as the plugin renders them, so you can see what comes out without installing
 anything:
 
 | File | |
 |---|---|
 | [`unterrichtsplanung.html`](unterrichtsplanung.html) | the lesson plan, for the teacher |
 | [`schueler_material.html`](schueler_material.html) | the worksheet, for the class |
+| [`loesungen.html`](loesungen.html) | the answer key, for the teacher |
 | [`beobachtungsbogen.html`](beobachtungsbogen.html) | the observation sheet, for the teacher |
 
 GitHub shows `.html` files as source. Download them, or open the raw file in a browser, to see them
@@ -50,8 +51,8 @@ Material of your own is kept visibly apart from that. In the same document:
 
 > **📁 Lehrkraft-Material (nicht amtlich)**
 >
-> Bruchstreifen falten: Papierstreifen so oft falten, wie der Nenner sagt, und so viele Teile
-> einfärben, wie der Zähler sagt.
+> Bruchstreifen herstellen: Den Papierstreifen in so viele gleich große Teile teilen, wie der Nenner
+> sagt. Dann so viele Teile einfärben, wie der Zähler sagt. […]
 >
 > Herkunft: `docs/mathematik/K2/bruch_merkblatt.md`
 

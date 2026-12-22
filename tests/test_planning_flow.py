@@ -70,8 +70,7 @@ def test_skill_prescribes_bounded_clarification_and_one_turn_rendering() -> None
 def test_skill_specifies_the_full_document_set_and_does_not_disclaim_it() -> None:
     """E6-06: SKILL.md must actually specify when `schueler_material` and
     `beobachtungsbogen` are produced and what sources their content, and must
-    no longer disclaim them as future work -- while the `docs/`-ingestion
-    disclaimer (E6-05, owned by a different task) stays true and present.
+    no longer disclaim them as future work.
     """
     skill = SKILL.read_text(encoding="utf-8")
 
@@ -89,10 +88,10 @@ def test_skill_specifies_the_full_document_set_and_does_not_disclaim_it() -> Non
     # The old blanket disclaimer ("only unterrichtsplanung ships, the other
     # two are future work") must be gone...
     assert "Diese Aufgabe erzeugt zunächst mindestens die `unterrichtsplanung`." not in skill
-    # ...but the docs/-ingestion disclaimer must remain -- that is a
-    # different, still-open task (E6-05) owned by another agent.
-    assert "nachgelagerte Erweiterung" in skill
-    assert "`docs/`-Ingestion" in skill or "docs/`-Ingestion" in skill
+    # ...and so must the docs/-ingestion one: E6-05 shipped (docs_ingest.py reads
+    # .md/.txt/.docx), so the skill states what is read and names the PDF gap.
+    assert "nachgelagerte Erweiterung" not in skill
+    assert "`finde_lernaufgaben` (`.md`, `.txt`, `.docx`; PDFs" in skill
 
 
 def test_sek1_mathematik_flow_fixture_is_officially_anchored_and_spiral() -> None:

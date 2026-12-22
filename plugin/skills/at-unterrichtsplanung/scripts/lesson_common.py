@@ -13,7 +13,12 @@ from __future__ import annotations
 
 import os
 import re
+import sys
+from contextlib import contextmanager
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from visuals import FRACTION_RE, VISUAL_TYPES  # noqa: E402
 
 # ---- render-time print-safety repair ---------------------------------------------------
 # Two failure classes survive prompt instructions and are repaired structurally instead:
@@ -304,15 +309,17 @@ def _faceted(val: dict, audience: str) -> list[dict]:
     and nothing else: teacher script never reaches the worksheet, and a null/absent
     student facet renders nothing (so oral/teacher-led tasks leave no trace).
 
-    Teacher pages: stimulus + teacher facet as plain script, then the
-    student facet as ONE quoted "Students see" line — the teacher reads their own script and
+    Teacher pages: teacher facet as plain script, then the student facet (stimulus last)
+    as ONE quoted "Students see" line — the teacher reads their own script and
     the exact prompt students will work from, the way a printed teacher edition shows both.
     Neither facet is a callout: callouts are reserved for the few moments a teacher must not
     miss, and a page where every task is boxed highlights nothing."""
-    out: list[dict] = list(_as_blocks(val.get("stimulus")))
+    stimulus = list(_as_blocks(val.get("stimulus")))
     if audience != "teacher":
-        out[:0] = _as_blocks(val.get("student"))
-        return out
+        return _as_blocks(val.get("student")) + stimulus
+    # Script and prompt first, then the surface: above the task number, a drawing reads as
+    # part of the previous task.
+    out: list[dict] = []
     t_blocks = _as_blocks(val.get("teacher"))
     if len(t_blocks) == 1 and t_blocks[0].get("type") == "list":
         # A list-form script renders as a real list — one glanceable move per line —
@@ -329,7 +336,7 @@ def _faceted(val: dict, audience: str) -> list[dict]:
         out.append({"type": "labeled", "label": "Sicht der Schüler:innen", "text": s})
     else:
         out.extend(_as_blocks(val.get("student")))
-    return out
+    return out + stimulus
 
 
 def expand_from_shared(key: str, shared: dict, audience: str = "teacher",
@@ -352,7 +359,10 @@ def expand_from_shared(key: str, shared: dict, audience: str = "teacher",
                  "text": shared.get("standard_text", "")}]
 
     val = shared.get(key)
-    if val is None or val == "" or val == []:
+    if isinstance(val, dict) and "loesung" in val:
+        # The solution is teacher-only and only ever reaches a page through a `loesung` block.
+        val = {k: v for k, v in val.items() if k != "loesung"}
+    if val is None or val == "" or val == [] or val == {}:
         return []
     if key in _IDENTITY_KEYS:
         return [{"type": "paragraph", "text": str(val)}]
@@ -371,10 +381,12 @@ def expand_from_shared(key: str, shared: dict, audience: str = "teacher",
     # this); the text/label/items field shapes are the schema's stable contract.
     label = (blk or {}).get("label")
     if label and out:
-        i = next((j for j, b in enumerate(out)
-                  if b.get("label") or b.get("text") or b.get("items")), 0)
+        i = next((j for j, b in enumerate(out) if btype(b) not in VISUAL_TYPES
+                  and (b.get("label") or b.get("text") or b.get("items"))), 0)
         first = out[i]
-        if first.get("label"):
+        if btype(first) in VISUAL_TYPES:  # a figure's label is its caption, not a task number
+            out.insert(i, {"type": "labeled", "label": str(label), "text": ""})
+        elif first.get("label"):
             out[i] = {**first, "label": f"{label}. {first['label']}"}
         elif first.get("text"):
             out[i] = {"type": "labeled", "label": str(label), "text": first["text"]}
@@ -388,25 +400,104 @@ def expand_from_shared(key: str, shared: dict, audience: str = "teacher",
     return out
 
 
-def expand_blocks(blocks: list, shared: dict, audience: str = "teacher") -> list[dict]:
-    """Replace any from_shared blocks in a block list (recursing into columns and groups)."""
+_SHORT_PROMPT_CHARS = 700
+
+
+def _short_prompt(val) -> str:
+    """The student prompt for the answer sheet: complete, so the teacher can mark without the
+    worksheet beside them. Only long passages (a reading text) are cut."""
+    if isinstance(val, dict) and not _is_block(val) and (
+            "student" in val or "stimulus" in val or "teacher" in val):
+        blocks = _as_blocks(val.get("student")) or _as_blocks(val.get("stimulus"))
+    else:
+        blocks = _as_blocks(val)
+    parts: list[str] = []
+    for b in blocks:
+        items = b.get("items")
+        for text in [b.get("text"), *(items if isinstance(items, list) else [])]:
+            if isinstance(text, str) and text.strip():
+                parts.append(text.strip())
+    line = "\n".join(parts).replace("**", "")
+    if len(line) <= _SHORT_PROMPT_CHARS:
+        return line
+    cut = line.rfind(" ", 0, _SHORT_PROMPT_CHARS)
+    head = line[:cut if cut > 0 else _SHORT_PROMPT_CHARS]
+    if head.count("⟦") > head.count("⟧"):
+        head = head[:head.rfind("⟦")]
+    return head.rstrip(" ,;:") + " …"
+
+
+def _text_or_list(label: str, value) -> list[dict]:
+    """A str-or-list solution field: one labeled line, or a labelled bullet list."""
+    if isinstance(value, list):
+        items = [str(v) for v in value if v not in (None, "")]
+        return [{"type": "list", "label": label, "items": items}] if items else []
+    if value in (None, ""):
+        return []
+    return [{"type": "labeled", "label": label, "text": str(value)}]
+
+
+def expand_loesung(blk: dict, shared: dict) -> list[dict]:
+    """Teacher-only answer-sheet entry for one task. `pruefung` is never printed."""
+    key = str(blk.get("key", ""))
+    val = (shared or {}).get(key)
+    sol = val.get("loesung") if isinstance(val, dict) else None
+    label = str(blk.get("label") or "Aufgabe")
+    if not isinstance(sol, dict) or not (sol.get("ergebnis") not in (None, "")
+                                         or sol.get("erwartung")):
+        # A silent gap would look like "nothing to check" on the answer sheet.
+        return [{"type": "labeled", "label": label, "text": f"[Lösung fehlt: {key}]"}]
+    prompt = _short_prompt({k: v for k, v in val.items() if k != "loesung"})
+    out = [{"type": "labeled", "label": label, "text": prompt}]
+    out += _text_or_list("Ergebnis", sol.get("ergebnis"))
+    out += _text_or_list("Rechenweg", sol.get("rechenweg"))
+    visual = sol.get("visual")
+    for v in visual if isinstance(visual, list) else [visual]:
+        if isinstance(v, dict) and btype(v) in VISUAL_TYPES + ("table", "columns", "group"):
+            out.append(v)
+        elif v:  # a dropped drawing must be visible (and fails the render), never silent
+            out.append({"type": "paragraph", "text": "[Abbildung fehlerhaft: „visual“ kennt "
+                        "diesen Baustein nicht]"})
+    out += _text_or_list("Erwartung", sol.get("erwartung"))
+    mistakes = []
+    for m in sol.get("typische_fehler") or []:
+        if isinstance(m, dict) and m.get("antwort") not in (None, ""):
+            cause = m.get("deutet_auf")
+            answer = str(m["antwort"]).strip()
+            if not (answer.startswith("„") and answer.endswith("“")):
+                answer = f"„{answer}“"
+            mistakes.append(answer + (f" → {cause}" if cause else ""))
+    out += _text_or_list("Typische Fehler", mistakes)
+    return [{"type": "group", "blocks": out}]
+
+
+def expand_blocks(blocks: list, shared: dict, audience: str = "teacher",
+                  solutions: bool = False) -> list[dict]:
+    """Replace from_shared and loesung blocks (recursing into containers). `loesung`
+    blocks expand to nothing unless `solutions` is set, i.e. for a teacher document."""
+    def inner(children):
+        return expand_blocks(children, shared, audience, solutions)
+
     out: list[dict] = []
     for blk in blocks or []:
         btype = blk.get("type")
         if btype == "from_shared":
             out.extend(expand_from_shared(blk.get("key", ""), shared, audience, blk))
+        elif btype == "loesung":
+            if solutions:
+                out.extend(expand_loesung(blk, shared))
         elif btype == "columns":
             out.append({"type": "columns",
-                        "left": expand_blocks(blk.get("left", []), shared, audience),
-                        "right": expand_blocks(blk.get("right", []), shared, audience)})
+                        "left": inner(blk.get("left", [])),
+                        "right": inner(blk.get("right", []))})
         elif btype == "niveau_spalte":
             out.append({**blk, "niveaus": [
-                {**n, "blocks": expand_blocks(n.get("blocks", []), shared, audience)}
+                {**n, "blocks": inner(n.get("blocks", []))}
                 for n in blk.get("niveaus", [])]})
         elif btype == "herkunftsblock":
-            out.append({**blk, "blocks": expand_blocks(blk.get("blocks", []), shared, audience)})
+            out.append({**blk, "blocks": inner(blk.get("blocks", []))})
         elif btype == "group":
-            out.append({**blk, "blocks": expand_blocks(blk.get("blocks", []), shared, audience)})
+            out.append({**blk, "blocks": inner(blk.get("blocks", []))})
         else:
             out.append(blk)
     return out
@@ -416,18 +507,24 @@ _PROMPT_TYPES = ("paragraph", "labeled", "callout", "list", "h3")
 
 
 def _pair_writing_space(blocks: list[dict]) -> list[dict]:
-    """Glue a prompt block to the workspace/answer_box that follows it so a page break can
-    never separate a question from its writing space (renderers keep groups together).
-    Types are compared post-alias (btype) so canonical and legacy names both pair."""
+    """Glue a prompt block, any figures after it, and the workspace/answer_box that follows
+    so a page break can never separate a question from its figure or writing space
+    (renderers keep groups together). Types are compared post-alias (btype)."""
     out: list[dict] = []
     i = 0
     while i < len(blocks):
         b = blocks[i]
-        if (btype(b) in _PROMPT_TYPES and i + 1 < len(blocks)
-                and btype(blocks[i + 1]) == "workspace"):
-            out.append({"type": "group", "blocks": [b, blocks[i + 1]]})
-            i += 2
-            continue
+        if btype(b) in _PROMPT_TYPES or btype(b) in VISUAL_TYPES:
+            j = i + 1
+            while j < len(blocks) and btype(blocks[j]) in VISUAL_TYPES:
+                j += 1
+            figures = btype(b) in VISUAL_TYPES or j > i + 1
+            writing = ("workspace", "labeled_box") if figures else ("workspace",)
+            end = j + 1 if j < len(blocks) and btype(blocks[j]) in writing else j
+            if end > i + 1:
+                out.append({"type": "group", "blocks": blocks[i:end]})
+                i = end
+                continue
         out.append(b)
         i += 1
     return out
@@ -464,8 +561,11 @@ def expand_document(data: dict, audience: str = "teacher") -> dict:
     """Return a copy of a document dict with all from_shared blocks expanded."""
     shared = data.get("shared", {})
     doc = dict(data)
+    # Solutions need an explicit teacher audience: a document that says nothing about its
+    # audience might be handed to students.
+    solutions = audience == "teacher" and data.get("audience") == "teacher"
     doc["sections"] = [
-        {**s, "blocks": expand_blocks(s.get("blocks", []), shared, audience)}
+        {**s, "blocks": expand_blocks(s.get("blocks", []), shared, audience, solutions)}
         for s in data.get("sections", [])
     ]
     # Print-safety repair pass — post-expansion so it covers model prose AND shared content,
@@ -515,7 +615,8 @@ ALIASES = {"subheading": "h3", "bullets": "list", "answer_box": "workspace",
            # frame_bank retired as a component: legacy JSON renders as a plain
            # labeled list — sentence supports are ordinary text the model
            # composes, not a boxed special.
-           "frame_bank": "list"}
+           "frame_bank": "list",
+           "zahlenstrahl": "number_line"}
 
 
 def btype(blk: dict) -> str:
@@ -555,6 +656,19 @@ class Theme:
         self.answer_height, self.answer_gap, self.answer_row = 120.0, 22.0, 96.0
         self.ruled_default = False
         self.student_doc = False
+        # Width in pt available to a figure at the current nesting level, and the school
+        # year (for the handwriting lineatur). Both are set by the renderer.
+        self.avail = 460.0
+        self.school_year = None
+
+    @contextmanager
+    def narrowed(self, width: float):
+        """Render nested content (column, tier, box) with a smaller available width."""
+        outer, self.avail = self.avail, width
+        try:
+            yield
+        finally:
+            self.avail = outer
 
     def safe(self, key: str) -> str:
         val = str(self.raw.get(key, DEFAULT_THEME.get(key, "")))
@@ -579,18 +693,46 @@ def meta_text(meta) -> str:
     return str(meta) if meta else ""
 
 
+# Competence ids of lower secondary ("AT.LP23.SEK1.M.ZAHLEN.K2.01"): there "2. Klasse" is
+# the second class of Sekundarstufe I, i.e. school year 6.
+_SEK1_ID = re.compile(r"\.SEK1\.(?:[\w\-]+\.)*K[1-4](?!\d)")
+
+
+def is_sek1(*values) -> bool:
+    """True if any string anywhere inside `values` carries a SEK1 competence id."""
+    stack = list(values)
+    while stack:
+        v = stack.pop()
+        if isinstance(v, str):
+            if _SEK1_ID.search(v):
+                return True
+        elif isinstance(v, dict):
+            stack.extend(v.values())
+        elif isinstance(v, list):
+            stack.extend(v)
+    return False
+
+
 def grade_number(data: dict):
-    """Best-effort grade parse: 0 for K, 1-12, or None."""
+    """Best-effort school year: 0 for kindergarten, 1-12, or None. Primary school counts
+    1-4; the classes 1-4 of a SEK1 document are school years 5-8. `data["_sek1"]` is the
+    hint render_documents.build_doc derives from the whole multi-document source."""
     shared = data.get("shared") or {}
+    sek1 = bool(data.get("_sek1")) or is_sek1(shared, data.get("sections"))
+
+    def year(n: int, s: str) -> int:
+        primary = "stufe" in s or "volksschule" in s or s.startswith("sch")
+        return n + 4 if sek1 and 1 <= n <= 4 and not primary else n
+
     for src in (data.get("grade"), shared.get("grade") if isinstance(shared, dict) else None):
         s = str(src or "").strip().lower()
         if not s:
             continue
-        if s.startswith("k") or "kind" in s:
+        if s == "k" or "kindergarten" in s or s.startswith("kind"):
             return 0
         m = re.search(r"\d{1,2}", s)
         if m:
-            return int(m.group(0))
+            return year(int(m.group(0)), s)
     for which, src in (("eyebrow", data.get("eyebrow")), ("meta", meta_text(data.get("meta")))):
         s = str(src or "").lower()
         if "kindergarten" in s:
@@ -602,7 +744,7 @@ def grade_number(data: dict):
                           r"(?!\s*(?:min|minute|hour|problem|tier|page|point|task|question))", s)
         if m:
             g = m.group(1)
-            return 0 if g == "k" else int(g)
+            return 0 if g == "k" else year(int(g), s)
     return None
 
 
@@ -630,22 +772,6 @@ def answer_profile(data: dict) -> tuple:
     return 116.0, 22.0, 96.0, False
 
 
-def coerce_marks(raw):
-    """Number-line marks: bare numbers or {position/value, label} dicts -> [(value, label)].
-    Models write both forms; a mark the renderer can't read must never vanish silently —
-    a task that says "the point for 1/6 is shown" depends on it being drawn."""
-    out = []
-    for m in raw or []:
-        if isinstance(m, (int, float)) and not isinstance(m, bool):
-            out.append((float(m), None))
-        elif isinstance(m, dict):
-            v = m.get("position", m.get("value", m.get("x")))
-            if isinstance(v, (int, float)) and not isinstance(v, bool):
-                lab = m.get("label")
-                out.append((float(v), str(lab) if lab not in (None, "") else None))
-    return out
-
-
 WORKSPACE_SIZES = {"small": 70.0, "med": 130.0, "large": 220.0}
 FILL_IN_CHARS = {"short": 12, "med": 28, "long": 60}  # underscore counts for non-CSS formats
 
@@ -661,6 +787,13 @@ def workspace_height(blk: dict, theme: Theme) -> float:
         return float(h)
     except (TypeError, ValueError):
         return float(theme.answer_height)
+
+
+def lineatur_kind(blk: dict) -> str:
+    """The writing surface a workspace asks for: "karo", "linien", "volksschule" or "" (as
+    before: open space, or ruled when `ruled`/the grade band says so)."""
+    kind = str(blk.get("lineatur") or "").strip().lower()
+    return kind if kind in ("karo", "linien", "volksschule") else ""
 
 
 def label_text(blk: dict) -> str:
@@ -709,6 +842,21 @@ def md_tokens(text) -> list:
         else:
             out.append((part, {}))
     return out
+
+
+def split_fractions(text) -> list[tuple[str, object]]:
+    """Split text into ("text", str) and ("frac", (numerator, denominator)) parts."""
+    text = str(text)
+    parts: list[tuple[str, object]] = []
+    pos = 0
+    for m in FRACTION_RE.finditer(text):
+        if m.start() > pos:
+            parts.append(("text", text[pos:m.start()]))
+        parts.append(("frac", (m.group(1), m.group(2))))
+        pos = m.end()
+    if pos < len(text):
+        parts.append(("text", text[pos:]))
+    return parts
 
 
 def coerce_rows(rows) -> list[list]:
