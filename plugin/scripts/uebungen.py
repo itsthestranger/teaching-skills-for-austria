@@ -1199,6 +1199,12 @@ def build(auftrag: dict, woerter: dict | None = None) -> dict:
         for i, u in enumerate(uebungen):
             _soll(isinstance(u, dict) and u.get("typ") in TYPEN,
                   f"Übung {i + 1}: „typ“ muss eines von {', '.join(TYPEN)} sein.")
+            anders = u.get("variante_b", {})
+            _soll(isinstance(anders, dict) and not {"typ", "variante_b"} & set(anders),
+                  f"Übung {i + 1}: „variante_b“ enthält nur die Angaben, die auf Blatt B anders sind.")
+            _soll("variante_b" not in u or varianten == 2,
+                  f"Übung {i + 1}: „variante_b“ braucht \"varianten\": 2.")
+            u = {**{k: w for k, w in u.items() if k != "variante_b"}, **(anders if v else {})}
             funktion, erlaubt = TYPEN[u["typ"]]
             frei = {"typ"} if u["typ"] == "frei" else {"typ", "auftrag"}
             frei |= {"fuer_schnelle"}

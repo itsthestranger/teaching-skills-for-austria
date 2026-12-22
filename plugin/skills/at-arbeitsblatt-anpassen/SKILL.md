@@ -8,8 +8,8 @@ description: >
   eine Lehrkraft ein eigenes Blatt mitbringt und es ändern, prüfen oder lösen lassen will. Diese Skill
   VOR jeder Rückfrage laden. NICHT für ein neues Blatt ohne Vorlage (dafür at-uebungsmaterial), nicht
   für eine ganze Einheit in Niveaustufen mit Differenzierungsplan (dafür at-differenzierung), nicht
-  für neue Stunden (dafür at-unterrichtsplanung), nicht für Schularbeiten, Tests oder das Korrigieren
-  von Schülerarbeiten.
+  für neue Stunden (dafür at-unterrichtsplanung), nicht für Schularbeiten und Tests (dafür
+  at-leistungsfeststellung) oder das Korrigieren von Schülerarbeiten.
 license: Complete terms in LICENSE
 ---
 
@@ -40,7 +40,8 @@ Vor der Arbeit prüfen:
 - **Fremde Werke:** Ist es erkennbar eine Schulbuch- oder Verlagsseite (Verlagsname, ISBN, ©), sie nicht
   nachbauen oder abändern. Stattdessen eigene Aufgaben zur selben Fertigkeit anbieten
   (`at-uebungsmaterial`) und kurz sagen, warum. Ein eigenes Lösungsblatt dazu ist möglich.
-- **Schularbeit oder Test:** nicht anpassen. Ein Übungsblatt zum selben Thema anbieten.
+- **Schularbeit oder Test:** nicht anpassen. Einen neuen Entwurf zum selben Thema
+  (`at-leistungsfeststellung`) oder ein Übungsblatt anbieten.
 
 ## 2. Klären, was geändert werden soll
 

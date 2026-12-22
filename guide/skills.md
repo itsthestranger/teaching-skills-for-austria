@@ -1,4 +1,4 @@
-# The four skills
+# The five skills
 
 All skills are used in German, and everything they produce is in German.
 
@@ -61,6 +61,18 @@ the original are reported to you, not silently corrected.
 Textbook and publisher's pages are not rebuilt; the skill offers its own tasks on the same topic instead.
 
 > „Mach mir von diesem Blatt eine Fassung in einfacher Sprache und ein Lösungsblatt dazu."
+
+## `at-leistungsfeststellung` — draft a test
+
+A draft of a *Schularbeit*, a *Test*, a *Lernzielkontrolle* or an ungraded check (*Lernstand*), on request
+in versions **A and B**. Every task carries points; the **answer key** says what each point is given for and
+opens with an overview: what each task shows, how demanding it is and how much it counts.
+
+A program works out numbers, answers and point totals, and refuses a test whose points do not add up.
+The skill **never proposes a grade or a grading key**, and it does not mark pupils' work. The rules on
+which tests are allowed, how often and how long are not part of the dataset: please check them yourself.
+
+> „Schularbeit Bruchzahlen, 2. Klasse Mittelschule, 50 Minuten, zwei Varianten."
 
 ## Subject coverage
 
@@ -131,7 +143,8 @@ label *Mit KI erstellt.* (made with AI).
 
 ## What the skills will not do
 
-They do not assess — no grades, no exams, no tests. They do not invent curriculum content: where
+They do not assess: they draft tests with points, but they give no grades, propose no grading key and do
+not mark pupils' work. They do not invent curriculum content: where
 the dataset has nothing for a query, they return nothing rather than something plausible. Typical
 misconceptions are not curated yet, so that query deliberately always returns an empty list until
 subject-didactics entries with sources exist. Empty beats invented.

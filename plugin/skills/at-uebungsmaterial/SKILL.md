@@ -9,7 +9,8 @@ description: >
   Skill VOR jeder Rückfrage laden. NICHT für eine ganze Unterrichtsstunde oder Einheit (dafür
   at-unterrichtsplanung), nicht für das Differenzieren einer bestehenden Einheit (dafür
   at-differenzierung), nicht für das Ändern eines
-  vorhandenen Arbeitsblatts (dafür at-arbeitsblatt-anpassen), nicht für Beurteilung, Schularbeit oder Test.
+  vorhandenen Arbeitsblatts (dafür at-arbeitsblatt-anpassen), nicht für Schularbeit oder
+  Test (dafür at-leistungsfeststellung).
 license: Complete terms in LICENSE
 ---
 
@@ -30,7 +31,8 @@ gleich ein konkretes Blatt vorschlagen. Alles andere selbst festlegen und in der
 - **Will die Lehrkraft eine Lehrplan-Verankerung**, die Kompetenz mit `finde_kompetenz` suchen
   (`plugin/skills/at-unterrichtsplanung/references/kompetenzdaten.md`) und als `kompetenz_id` angeben;
   sie steht dann wörtlich auf dem Lösungsblatt. Sonst weglassen. Nie eine ID raten.
-- Ein Übungsblatt ist keine Leistungsfeststellung: keine Punkte, keine Noten.
+- Ein Übungsblatt ist keine Leistungsfeststellung: keine Punkte, keine Noten. Für einen Test
+  oder eine Schularbeit gibt es `at-leistungsfeststellung`.
 
 ## 2. Ein gutes Übungsblatt
 
@@ -60,7 +62,8 @@ gleich ein konkretes Blatt vorschlagen. Alles andere selbst festlegen und in der
 ```
 
 `varianten: 2` ergibt Blatt A und B mit anderen Zahlen gleicher Schwierigkeit. `selbstkontrolle`
-druckt die Lösungszahlen gemischt unten auf das Blatt. Ein anderer `seed` ergibt neue Aufgaben. Jede
+druckt die Lösungszahlen gemischt unten auf das Blatt. Eigene Texte und Wörter sind auf A und B gleich,
+außer eine Übung nennt unter `variante_b` die Angaben, die auf B anders sind. Ein anderer `seed` ergibt neue Aufgaben. Jede
 Übung nimmt mit `auftrag` eine eigene Anweisung in Kindersprache. `"fuer_schnelle": true` kennzeichnet
 eine freiwillige Übung; sie zählt dann nicht zur Selbstkontrolle. Bis zur 2. Schulstufe höchstens etwa
 15 Lösungszahlen, sonst wird das Suchen zur eigentlichen Aufgabe.

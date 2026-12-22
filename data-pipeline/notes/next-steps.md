@@ -7,20 +7,26 @@ State of 2026-12-22, branch `claude/teaching-skills-overview-gyimnr`. Decisions 
 
 - Open and print a generated sheet and an adapted sheet in real Word. So far: schema validation and
   LibreOffice only.
+- Rules of the Leistungsbeurteilungsverordnung (which tests, how often, how long, primary school): RIS was not
+  reachable. Until they are read there, `at-leistungsfeststellung` states none and refers the teacher to them.
+- `at-leistungsfeststellung` has not been tried end to end by a fresh agent, as the other skills were.
 
 Settled: partial products in written multiplication (owner's choice, `teilprodukte: "faktor"`); the
-self-drawn pictures (reviewed; six redrawn and blind-tested).
+self-drawn pictures (reviewed; six redrawn and blind-tested); tests carry points but never grades or a grading
+key (owner's choice).
 
 ## Ideas, not started
 
-- Tests and feedback (suggested next), parent letters
+- Feedback for pupils (deferred by the owner; if built, from the teacher's notes, not from pupils' work),
+  parent letters
 - Year planning, AI-resilient tasks, more subjects, running in the normal Claude app
 
 ## Good to know
 
 - The renderer scripts in `at-unterrichtsplanung/scripts` and `at-differenzierung/scripts` must be identical
   (except `render_all.sh`): edit the first, then copy.
-- The exercise table in the `at-uebungsmaterial` SKILL.md must match `plugin/scripts/uebungen.py`.
+- The exercise table in the `at-uebungsmaterial` SKILL.md must match `plugin/scripts/uebungen.py`;
+  `at-leistungsfeststellung` refers to it. A new exercise type also needs an entry in `leistungsfeststellung.py`.
 - The OpenMoji credit in the footer must stay.
 - Fast test run (needs `pytest-xdist`): `python3 -m pytest -q -n 3 --ignore tests/test_plugin_smoke_test.py`
   takes about 15 s; `python3 -m pytest -q tests/test_plugin_smoke_test.py` about 70 s, alongside.

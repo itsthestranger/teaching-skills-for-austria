@@ -1,7 +1,7 @@
 # AI Skills Unterrichtsplanung & Differenzierung
 
-Four Claude skills that help Austrian teachers plan a lesson, differentiate it into ability tiers,
-make quick practice sheets and adapt worksheets they already have, working from the official competence descriptions of the Austrian national curriculum
+Five Claude skills that help Austrian teachers plan a lesson, differentiate it into ability tiers,
+make quick practice sheets, adapt worksheets they already have and draft tests, working from the official competence descriptions of the Austrian national curriculum
 (*Lehrplan 2023*), primary and lower secondary. The skills speak German; this README is in English.
 
 > **A prototype, not a product.** It works and it is tested, but it has never been through a school
@@ -39,6 +39,7 @@ without the skills changing. You have to start somewhere — the longer argument
 | **`at-differenzierung`** — tier an existing unit | 1 differentiation plan (teacher) + 3 tiered materials (students) + answer key |
 | **`at-uebungsmaterial`** — quick practice | exercise sheet(s), optionally in versions A and B (students) + answer key |
 | **`at-arbeitsblatt-anpassen`** — adapt your own worksheet | your sheet, changed as you asked; Word files keep their layout + answer key |
+| **`at-leistungsfeststellung`** — draft a test | test with points, optionally in versions A and B (students) + answer key with scoring guide; no grades |
 
 The axis a unit is tiered along comes from the curriculum rather than from me: *grundlegend ·
 erweitert · vertiefend* in primary school, *Standard / Standard AHS* in lower secondary from the
