@@ -430,7 +430,10 @@ def werte_aus(behauptung: str) -> bool:
 # Visuals
 # ---------------------------------------------------------------------------
 
-VISUALS = ("bruchstreifen", "number_line", "zahlenstrahl", "figur", "saeulendiagramm")
+_GEZEICHNET = ("bilder", "menge", "bildszene", "bildwoerter", "karten", "zahlenmauer",
+               "rechendreieck", "uhr", "schriftlich", "wortgitter")
+VISUALS = ("bruchstreifen", "number_line", "zahlenstrahl", "figur", "saeulendiagramm", "foto",
+           *_GEZEICHNET)
 _EINHEITEN = {"mm": 0.001, "cm": 0.01, "dm": 0.1, "m": 1.0, "km": 1000.0}
 _LAENGE = re.compile(r"^(?:\w\s*=\s*)?(\d+(?:[.,]\d+)?)\s*(mm|cm|dm|km|m)?$")
 
@@ -577,7 +580,31 @@ def _fehler_saeulen(b: dict) -> Iterator[str]:
                 yield "ein Wert ist größer als achse_max"
 
 
+def _renderer() -> Any:
+    ordner = str(Path(__file__).resolve().parents[1] / "skills/at-unterrichtsplanung/scripts")
+    if ordner not in sys.path:
+        sys.path.insert(0, ordner)
+    import visuals
+    return visuals
+
+
+def _fehler_gezeichnet(b: dict) -> Iterator[str]:
+    """Pictures and practice forms: the drawing code itself says whether it can draw them."""
+    fehler = _renderer().build_drawing(b, 470).error
+    if fehler:
+        yield fehler
+
+
+def _fehler_foto(b: dict) -> Iterator[str]:
+    _renderer()
+    from lesson_common import resolve_foto
+    fehler = resolve_foto(b, 470)["error"]
+    if fehler:
+        yield fehler
+
+
 _VISUAL_PRUEFER = {
+    **dict.fromkeys(_GEZEICHNET, _fehler_gezeichnet), "foto": _fehler_foto,
     "bruchstreifen": _fehler_bruchstreifen, "number_line": _fehler_zahlenstrahl,
     "zahlenstrahl": _fehler_zahlenstrahl, "figur": _fehler_figur,
     "saeulendiagramm": _fehler_saeulen,
@@ -825,6 +852,65 @@ def _zeile(zellen: list) -> str:
     return "| " + " | ".join(_z(c).strip() or "____" for c in zellen) + " |"
 
 
+def _bildname(wert: Any) -> str:
+    wert = wert if isinstance(wert, dict) else {"bild": wert}
+    bild = f"Bild: {_z(wert['bild'])}" if wert.get("bild") else ""
+    return ", ".join(t for t in (bild, _z(wert.get("wort")), _z(wert.get("text"))) if t)
+
+
+def _gezeichnet_zeilen(b: dict) -> list[str]:
+    art = b.get("type")
+
+    def leer(v: Any) -> str:
+        return "__" if v is None else str(v)
+
+    if art == "foto":
+        return [f"[Foto: {_z(b.get('beschreibung'))}]"]
+    if art == "menge":
+        if b.get("mengen"):
+            return ["[Bilder zum Zählen] " + "; ".join(
+                f"{chr(97 + i)}) {m.get('anzahl')} × {_z(m.get('bild'))}"
+                for i, m in enumerate(map(_dict, _liste(b["mengen"]))))]
+        menge = b.get("gruppen") or b.get("anzahl")
+        return [f"[Bilder zum Zählen: {menge} × {_z(b.get('bild'))}]"]
+    if art in ("bilder", "karten", "bildwoerter"):
+        teile = _liste(b.get("woerter" if art == "bildwoerter" else art))
+        zusatz = {"linie": "; darunter je eine Schreiblinie", "artikel": "; Artikel fehlt: ______",
+                  "artikelwahl": "; darunter Wort und der / die / das zum Einkreisen",
+                  "mehrzahl": "; Mehrzahl fehlt", "keine": ""}.get(str(b.get("beschriftung")), "")
+        return [f"[{ {'bilder': 'Bilder', 'karten': 'Karten'}.get(art, 'Bildwörter') }{zusatz}]"] \
+            + [f"  {i}. {_bildname(t)}" for i, t in enumerate(teile, 1)]
+    if art == "bildszene":
+        aus = ["[Bildszene]"]
+        for t in map(_dict, _liste(b.get("teile"))):
+            if t.get("wo"):
+                bezug = " und ".join(map(_z, _liste(t.get("bezug")) or [t.get("bezug")]))
+                aus.append(f"  {_z(t.get('bild'))}: {_z(t['wo'])} {bezug}")
+            else:
+                aus.append(f"  {_z(t.get('bild') or t.get('name') or 'eigene Form')} bei x "
+                           f"{t.get('x', 'Mitte')}, y {t.get('y', 'unten')}")
+        return aus + [f"  Beschriftung an {_z(l.get('ziel'))}: {_z(l.get('text')) or '______'}"
+                      for l in map(_dict, _liste(b.get("beschriftungen")))]
+    if art == "zahlenmauer":
+        return ["[Zahlenmauern, unterste Reihe zuerst; jeder Stein ist die Summe der zwei Steine "
+                "darunter]"] + ["  " + " | ".join(" ".join(map(leer, _liste(r))) for r in _liste(m))
+                                for m in _liste(b.get("mauern"))]
+    if art == "rechendreieck":
+        return ["[Rechendreiecke: innen a, b, c; außen a+b, b+c, c+a]"] + [
+            f"  innen {' '.join(map(leer, _liste(d.get('innen'))))}; "
+            f"außen {' '.join(map(leer, _liste(d.get('aussen'))))}"
+            for d in map(_dict, _liste(b.get("dreiecke")))]
+    if art == "uhr":
+        zeiger = b.get("zeiger", True) is not False
+        return [f"[Uhren: {'Zeiger zeigen' if zeiger else 'ohne Zeiger, darunter steht'}] "
+                + ", ".join(_z(_dict(u).get("zeit")) or "leer" for u in _liste(b.get("uhren")))]
+    if art == "schriftlich":
+        return ["[Schriftliche Rechnungen auf Karo] " + "; ".join(
+            f" {_z(a.get('operation'))} ".join(map(str, _liste(a.get("zahlen"))))
+            for a in map(_dict, _liste(b.get("aufgaben"))))]
+    return ["[Wortgitter]"] + [f"  {' '.join(_z(z))}" for z in _liste(b.get("gitter"))]
+
+
 def _visual_zeilen(b: dict) -> list[str]:
     """Only what is drawn: positions as seen, never coordinates or alt text."""
     art = b.get("type")
@@ -870,6 +956,8 @@ def _visual_zeilen(b: dict) -> list[str]:
         if b.get("rechte_winkel"):
             aus.append("  Rechte Winkel bei: " + ", ".join(map(_z, _liste(b["rechte_winkel"]))))
         return aus
+    if art in _GEZEICHNET or art == "foto":
+        return kopf + _gezeichnet_zeilen(b)
     werte = ", ".join(
         f"{k}: {'leer (selbst einzeichnen)' if w is None else w}"
         for k, w in zip(_liste(b.get("kategorien")), _liste(b.get("werte"))))

@@ -102,6 +102,13 @@ The files above were originally verified byte-identical to the pinned upstream c
   formats show the same geometry. `number_line` replaces upstream's table-built version, which
   moved marks to the nearest segment. `⟦3/4⟧` prints a stacked fraction (native equation in Word).
   The teacher-only `loesung` block prints a task's solution in the fourth document, `loesungen`.
+- Pictures and practice forms (2026-12): `scripts/pictures.py` and `scripts/exercises.py` are new and
+  not from upstream. They add block types to `visuals.py`, which gained a `path` primitive (SVG path,
+  `a:custGeom` in Word). The drawings in `plugin/data/bilder` are built by
+  `data-pipeline/build_bilder.py`, mostly from OpenMoji (CC BY-SA 4.0, see the `LICENSE.md` there).
+  New blocks in both renderers: `aufgabengitter`, `foto`.
+- `plugin/skills/at-uebungsmaterial` is new and has no renderer of its own: it uses the one of
+  `at-unterrichtsplanung`.
 - Word pages are A4 (upstream: US Letter), and writing space follows Austrian grades: "2. Klasse" of
   lower secondary counts as school year 6, not grade 2.
 - Document type ids: `lesson_plan` → `unterrichtsplanung`, `student_materials` →

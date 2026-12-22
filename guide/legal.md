@@ -34,7 +34,9 @@ empty list for as long as no subject-didactics entries with sources exist. Empty
 ## Licence
 
 Code and skills are licensed under **Apache-2.0** ([`LICENSE`](../LICENSE)); provenance and
-acknowledgements are in [`NOTICE`](../NOTICE). The curriculum and regulation text is a legal
+acknowledgements are in [`NOTICE`](../NOTICE). Most of the pictures come from OpenMoji and remain under
+**CC BY-SA 4.0** ([details](../plugin/data/bilder/LICENSE.md)); worksheets that show them carry the
+credit in the footer, and it should stay there when a sheet is passed on. The curriculum and regulation text is a legal
 instrument and therefore in the public domain (§ 7 UrhG, Austrian Federal Copyright Act). Your own
 material in `docs/` belongs to you.
 
@@ -71,5 +73,7 @@ nur der Information. Rechtsverbindlich ist ausschließlich die im Bundesgesetzbl
 kundgemachte Fassung.
 
 **Lizenz.** Code und Skills stehen unter Apache-2.0 ([`LICENSE`](../LICENSE)); Herkunft und
-Danksagungen stehen in [`NOTICE`](../NOTICE). Der Lehrplan- und Verordnungstext ist als
+Danksagungen stehen in [`NOTICE`](../NOTICE). Die meisten Bilder stammen von OpenMoji und bleiben unter
+**CC BY-SA 4.0** ([Einzelheiten](../plugin/data/bilder/LICENSE.md)); Arbeitsblätter mit diesen Bildern
+nennen die Quelle in der Fußzeile, sie soll beim Weitergeben dort bleiben. Der Lehrplan- und Verordnungstext ist als
 Rechtsvorschrift gemeinfrei (§ 7 UrhG). Ihr eigenes Material in `docs/` gehört Ihnen.

@@ -209,7 +209,8 @@ Bausteine), danach `references/aufgaben_und_abbildungen.md` (Pflicht, sobald ein
 entsteht). In der zweiten steht, wie eine Aufgabe mit ihrer `loesung` in `shared` angelegt
 wird, wie Brüche gesetzt werden (`⟦3/4⟧`) und welche Abbildungen es gibt: Bruchstreifen,
 Zahlenstrahl, geometrische Figur, Säulendiagramm sowie karierter, linierter und
-Volksschul-Schreibplatz. Texte zum Lesen und Bearbeiten stehen als `lesetext` (Abschnitt 5).
+Volksschul-Schreibplatz. Für die Volksschule und für Kinder, die Deutsch lernen, zusätzlich
+`references/bilder.md`: Bilder zum Benennen und Zählen, Wörterlisten mit Bild, Szenen, Karten, Fotos. Texte zum Lesen und Bearbeiten stehen als `lesetext` (Abschnitt 5).
 
 ## Schritt 4 — In einem Turn `lesson.json` und DOCX ausgeben
 

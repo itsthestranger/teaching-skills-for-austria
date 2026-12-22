@@ -106,7 +106,7 @@ nennen, statt es zu verschweigen.
 Nach dem Rendern, sofern ein Werkzeug zum Ansehen vorhanden ist: Arbeitsblatt und Lösungsblatt öffnen.
 Prüfen, ob Brüche und Abbildungen richtig gezeichnet sind, nichts abgeschnitten ist und jede Aufgabe
 bei ihrem Schreibplatz steht. Bei Figuren, die verglichen oder gemessen werden, stimmt das
-Größenverhältnis. Enthält die Ausgabe `[Abbildung fehlerhaft: …]`, ist sie nicht fertig; der Renderer endet dann mit einem Fehler.
+Größenverhältnis. Jedes Bild zeigt wirklich das Wort, für das es steht, und ein Kind erkennt es. Enthält die Ausgabe `[Abbildung fehlerhaft: …]`, ist sie nicht fertig; der Renderer endet dann mit einem Fehler.
 Wird hier noch etwas an Aufgabe, Lösung oder Zahlen geändert, A und für diese Aufgabe B wiederholen
 und neu rendern.
 

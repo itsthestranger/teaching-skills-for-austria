@@ -54,7 +54,9 @@ Wörtliche Lehrplanzitate nie verändern.
 
 Eine Abbildung gehört dorthin, wo sie beim Denken hilft oder wo die Kompetenz das Darstellen
 verlangt. Als Dekoration weglassen. Alle Bausteine funktionieren in Word und HTML und bleiben in
-Schwarz-Weiß lesbar.
+Schwarz-Weiß lesbar. Bilder für Kinder (Tiere, Gegenstände, Zählbilder, Szenen, Bildkarten), eigene
+Zeichnungen und Fotos: `bilder.md`, zu lesen, sobald Volksschulkinder oder Deutschlernende mit dem
+Blatt arbeiten.
 
 | Baustein | Beispiel |
 |---|---|
@@ -132,7 +134,7 @@ Ein Text, den die Schüler:innen lesen, markieren oder zusammenfassen, ist ein `
   dass sie zu prüfen sind; die Stellen, die am ehesten falsch sein könnten, der Lehrkraft nennen.
 - Verlangte Länge einhalten: Die Wortzahl im gerenderten Plan mit dem Auftrag vergleichen.
 - Beim Differenzieren sagen alle Fassungen dasselbe. Die leichtere hat kürzere Sätze, häufigere Wörter
-  und eine Worterklärung (`table` oder `list`, mit Überschrift in einer `group`), aber dieselben Absätze und dieselben Hauptaussagen. Jede Frage
+  und eine Worterklärung (`bildwoerter`, siehe `bilder.md`; ohne Bilder `table` oder `list`, mit Überschrift in einer `group`), aber dieselben Absätze und dieselben Hauptaussagen. Jede Frage
   muss sich mit der eigenen Fassung beantworten lassen.
 - Reihenfolge: Leseauftrag („Lies und unterstreiche …“), Text, Schreibaufgaben. Fachwörter im Auftrag
   beim ersten Mal erklären, z. B. „Schlüsselwörter sind die wichtigsten Wörter“.

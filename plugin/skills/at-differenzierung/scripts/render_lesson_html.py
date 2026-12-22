@@ -40,7 +40,7 @@ from lesson_common import (  # noqa: E402
     workspace_height, normalize_text, label_text, label_sep, table_row_height,
     coerce_headers, coerce_rows, kompetenz_citation, resolve_niveau_kind, resolve_herkunft,
     split_abbildungen, resolve_abbildung_path, abbildung_missing_marker, abbildung_alt,
-    render_with_abbildungen, footer_text, ki_anzeige, resolve_lesetext,
+    render_with_abbildungen, footer_text, ki_anzeige, resolve_lesetext, resolve_aufgabengitter, resolve_foto,
     LESETEXT_MARKER, LESETEXT_NUMMER, LESETEXT_RAND,
     lineatur_kind,
 )
@@ -139,7 +139,23 @@ def answer_space(blk: dict, theme) -> str:
     return f"<div class=\"ans\" style=\"height:{h:g}pt\"></div>"
 
 
+def foto_html(blk: dict, theme) -> str:
+    foto = resolve_foto(blk, theme.avail)
+    if foto["error"]:
+        body = f"<p class=\"vis-error\">{escape(error_marker(foto['error']), quote=True)}</p>"
+    else:
+        data = base64.b64encode(foto["path"].read_bytes()).decode("ascii")
+        body = (f"<img src=\"data:{foto['mime']};base64,{data}\" "
+                f"alt=\"{escape(foto['alt'], quote=True)}\" "
+                f"style=\"width:{foto['width']:.1f}pt;max-width:100%\">"
+                f"<div class=\"foto-quelle\">Foto: {md(foto['quelle'])}</div>")
+    label = f"<div class=\"vis-label\">{md(label_text(blk))}</div>" if blk.get("label") else ""
+    return f"<div class=\"vis\">{label}{body}</div>"
+
+
 def visual_html(blk: dict, theme) -> str:
+    if blk.get("type") == "foto":
+        return foto_html(blk, theme)
     drawing = build_drawing(blk, theme.avail)
     label = (f"<div class=\"vis-label\">{md(label_text(blk))}</div>"
              if blk.get("label") else "")
@@ -409,6 +425,12 @@ def render_block(blk: dict, theme: Theme) -> str:
         if ki["doku"]:
             body += f"<p class=\"kb-cite\">{md(ki['doku'])}</p>"
         return f"<div class=\"ki-regel ki-{ki['regel']}\">{body}</div>"
+    if t == "aufgabengitter":
+        items, cols, size, row_h = resolve_aufgabengitter(blk, theme)
+        cells = "".join(f"<div>{md(i)}</div>" for i in items)
+        return (f"<div class=\"gitter\" style=\"grid-template-columns:repeat({cols},1fr);"
+                f"font-size:{size:g}pt;grid-auto-rows:minmax({row_h:g}pt,auto)\">{cells}</div>"
+                if items else "")
     if t == "lesetext":
         return lesetext_html(blk, theme)
     # NEVER dump raw JSON into the page — a printed worksheet with {"type": ...} on it is a
@@ -447,8 +469,8 @@ def render(data: dict) -> str:
                    "instructions"}
     HEAVY_TYPES = {"group", "workspace", "labeled_box", *VISUAL_TYPES}
     for section in data.get("sections", []):
-        h1 = (f"<div class=\"h1\"><span>{md(str(section.get('heading', '')).rstrip(': '))}"
-              "</span></div>")
+        heading = str(section.get("heading") or "").rstrip(": ")
+        h1 = f"<div class=\"h1\"><span>{md(heading)}</span></div>" if heading else ""
         # The section heading + leading light blocks + the first atomic item
         # (group/workspace) print as one unbreakable unit, so an instructions box never
         # strands above a page break while its first problem starts the next page.

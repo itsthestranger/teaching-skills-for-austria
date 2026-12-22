@@ -64,6 +64,8 @@ Gilt für beide Skills (`lesson.json`, `differenzierung.json`). Ein vollständig
 | `ki_einsatz` | `regel`, optional `arbeitsschritte`, `hinweis` (Begründung oder Bedingung, nicht die Regel wiederholen) |
 | `loesung` | `key`, `label`: nur im Dokument `loesungen` |
 | Abbildungen | siehe `aufgaben_und_abbildungen.md` |
+| Bilder für Kinder, Karten, Szenen, Fotos | siehe `bilder.md` |
+| `aufgabengitter` | `items` (kurze Aufgaben), `spalten`, `nummeriert`; `____` ist eine Lücke |
 
 In Texten sind `**fett**`, `*kursiv*`, `\n` für einen Zeilenumbruch und `⟦3/4⟧` für Brüche erlaubt,
 sonst kein Markdown und kein HTML.

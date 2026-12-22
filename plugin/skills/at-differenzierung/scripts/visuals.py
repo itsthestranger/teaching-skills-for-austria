@@ -14,7 +14,9 @@ Primitives (coordinates in pt, origin top left, y grows downwards, later ones pa
     ("rect", x, y, w, h, stroke|None, width, fill|None)
     ("ellipse", x, y, w, h, stroke|None, width, fill|None)     # x/y/w/h = bounding box
     ("polygon", [(x, y), ...], stroke|None, width, fill|None)
-    ("text", x, y, w, h, string, size, bold)                   # centred in its box
+    ("text", x, y, w, h, string, size, bold[, "left"])         # centred in its box
+    ("path", [("M", x, y), ("L", x, y), ("C", x1, y1, x2, y2, x, y), ("Z",)...],
+             stroke|None, width, fill|None)                    # round caps, even-odd fill
 
 The rule for invalid input: never raise, never draw something wrong. The reason is returned
 and printed by the renderer as a visible German marker.
@@ -31,7 +33,10 @@ from html import escape
 _PART = r"[0-9A-Za-z?+\-·]{0,6}"
 FRACTION_RE = re.compile(r"⟦(" + _PART + r")/(" + _PART + r")⟧")
 
-VISUAL_TYPES = ("bruchstreifen", "number_line", "zahlenstrahl", "figur", "saeulendiagramm")
+PICTURE_TYPES = ("bilder", "menge", "bildszene", "bildwoerter", "karten")  # pictures.py
+EXERCISE_TYPES = ("zahlenmauer", "rechendreieck", "uhr", "schriftlich", "wortgitter")  # exercises.py
+VISUAL_TYPES = ("bruchstreifen", "number_line", "zahlenstrahl", "figur", "saeulendiagramm",
+                *PICTURE_TYPES, *EXERCISE_TYPES, "foto")  # foto: a file, see lesson_common
 
 INK, GRID, SHADE, LIGHT = "222222", "AAB2BA", "B4BAC0", "ECEEF0"
 MM = 72 / 25.4  # points per millimetre
@@ -112,6 +117,8 @@ def _char_width(c: str) -> float:
         return 700
     if c in "csvxyzkJ":
         return 510
+    if ord(c) >= 0x2190:  # arrows, shapes, symbols: a full em, or Word breaks the line
+        return 1050
     return 560
 
 
@@ -138,6 +145,9 @@ def shift(p: tuple, dx: float, dy: float) -> tuple:
         return (k, p[1] + dx, p[2] + dy, p[3] + dx, p[4] + dy) + p[5:]
     if k == "polygon":
         return (k, [(x + dx, y + dy) for x, y in p[1]]) + p[2:]
+    if k == "path":
+        return (k, [(c[0], *(v + (dy if i % 2 else dx) for i, v in enumerate(c[1:])))
+                    for c in p[1]]) + p[2:]
     return (k, p[1] + dx, p[2] + dy) + p[3:]
 
 
@@ -218,7 +228,8 @@ def label_box(text, size: float, max_w: float, bold: bool = False, align: str = 
     y, prims = 0.0, []
     for b in boxes:
         x = 0.0 if align == "left" else width - b.w if align == "right" else (width - b.w) / 2
-        prims += b.at(x, y)
+        prims += [p + ("left",) if align == "left" and p[0] == "text" and len(b.prims) == 1 else p
+                  for p in b.at(x, y)]
         y += b.h
     return Box(width, y, prims)
 
@@ -254,6 +265,9 @@ def _bounds(prims: list) -> tuple:
         elif p[0] == "polygon":
             xs += [x for x, _ in p[1]]
             ys += [y for _, y in p[1]]
+        elif p[0] == "path":
+            xs += [v for c in p[1] for v in c[1::2]]
+            ys += [v for c in p[1] for v in c[2::2]]
         else:
             xs += [p[1], p[1] + p[3]]
             ys += [p[2], p[2] + p[4]]
@@ -991,11 +1005,21 @@ _BUILDERS = {
 }
 
 
+def _builder(kind):
+    if kind in PICTURE_TYPES:
+        from pictures import BUILDERS
+        return BUILDERS[kind]
+    if kind in EXERCISE_TYPES:
+        from exercises import BUILDERS
+        return BUILDERS[kind]
+    return _BUILDERS[kind]
+
+
 def build_drawing(blk: dict, width: float) -> Drawing:
     """Lay out a visual block for an available width in points. Never raises."""
     try:
         width = max(90.0, float(width))
-        prims, alt = _BUILDERS[blk.get("type")](blk, width)
+        prims, alt = _builder(blk.get("type"))(blk, width)
         w, h, prims = _normalise(prims)
         _need(math.isfinite(w) and math.isfinite(h), "ungültige Zahlen")
         _need(w <= width + 6 and h <= 640, "Abbildung ist zu groß für die Seite")
@@ -1050,11 +1074,17 @@ def to_svg(d: Drawing) -> str:
             _, pts, stroke, sw, fill = p
             joined = " ".join(f"{_n(x)},{_n(y)}" for x, y in pts)
             out.append(f'<polygon points="{joined}"{_paint(stroke, sw, fill)}/>')
+        elif k == "path":
+            _, cmds, stroke, sw, fill = p
+            data = "".join(c[0] + " ".join(_n(v) for v in c[1:]) for c in cmds)
+            ends = ' stroke-linecap="round" stroke-linejoin="round"' if stroke else ""
+            out.append(f'<path d="{data}" fill-rule="evenodd"{_paint(stroke, sw, fill)}{ends}/>')
         else:
-            _, x, y, w, h, s, size, bold = p
+            _, x, y, w, h, s, size, bold, *left = p
             weight = ' font-weight="700"' if bold else ""
-            out.append(f'<text x="{_n(x + w / 2)}" y="{_n(y + h / 2 + size * 0.35)}" '
-                       f'font-size="{_n(size)}" text-anchor="middle" fill="#{INK}"{weight}>'
+            out.append(f'<text x="{_n(x + 1 if left else x + w / 2)}" '
+                       f'y="{_n(y + h / 2 + size * 0.35)}" font-size="{_n(size)}" '
+                       f'text-anchor="{"start" if left else "middle"}" fill="#{INK}"{weight}>'
                        f'{escape(clean(s), quote=True)}</text>')
     out.append("</svg>")
     return "".join(out)

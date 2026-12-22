@@ -28,7 +28,8 @@ from lesson_common import (  # noqa: E402
     md_tokens, workspace_height, label_text, label_sep, table_row_height, preamble_blocks,
     coerce_headers, coerce_rows, kompetenz_citation, resolve_niveau_kind, resolve_herkunft,
     split_abbildungen, resolve_abbildung_path, abbildung_missing_marker, ABB_HEIGHT_RATIO,
-    render_with_abbildungen, footer_text, ki_anzeige, resolve_lesetext,
+    render_with_abbildungen, footer_text, ki_anzeige, resolve_lesetext, resolve_aufgabengitter,
+    resolve_foto,
     LESETEXT_MARKER, LESETEXT_NUMMER, LESETEXT_RAND,
     split_fractions, lineatur_kind,
 )
@@ -390,15 +391,33 @@ def _shape(prim: tuple, sid: int) -> str:
                 + '<a:custGeom><a:avLst/><a:gdLst/><a:rect l="0" t="0" r="0" b="0"/><a:pathLst>'
                 + f'<a:path w="{_emu(w)}" h="{_emu(h)}">{path}<a:close/></a:path>'
                 + "</a:pathLst></a:custGeom>" + _paint(stroke, width, fill))
+    elif kind == "path":
+        _, cmds, stroke, width, fill = prim
+        xs = [v for c in cmds for v in c[1::2]]
+        ys = [v for c in cmds for v in c[2::2]]
+        x0, y0 = min(xs), min(ys)
+        w, h = max(xs) - x0, max(ys) - y0
+        tags = {"M": "moveTo", "L": "lnTo", "C": "cubicBezTo"}
+        path = "".join("<a:close/>" if c[0] == "Z" else f"<a:{tags[c[0]]}>" + "".join(
+            f'<a:pt x="{_emu(c[i] - x0)}" y="{_emu(c[i + 1] - y0)}"/>'
+            for i in range(1, len(c), 2)) + f"</a:{tags[c[0]]}>" for c in cmds)
+        # A zero extent (a straight stroke) is a valid frame but not a valid path size.
+        geom = (_xfrm(x0, y0, w, h)
+                + '<a:custGeom><a:avLst/><a:gdLst/><a:rect l="0" t="0" r="0" b="0"/><a:pathLst>'
+                + f'<a:path w="{max(1, _emu(w))}" h="{max(1, _emu(h))}"'
+                + f'{"" if fill else " fill=" + chr(34) + "none" + chr(34)}>{path}</a:path>'
+                + "</a:pathLst></a:custGeom>" + _paint(stroke, width, fill).replace(
+                    "</a:solidFill></a:ln>", "</a:solidFill><a:round/></a:ln>").replace(
+                    "<a:ln w=", '<a:ln cap="rnd" w='))
     else:
-        _, x, y, w, h, string, size, bold = prim
+        _, x, y, w, h, string, size, bold, *left = prim
         non_visual = '<wps:cNvSpPr txBox="1"/>'
         # A little slack so a substituted font never wraps or clips the label.
-        geom = _xfrm(x - 3, y, w + 6, h) + _preset("rect") + _paint(None, 0, None)
+        geom = _xfrm(x + 1 if left else x - 3, y, w + 6, h) + _preset("rect") + _paint(None, 0, None)
         half = int(round(size * 2))
         text = ('<wps:txbx><w:txbxContent><w:p><w:pPr>'
                 '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>'
-                '<w:jc w:val="center"/></w:pPr><w:r><w:rPr>'
+                f'<w:jc w:val="{"left" if left else "center"}"/></w:pPr><w:r><w:rPr>'
                 '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>'
                 + ("<w:b/>" if bold else "")
                 + f'<w:color w:val="{INK}"/><w:sz w:val="{half}"/></w:rPr>'
@@ -631,10 +650,31 @@ def _has_art(para) -> bool:
     return any(True for _ in para._p.iter(f"{{{_MC_NS}}}AlternateContent", f"{{{_M_NS}}}oMath"))
 
 
+def _add_foto(doc, foto: dict):
+    p = doc.add_paragraph()
+    if not foto["error"]:
+        try:
+            shape = p.add_run().add_picture(str(foto["path"]), width=Pt(foto["width"]))
+        except Exception:  # python-docx raises several types for damaged files
+            foto["error"] = f"Bilddatei „{foto['path'].name}“ ist nicht lesbar"
+    if foto["error"]:
+        p.add_run(error_marker(foto["error"])).bold = True
+        return
+    shape._inline.docPr.set("descr", foto["alt"])
+    p.paragraph_format.keep_with_next = True
+    credit = doc.add_paragraph(style="LC Muted")
+    add_md(credit, "Foto: " + foto["quelle"])
+    for r in credit.runs:
+        r.font.size = Pt(7.5)
+
+
 def _emit_visual(doc, blk, theme):
     if blk.get("label"):
         _label_para(doc, blk)
         doc.paragraphs[-1].paragraph_format.keep_with_next = True
+    if blk.get("type") == "foto":
+        _add_foto(doc, resolve_foto(blk, theme.avail))
+        return
     drawing = build_drawing(blk, theme.avail)
     if drawing.error:
         doc.add_paragraph().add_run(error_marker(drawing.error)).bold = True
@@ -824,6 +864,28 @@ def _emit_ki_einsatz(doc, blk, theme):
         r.font.color.rgb = _hex_rgb(theme.safe("muted"))
 
 
+def _emit_aufgabengitter(doc, blk, theme):
+    """Many short exercises in columns, as ordinary editable text."""
+    items, cols, size, row_h = resolve_aufgabengitter(blk, theme)
+    if not items:
+        return
+    tbl = doc.add_table(rows=-(-len(items) // cols), cols=cols)
+    tbl.autofit = False
+    _cant_split(tbl)
+    for i, item in enumerate(items):
+        cell = tbl.rows[i // cols].cells[i % cols]
+        p = cell.paragraphs[0]
+        p.paragraph_format.space_after = Pt(0)
+        add_md(p, item, size=size)
+        for r in p.runs:
+            r.font.size = Pt(size)
+    for row in tbl.rows:
+        row.height, row.height_rule = Pt(row_h), WD_ROW_HEIGHT_RULE.AT_LEAST
+        for cell in row.cells:
+            cell.width = Pt(theme.avail / cols)
+    doc.add_paragraph(style="LC Spacer")
+
+
 def _emit_lesetext(doc, blk, theme):
     """Reading text: one table row per paragraph, so its number and note space stay beside it."""
     lt = resolve_lesetext(blk, theme)
@@ -952,6 +1014,7 @@ _EMITTERS = {
     "herkunftsblock": _emit_herkunftsblock,
     "ki_einsatz": _emit_ki_einsatz,
     "lesetext": _emit_lesetext,
+    "aufgabengitter": _emit_aufgabengitter,
 }
 
 
@@ -1034,9 +1097,11 @@ def render(data: dict, out_path: str) -> int:
         emit_block(doc, blk, theme)
 
     for section in data.get("sections", []):
-        h1 = doc.add_paragraph(style="LC H1")
-        h1.paragraph_format.keep_with_next = True
-        add_rich(h1, str(section.get("heading", "")).rstrip(": "), bold=True)
+        heading = str(section.get("heading") or "").rstrip(": ")
+        if heading:
+            h1 = doc.add_paragraph(style="LC H1")
+            h1.paragraph_format.keep_with_next = True
+            add_rich(h1, heading, bold=True)
         for blk in section.get("blocks", []):
             emit_block(doc, blk, theme)
 

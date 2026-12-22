@@ -238,7 +238,9 @@ Vor dem Schreiben der Materialdatei
 `plugin/skills/at-unterrichtsplanung/references/materialdatei.md` (Aufbau und alle Bausteine) und
 `plugin/skills/at-unterrichtsplanung/references/aufgaben_und_abbildungen.md` lesen (Pflicht). In der
 zweiten steht, wie eine Aufgabe mit ihrer `loesung` in `shared` angelegt wird, wie Brüche gesetzt werden
-(`⟦3/4⟧`) und welche Abbildungen und Lesetexte es gibt. Jede Aufgabe jeder Stufe hat einen eigenen Schlüssel; kommt
+(`⟦3/4⟧`) und welche Abbildungen und Lesetexte es gibt. Für die Volksschule und für Kinder, die Deutsch lernen, zusätzlich
+`plugin/skills/at-unterrichtsplanung/references/bilder.md`: Wörter mit Bild stützen oft besser als mehr
+Text. Jede Aufgabe jeder Stufe hat einen eigenen Schlüssel; kommt
 dieselbe Aufgabe in mehreren Stufen vor, denselben Schlüssel verwenden. Stützen der Unter-Stufe (z. B.
 Bruchstreifen zum Färben) erleichtern den Zugang, verraten aber nicht die Antwort.
 

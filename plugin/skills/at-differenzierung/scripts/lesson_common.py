@@ -18,7 +18,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from visuals import FRACTION_RE, MM, VISUAL_TYPES, volksschule_row  # noqa: E402
+from visuals import FRACTION_RE, MM, PICTURE_TYPES, VISUAL_TYPES, volksschule_row  # noqa: E402
 
 # ---- render-time print-safety repair ---------------------------------------------------
 # Two failure classes survive prompt instructions and are repaired structurally instead:
@@ -517,7 +517,11 @@ def _pair_writing_space(blocks: list[dict]) -> list[dict]:
         b = blocks[i]
         if btype(b) in _PROMPT_TYPES or btype(b) in VISUAL_TYPES:
             j = i + 1
-            while j < len(blocks) and btype(blocks[j]) in VISUAL_TYPES:
+            # A labelled figure after a figure is the next exercise, not part of this one;
+            # gluing them all together would push a whole page of exercises along.
+            while j < len(blocks) and btype(blocks[j]) in VISUAL_TYPES and not (
+                    blocks[j].get("label")
+                    and (btype(b) in VISUAL_TYPES or j > i + 2)):
                 j += 1
             figures = btype(b) in VISUAL_TYPES or j > i + 1
             writing = ("workspace", "labeled_box") if figures else ("workspace",)
@@ -617,7 +621,44 @@ def _quotes_official_text(value) -> bool:
     return isinstance(value, list) and any(map(_quotes_official_text, value))
 
 
+PICTURE_CREDIT = "Bilder: OpenMoji (openmoji.org), CC BY-SA 4.0."
+
+
+def picture_credit(node) -> str:
+    """Credit line if any block below `node` shows a licensed library picture, else ""."""
+    from pictures import key_of, words
+
+    def names(v):
+        if isinstance(v, str):
+            yield v
+        elif isinstance(v, dict):
+            yield v.get("bild")
+        elif isinstance(v, list):
+            for x in v:
+                yield from names(x)
+
+    if isinstance(node, dict):
+        if node.get("type") in PICTURE_TYPES:
+            shown = (n for k in ("bild", "bilder", "karten", "woerter", "teile",
+                                      "mengen")
+                     for n in names(node.get(k)))
+            if any(str(words().get(key_of(n), {}).get("quelle", "")).startswith("openmoji")
+                   for n in shown if n):
+                return PICTURE_CREDIT
+        node = list(node.values())
+    if isinstance(node, list):
+        return next(filter(None, map(picture_credit, node)), "")
+    return ""
+
+
 def footer_text(data: dict) -> str:
+    """Closing note plus, where pictures are used, the credit their licence requires. The
+    credit is added to a custom `footer_note` as well."""
+    credit = picture_credit(data.get("sections"))
+    return " ".join(filter(None, (_closing_note(data).rstrip(), credit)))
+
+
+def _closing_note(data: dict) -> str:
     """Closing note of an already expanded document. Anything not marked as a student
     document, or quoting official text, carries the full legal notice."""
     if data.get("footer_note"):
@@ -1179,6 +1220,47 @@ def resolve_lesetext(blk: dict, theme: Theme) -> dict:
             "nummern": lesetext_nummeriert(blk),
             "rand": blk.get("rand") is True and theme.student_doc,
             "size": size, "leading": 1.8 if theme.student_doc else 1.4, "fuss": fuss}
+
+
+def resolve_foto(blk: dict, avail: float) -> dict:
+    """A picture file supplied by the teacher. `quelle` is mandatory ("eigenes Foto" is fine):
+    a picture without a source must not reach a class."""
+    path = Path(str(blk.get("pfad") or "")).expanduser()
+    out = {"path": path, "quelle": str(blk.get("quelle") or "").strip(),
+           "alt": str(blk.get("beschreibung") or "").strip(), "error": None, "mime": ""}
+    width = blk.get("breite_mm", 90)
+    if isinstance(width, bool) or not isinstance(width, (int, float)) or not 10 <= width <= 180:
+        out["error"] = "„breite_mm“ muss zwischen 10 und 180 liegen"
+        return out
+    out["width"] = min(width * MM, avail)
+    try:
+        with path.open("rb") as f:
+            head = f.read(8)
+    except OSError:
+        out["error"] = f"Bilddatei „{path.name}“ nicht gefunden"
+        return out
+    out["mime"] = ("image/png" if head == b"\x89PNG\r\n\x1a\n"
+                   else "image/jpeg" if head[:3] == b"\xff\xd8\xff" else "")
+    if not out["mime"]:
+        out["error"] = f"„{path.name}“ ist keine PNG- oder JPEG-Datei"
+    elif not out["quelle"]:
+        out["error"] = "„quelle“ fehlt (z. B. „eigenes Foto“ oder Urheber und Lizenz)"
+    elif not out["alt"]:
+        out["error"] = "„beschreibung“ fehlt (ein Satz: was ist zu sehen?)"
+    return out
+
+
+def resolve_aufgabengitter(blk: dict, theme: Theme) -> tuple[list[str], int, float, float]:
+    """(items, columns, type size, row height) of a grid of short exercises. Type is a little
+    larger than running text and rows leave room for handwriting."""
+    raw = blk.get("items")
+    items = [str(i) for i in raw if i not in (None, "")] if isinstance(raw, list) else []
+    cols = blk.get("spalten", 3)
+    cols = cols if type(cols) is int and 1 <= cols <= 6 else 3
+    if blk.get("nummeriert"):
+        items = [f"{chr(97 + n) if len(items) <= 26 else n + 1}) {i}" for n, i in enumerate(items)]
+    size = float(theme.raw.get("body_size", 10.5)) + (1 if theme.student_doc else 0)
+    return items, cols, size, size * (2.1 if theme.student_doc else 1.4)
 
 
 # ============================================================================

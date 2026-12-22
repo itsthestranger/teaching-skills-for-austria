@@ -34,6 +34,8 @@ SYNCED_RENDERER_FILES = (
     "render_lesson_html.py",
     "theme.css",
     "visuals.py",
+    "pictures.py",
+    "exercises.py",
 )
 
 

@@ -1,6 +1,6 @@
-# The two skills
+# The three skills
 
-Both skills are used in German, and everything they produce is in German.
+All skills are used in German, and everything they produce is in German.
 
 ## `at-unterrichtsplanung` — plan a new unit
 
@@ -34,6 +34,18 @@ returns for the chosen competence, and no other. In the first year of lower seco
 Standard / Standard AHS axis does not exist yet, and the skill will say so rather than invent one.
 
 > „Differenziere diese Einheit für eine heterogene 2. Klasse."
+
+## `at-uebungsmaterial` — quick practice
+
+One or two pages to practise something already taught, with an **answer key**, in minutes. On request
+in versions **A and B** with different numbers of the same difficulty.
+
+A program, not the language model, chooses the numbers and works out the answers: mental arithmetic,
+times tables, number walls, arithmetic triangles, sequences, written arithmetic, clocks and
+fractions; word searches, jumbled letters and sentences, gap texts, pictures to name or count, position words
+based on a small scene, and picture and word cards to cut out.
+
+> „Übungsblatt Einmaleins 3er und 4er, zwei Varianten."
 
 ## Subject coverage
 
@@ -69,11 +81,21 @@ Before a worksheet is handed over, the skill
 It then tells you briefly what was checked, what changed and what is still open. This catches many
 mistakes, not all of them. The documents remain drafts for you to check.
 
+## Pictures for children
+
+More than 400 simple drawings in one style, in colour or as outlines to colour in, each with its Austrian
+German word, article and plural. The skills use them to name and count things, to explain words of a
+reading text, to show where something is ("Die Katze ist unter dem Tisch"), and as cards to cut out.
+Your own photos can go on a sheet too, with their source.
+
+Most drawings come from [OpenMoji](https://openmoji.org) under CC BY-SA 4.0. The footer of a sheet
+that uses them says so; please leave it there when you pass the sheet on.
+
 ## AI use, task by task
 
 Austria's AI strategy for schools (BMB 2026, *Perspektive 6*) asks teachers to decide before a
 task whether students may use AI — "nicht, unterstützend oder für bestimmte Arbeitsschritte" (not
-at all, as support, or for named steps only) — and to tell the class. Both skills propose that
+at all, as support, or for named steps only) — and to tell the class. The skills propose that
 decision and print it next to the tasks. On the plan:
 
 > 🤖 **KI-Einsatz:** Ohne KI. Hier wird ohne KI-Werkzeuge gearbeitet.

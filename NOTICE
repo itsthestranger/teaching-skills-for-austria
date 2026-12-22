@@ -35,3 +35,10 @@ Republik Österreich / Bundesministerium für Bildung (BMB) is acknowledged
 for the public availability of Austrian curriculum and education policy
 materials. This project is not an offering of, affiliated with, or endorsed
 by the BMB or any other public authority.
+
+The picture data in plugin/data/bilder/formen.json is based on drawings from
+OpenMoji (https://openmoji.org), version 17.0.0, licensed under CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/). These drawings were
+converted and in two cases altered, and they remain under CC BY-SA 4.0. See
+plugin/data/bilder/LICENSE.md for the changes and for the drawings made for
+this project.

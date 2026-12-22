@@ -1,0 +1,4 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+<g id="color"><path fill="#a57939" d="M15 9 H57 V61 H15 Z"/></g>
+<g id="line" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 9 H57 V61 H15 Z"/><path d="M36 9 V61"/><path d="M19 61 V65"/><path d="M53 61 V65"/><path d="M19 14 H32 V56 H19 Z"/><path d="M40 14 H53 V56 H40 Z"/><circle cx="34" cy="37" r=".6" fill="#000"/><circle cx="38" cy="37" r=".6" fill="#000"/></g>
+</svg>
