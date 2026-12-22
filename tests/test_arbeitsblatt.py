@@ -269,3 +269,193 @@ def test_scaffold_finds_tasks_in_different_styles():
     assert aufgaben("Titel", "Aufgabe 1: Lies.", "2.5 kg Mehl", "2) Schreibe.", "★ Extra") == (
         {"p1": ["a2", "a3"], "p2": ["a4"], "p3": ["a5"]}, ["1", "2", None])
     assert aufgaben("Titel", "Lies.", "Male.")[0] == {"p1": ["a2", "a3"]}
+
+
+# ---------------------------------------------------------------- unusual Word content
+
+def lauf(text: str, fmt: str = "") -> str:
+    return f'<w:r><w:rPr>{fmt}</w:rPr><w:t xml:space="preserve">{text}</w:t></w:r>'
+
+
+def feld(instr: str, wert: str = "") -> str:
+    teile = [f'<w:r><w:fldChar w:fldCharType="{a}"/></w:r>' for a in ("begin", "separate", "end")]
+    return f"{teile[0]}<w:r><w:instrText>{instr}</w:instrText></w:r>{teile[1]}{lauf(wert)}{teile[2]}"
+
+
+@pytest.fixture()
+def baue(tmp_path):
+    """Build a sheet from raw body XML and return (sheet, output path)."""
+    def _baue(*koerper: str):
+        d = docx.Document()
+        for xml in koerper:
+            i = xml.index(">") if xml[xml.index(">") - 1] != "/" else xml.index(">") - 1
+            d.element.body.insert(-1, parse_xml(f"{xml[:i]} {NS}{xml[i:]}"))
+        d.save(str(tmp_path / "b.docx"))
+        return tmp_path / "b.docx", tmp_path / "neu.docx"
+    return _baue
+
+
+def absatz(*teile: str) -> str:
+    return f'<w:p>{"".join(teile)}</w:p>'
+
+
+@pytest.mark.parametrize("fest, marke", [
+    (feld("FORMCHECKBOX"), "⟨Kästchen 1⟩"),
+    (feld("PAGE", "7"), "⟨Feld 1⟩"),
+    ('<w:fldSimple w:instr="PAGE"><w:r><w:t>7</w:t></w:r></w:fldSimple>', "⟨Feld 1⟩"),
+    ('<w:r><w:br w:type="page"/></w:r>', "⟨Umbruch 1⟩"),
+    ('<w:r><w:ptab w:relativeTo="margin" w:alignment="right" w:leader="none"/></w:r>',
+     "⟨Ausrichtung 1⟩"),
+])
+def test_fixed_objects_are_shown_and_cannot_get_lost(baue, fest, marke):
+    alt, neu = baue(absatz(lauf("Igel "), fest, lauf(" schläft")))
+    assert texte(alt)["a1"] == f"Igel {marke} schläft"
+    with pytest.raises(ab.Fehler, match="Marken"):
+        ab.anwenden(alt, {"texte": {"a1": "Igel ruht"}}, neu)
+    ab.anwenden(alt, {"texte": {"a1": f"Hase {marke} ruht"}}, neu)
+    assert texte(neu)["a1"] == f"Hase {marke} ruht"
+
+
+def test_line_ends_and_symbol_characters(baue):
+    alt, neu = baue(absatz(lauf("Titel")), absatz(lauf("Eins")), absatz(lauf("\uf06f Ja")))
+    ab.anwenden(alt, {"texte": {"a3": "\uf06f Doch", "a2": "Eins\nZwei\tDrei"}}, neu)
+    assert texte(neu)["a3"] == "\uf06f Doch" and texte(neu)["a2"] == "Eins⏎Zwei⇥Drei"
+    neu.unlink()
+    with pytest.raises(ab.Fehler, match="Steuerzeichen"):
+        ab.anwenden(alt, {"texte": {"a2": "Eins\x0bZwei"}}, neu)
+    assert not neu.exists()
+    daten = ab.geruest_aus(ab.Blatt(alt).teile, "3. Schulstufe", "Deutsch")
+    assert "☐ Ja" in json.dumps(daten["shared"], ensure_ascii=False)
+
+
+def test_added_text_takes_the_running_format_not_the_label(baue):
+    alt, neu = baue(absatz(lauf("1) ", "<w:b/>"), lauf("Rechne im Heft.")))
+    ab.anwenden(alt, {"texte": {"a1": "1) Bitte Rechne im Heft."},
+                      "einfuegen": [{"nach": "a1", "text": "Schreibe schön."}]}, neu)
+    p = docx.Document(str(neu)).paragraphs
+    assert [r.text for r in p[0].runs if r.bold] == ["1) "]
+    assert p[1].text == "Schreibe schön." and not p[1].runs[0].bold
+
+
+def test_text_after_a_link_is_not_part_of_the_link(baue):
+    alt, neu = baue(absatz(lauf("Schau: "), f'<w:hyperlink w:anchor="x">{lauf("www.a.at")}</w:hyperlink>'))
+    bericht = ab.anwenden(alt, {"texte": {"a1": "Schau: www.a.at und schreibe."}}, neu)
+    p = docx.Document(str(neu)).paragraphs[0]
+    assert p.text == "Schau: www.a.at und schreibe." and p.hyperlinks[0].text == "www.a.at"
+    assert any("Link" in z for z in bericht)
+
+
+def test_section_break_stays_at_the_end_of_its_section(tmp_path):
+    d = docx.Document()
+    d.add_paragraph("Seite 1")
+    d.add_section()
+    d.add_paragraph("Seite 2")
+    d.save(str(tmp_path / "s.docx"))
+    ab.anwenden(tmp_path / "s.docx", {"einfuegen": [{"nach": "a1", "text": "Zusatz"}]}, tmp_path / "n.docx")
+    p = docx.Document(str(tmp_path / "n.docx")).paragraphs
+    umbruch = [x.text for x in p if x._p.xpath("./w:pPr/w:sectPr")]
+    # python-docx puts the break into its own empty paragraph; ours must never overtake it
+    assert [x.text for x in p if x.text] == ["Seite 1", "Zusatz", "Seite 2"] and len(umbruch) == 1
+    d = docx.Document()
+    e = d.add_paragraph("Seite 1")._p
+    d.add_paragraph("Seite 2")
+    e.get_or_add_pPr().append(copy.deepcopy(d.element.body.sectPr))
+    d.save(str(tmp_path / "s.docx"))
+    ab.anwenden(tmp_path / "s.docx", {"einfuegen": [{"nach": "a1", "text": "Zusatz"}]}, tmp_path / "n.docx")
+    p = docx.Document(str(tmp_path / "n.docx")).paragraphs
+    assert [x.text for x in p if x._p.xpath("./w:pPr/w:sectPr")] == ["Zusatz"]
+
+
+def test_removal_inside_content_controls_and_between_tables(baue):
+    def tabelle(inhalt):
+        return f'<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid>{inhalt}</w:tbl>'
+
+    def zeile(text):
+        return f"<w:tr><w:tc><w:tcPr/>{absatz(lauf(text))}</w:tc></w:tr>"
+    alt, neu = baue(tabelle(f"<w:sdt><w:sdtContent>{zeile('A')}</w:sdtContent></w:sdt>"),
+                    absatz(lauf("Mitte")), tabelle(zeile("B")), absatz(lauf("Dazwischen")),
+                    tabelle(zeile("C")))
+    ab.anwenden(alt, {"entfernen": ["a1", "a4"]}, neu)
+    d = docx.Document(str(neu))
+    assert list(texte(neu).values()) == ["Mitte", "B", "C"]
+    assert [e.tag.rsplit("}")[-1] for e in d.element.body][:4] == ["p", "tbl", "p", "tbl"]
+
+
+def test_original_is_safe_from_links_and_odd_names(blatt, tmp_path):
+    vorher = blatt.read_bytes()
+    verweis = tmp_path / "verweis.docx"
+    verweis.hardlink_to(blatt)
+    auftrag = {"entfernen": ["a1"]}
+    with pytest.raises(ab.Fehler, match="Original"):
+        ab.anwenden(blatt, auftrag, verweis)
+    with pytest.raises(ab.Fehler, match=".docx"):
+        ab.anwenden(blatt, auftrag, tmp_path / "neu")
+    assert ab.main(["lesen", str(blatt), "--json", str(blatt)]) == 2
+    assert blatt.read_bytes() == vorher
+    assert sorted(x.name for x in tmp_path.iterdir()) == ["blatt.docx", "verweis.docx"]
+
+
+def test_failed_check_leaves_an_earlier_result_alone(blatt, tmp_path, monkeypatch):
+    neu = tmp_path / "neu.docx"
+    neu.write_bytes(b"frueher")
+    monkeypatch.setattr(ab.Blatt, "ersetze", lambda *a: None)  # a change that does not arrive
+    with pytest.raises(ab.Fehler, match="nichts wurde gespeichert"):
+        ab.anwenden(blatt, {"texte": {"a1": "Winter"}}, neu)
+    assert neu.read_bytes() == b"frueher" and len(list(tmp_path.iterdir())) == 2
+
+
+def test_teacher_photo_fits_and_is_credited(blatt, tmp_path):
+    foto, neu = tmp_path / "igel.png", tmp_path / "neu.docx"
+    foto.write_bytes(png().getvalue())
+    block = {"type": "foto", "pfad": str(foto), "quelle": "Anna Huber, CC BY 4.0",
+             "beschreibung": "Ein Igel", "breite_mm": 150}
+    ab.anwenden(blatt, {"einfuegen": [{"nach": "a3", "baustein": block}]}, neu)
+    d = docx.Document(str(neu))
+    assert "Foto: Anna Huber, CC BY 4.0." in d.sections[0].footer.paragraphs[-1].text
+    zelle = d.tables[0].cell(0, 0)
+    (bild,) = zelle._tc.iter(ab.WP + "inline")
+    assert int(bild.extent.cx) <= int(d.tables[0].columns[0].width)
+    assert bild.docPr.get("descr") == "Ein Igel"
+    with pytest.raises(ab.Fehler, match="Textfeld"):
+        ab.anwenden(blatt, {"einfuegen": [{"nach": "a10", "baustein": block}]}, neu)
+    with pytest.raises(ab.Fehler, match="quelle"):
+        ab.anwenden(blatt, {"einfuegen": [{"nach": "a3", "baustein": {**block, "quelle": ""}}]}, neu)
+
+
+def test_text_box_is_not_lost_with_its_anchor(blatt, tmp_path):
+    neu = tmp_path / "neu.docx"
+    with pytest.raises(ab.Fehler, match="a10"):
+        ab.anwenden(blatt, {"entfernen": ["a9"]}, neu)
+    with pytest.raises(ab.Fehler, match="Textfeld"):
+        ab.anwenden(blatt, {"bilder": {"Zeichnung 1": {"type": "bilder", "bilder": ["ei"]}}}, neu)
+    ab.anwenden(blatt, {"entfernen": ["a9", "a10"]}, neu)
+    assert len(texte(neu)) == 9
+
+
+def test_hidden_text_is_pointed_out(baue, capsys):
+    alt, _ = baue(absatz(lauf("1. Rechne 3 + 4 = "), lauf("7", "<w:vanish/>")))
+    assert ab.Blatt(alt).teile[0]["verborgen"] == "7"
+    ab.main(["lesen", str(alt)])
+    assert "verborgener Text" in capsys.readouterr().out
+
+
+def test_exact_row_heights_grow_with_the_type(baue):
+    alt, neu = baue('<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid><w:tr><w:trPr>'
+                    '<w:trHeight w:val="300" w:hRule="exact"/></w:trPr><w:tc><w:tcPr/>'
+                    f'{absatz(lauf("Eins"))}</w:tc></w:tr></w:tbl>', absatz(lauf("Ende")))
+    ab.anwenden(alt, {"schrift_faktor": 1.5}, neu)
+    assert 'w:val="450"' in docx.Document(str(neu)).element.xml
+
+
+def test_reading_text_is_compared_and_word_numbering_starts_tasks():
+    teile = [{"id": "a1", "text": "Der Igel"}, {"id": "a2", "text": "Er frisst 12 Käfer."},
+             {"id": "a3", "text": "1. Wie viele Käfer?"}]
+    daten = ab.geruest_aus(teile, "3. Schulstufe", "Sachunterricht")
+    assert daten["anpassung"]["zuordnung"] == {"vorspann": ["a2"], "p1": ["a3"]}
+    assert daten["anpassung"]["rahmen"] == ["a1"]
+    daten["shared"]["vorspann"]["text"] = "Er frisst 13 Käfer."
+    fehler, _ = ab.abgleich(teile, daten, True)
+    assert any("a2" in z or "12" in z for z in fehler)
+    liste = [{"id": "a1", "text": "Rechnen"}, {"id": "a2", "text": "Rechne 34 + 28", "liste": True},
+             {"id": "a3", "text": "Rechne 60 - 7", "liste": True}]
+    assert ab.geruest_aus(liste, "", "")["anpassung"]["zuordnung"] == {"p1": ["a2"], "p2": ["a3"]}

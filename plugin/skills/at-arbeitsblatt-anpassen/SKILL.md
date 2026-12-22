@@ -25,7 +25,8 @@ berichtigen und das in der Antwort deutlich sagen.
 - **Word:** `python3 plugin/scripts/arbeitsblatt.py lesen blatt.docx --json original.json --bilder bilder/`
   nummeriert jeden Absatz (`a1`, `a2`, …), auch in Tabellen, Textfeldern, Kopf- und Fußzeile. Jedes Bild
   ansehen: Oft steckt die halbe Aufgabe darin. Das Blatt auch als Ganzes ansehen, sofern möglich
-  (`soffice --headless --convert-to pdf`). Ältere Formate zuerst mit
+  (`soffice --headless --convert-to pdf`). Meldet das Programm verborgenen Text (oft Lösungen), das der
+  Lehrkraft sagen: Er wird nicht gedruckt, steht aber in der Datei. Ältere Formate zuerst mit
   `soffice --headless --convert-to docx` umwandeln.
 - **PDF oder Foto:** ansehen, jede Seite, und den Text vollständig abschreiben, nicht zusammenfassen:
   `original.json` mit `{"teile": [{"id": "a1", "text": "…"}]}`, je Teilaufgabe ein Eintrag, Bilder als
@@ -53,7 +54,7 @@ in der Antwort nennen.
 | **Für Deutschlernende** | wie oben, dazu Bilder zu wichtigen Nomen, Satzanfänge, ein Beispiel | das Lernziel; nichts Kindisches für ältere Schüler:innen |
 | **Leichter** | Zwischenschritte, ein gelöstes Beispiel mit anderen Zahlen, kleinere Zahlen, weniger Aufgaben gleicher Art | das Lernziel und mindestens eine Aufgabe zum Denken |
 | **Anspruchsvoller** | begründen, vergleichen, Fehler finden, eigene Aufgabe erfinden | Thema und Umfang; nicht einfach mehr oder größere Zahlen |
-| **Variante B** | Zahlen, Namen, Reihenfolge der Antworten, die Anzahl auf Zählbildern | Aufgabentyp und Schwierigkeit: gleich viele Stellen, Zehnerübergang wo vorher einer war, gleich glatte Ergebnisse |
+| **Variante B** | Zahlen, Reihenfolge der Antworten, die Anzahl auf Zählbildern; Namen nur auf Wunsch | Aufgabentyp und Schwierigkeit: gleich viele Stellen, Zehnerübergang wo vorher einer war, gleich glatte Ergebnisse |
 | **Kürzer** | Wiederholungen gleicher Art fallen weg | von jeder Art mindestens eine Aufgabe, die leichteste zum Einstieg |
 | **Größer, übersichtlicher** | `schrift_faktor`, mehr Platz, eine Aufgabe je Absatz | der Wortlaut |
 | **Fehler suchen** | nichts; Liste der Funde mit Vorschlag | alles, bis die Lehrkraft zustimmt |
@@ -65,7 +66,10 @@ in der Antwort nennen.
   erklären, außer es ist für das Thema unwichtig.
 - Mehrere Wünsche zusammen (leichter **und** mit Bildern): die passenden Zeilen verbinden, aber nur so viel
   ändern, wie für das genannte Problem nötig ist.
-- Verlangt eine Hilfe die Lösung (ein Satzanfang „… bleiben übrig“ verrät den Rest), sie weglassen.
+- Eine Hilfe darf die Lösung nicht verraten: Der Satzanfang „… bleiben übrig“ verrät den Rest, ein
+  Beispiel direkt vor einer Textaufgabe die Rechenart. Beispiele zeigen, **wie** man etwas aufschreibt.
+- Bilder und Worterklärungen stehen direkt bei der Aufgabe, in der das Wort vorkommt, und nur für Wörter,
+  ohne die sie nicht zu verstehen ist.
 - Nach geänderten Zahlen den **ganzen** Text lesen: Passen Bild, Tabelle, Antwortsatz, Mehrzahl und die
   späteren Teilaufgaben noch? Ist das Ergebnis noch sinnvoll (keine halben Kinder)?
 - Österreichisches Deutsch verwenden (Sessel, Jänner, Schulstufe). Den Ton der Lehrkraft (du oder ihr, ihre
@@ -99,17 +103,21 @@ Blatt dann anders aussieht. Ihre Bilder kommen als `foto` mit (`quelle`: „Blat
 python3 plugin/scripts/arbeitsblatt.py aendern blatt.docx aenderungen.json -o blatt_neu.docx
 ```
 
-- Immer die Nummern des **Originals** verwenden. `⇥` ist ein Tabulator, `⏎` ein Zeilenumbruch. `⟨Bild 1⟩`,
-  `⟨Formel 1⟩` und `⟦3/4⟧` müssen im neuen Text in derselben Reihenfolge stehen bleiben.
+- Immer die Nummern des **Originals** verwenden. `⇥` ist ein Tabulator, `⏎` ein Zeilenumbruch. Alles in
+  `⟨…⟩` (Bild, Zeichnung, Formel, Kästchen, Fußnote, Feld, Umbruch, Ausrichtung) und `⟦3/4⟧` muss im neuen
+  Text in derselben Reihenfolge stehen bleiben.
 - `wie` nennt den Absatz, dessen Aussehen übernommen wird. Wird eine Aufgabe entfernt, die Nummern der
   folgenden anpassen; bei `[Liste]` zählt Word selbst.
 - `bilder` ersetzt ein Bild, `einfuegen` mit `baustein` setzt eines dazu. Erlaubt sind alle Abbildungen aus
   `plugin/skills/at-unterrichtsplanung/references/bilder.md` (vorher lesen und das Bild dort suchen) und
   Abschnitt 3 von `plugin/skills/at-unterrichtsplanung/references/aufgaben_und_abbildungen.md`. `breite_mm`
-  begrenzt die Breite.
+  begrenzt die Breite. Ein Foto der Lehrkraft geht als `foto` (`pfad`, `quelle`, `beschreibung`). In
+  Textfelder lassen sich keine Abbildungen einsetzen.
+- Führt ein Link nach der Änderung noch auf die alte Adresse, steht das im Bericht: der Lehrkraft sagen.
 - In die Fußzeile kommt „Mit KI angepasst.“ und, wo nötig, die Bildquelle. Will die Lehrkraft den Hinweis
   nicht, `"ki_hinweis": false`; die Bildquelle bleibt.
 - Eine Tabellenzeile verschwindet, wenn alle ihre Texte in `entfernen` stehen.
+- `schrift_faktor` verschiebt Tabulatoren und Umbrüche: danach Kopfzeile und Seitenzahl ansehen.
 - Den Bericht lesen: Er zeigt vorher, nachher und jede geänderte Zahl. Steht dort etwas, das nicht verlangt
   war, zurücknehmen.
 
@@ -137,7 +145,8 @@ python3 plugin/scripts/arbeitsblatt.py geruest blatt_neu.docx -o anpassung.json 
 ```
 
 `anpassung.json` ist eine Materialdatei mit `arbeitsblatt` und `loesungen`. Zuerst die ausgegebene Zuordnung
-ansehen: Stehen Name und Überschrift unter `rahmen`, beginnt jede Aufgabe an der richtigen Stelle? Dann
+ansehen: Stehen nur Name und Überschrift unter `rahmen` (sie werden nicht geprüft), Lesetext, Wörterkasten
+und Beispiel unter `vorspann`, beginnt jede Aufgabe an der richtigen Stelle? Dann
 für jede Aufgabe `loesung` ausfüllen und fremde Bilder beschreiben (`[Bild 1: 7 Äpfel]`). Bei Weg A den
 Wortlaut sonst nicht anrühren; das Arbeitsblatt darin wird nur geprüft, nicht gedruckt. Bei Weg B
 Aufgaben, Abbildungen und Schreibplatz ausarbeiten und festhalten, was aus dem Original wurde:

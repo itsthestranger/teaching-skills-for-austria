@@ -14,7 +14,8 @@ file alone: layout, fonts, pictures, tables. The original file is never written.
 file and which numbers differ, so that nothing disappears unnoticed.
 
 Text notation: ⇥ is a tab, ⏎ a line break, ⟨Bild 1⟩ a picture or drawing, ⟦3/4⟧ or
-⟨Formel 1⟩ an equation. These markers must stay in a changed text, in the same order.
+⟨Formel 1⟩ an equation, ⟨Kästchen 1⟩ a form checkbox, ⟨Fußnote 1⟩ a note reference, ⟨Feld 1⟩ a
+computed value such as the page number, ⟨Umbruch 1⟩ a page or column break. These markers must stay in a changed text, in the same order.
 """
 from __future__ import annotations
 
@@ -38,8 +39,15 @@ MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
 
 SKRIPTE = Path(__file__).resolve().parents[1] / "skills/at-unterrichtsplanung/scripts"
-OBJEKT = 0xE000  # private-use characters stand for pictures and equations inside a text
-MARKE = re.compile(r"⟨(?:Bild|Zeichnung|Formel|Objekt) \d+⟩|⟦[^⟧]*⟧")
+OBJEKT = 0xF0000  # characters no font uses stand for pictures and equations inside a text
+ARTEN = "Bild|Zeichnung|Formel|Objekt|Kästchen|Fußnote|Feld|Umbruch|Ausrichtung"
+MARKE = re.compile(rf"⟨(?:{ARTEN}) \d+⟩|⟦[^⟧]*⟧")
+BILDTAGS = (W + "drawing", W + "pict", W + "object", MC + "AlternateContent")
+FEST = {W + "footnoteReference": "Fußnote", W + "endnoteReference": "Fußnote",
+        W + "ptab": "Ausrichtung", W + "br": "Umbruch", W + "fldSimple": "Feld"}
+UNGUELTIG = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff\U000f0000-\U000f07ff]")
+# Wingdings characters as old sheets store them; other fonts show nothing there.
+SYMBOLE = str.maketrans(dict.fromkeys("\uf06f\uf071\uf072\uf0a8", "☐") | {"\uf0fc": "✓", "\uf04a": "☺"})
 
 
 KI_HINWEIS = "Mit KI angepasst."
@@ -78,13 +86,26 @@ def _eigene_zeichnung(o: Any) -> bool:
             and bool(doc_pr.get("descr")))
 
 
+def _link(instr: str | None) -> bool:
+    return str(instr or "").strip().upper().startswith("HYPERLINK")
+
+
 class Absatz:
     """A w:p split into slots (consecutive text of one run) and fixed objects."""
 
     def __init__(self, p: Any):
         self.p = p
-        self.folge: list[tuple[str, Any]] = []  # ("slot", [run, elements]) or ("objekt", element)
-        self._lies(p)
+        self._neu_lesen()
+
+    def _neu_lesen(self) -> None:
+        self.folge: list[tuple[str, Any]] = []  # ("slot", (run, elements)) or ("objekt", element)
+        self.art: dict[int, str] = {}  # position in folge -> kind of a fixed object
+        self._felder: list[dict] = []  # open complex fields
+        self._lies(self.p)
+
+    def _objekt(self, el: Any, art: str = "") -> None:
+        self.art[len(self.folge)] = art or FEST.get(el.tag, "")
+        self.folge.append(("objekt", el))
 
     def _lies(self, el: Any) -> None:
         for kind in el:
@@ -94,9 +115,11 @@ class Absatz:
             if tag == W + "r":
                 self._lies_run(kind)
             elif tag in (M + "oMath", M + "oMathPara"):
-                self.folge.append(("objekt", kind))
+                self._objekt(kind)
             elif tag == W + "sdtPr":
                 continue
+            elif tag == W + "fldSimple" and not _link(kind.get(W + "instr")):
+                self._objekt(kind)  # the shown value is computed again by Word
             else:  # w:hyperlink, w:ins, w:sdt, w:smartTag, w:fldSimple ...
                 self._lies(kind)
 
@@ -104,6 +127,14 @@ class Absatz:
         offen: list | None = None
         for kind in run:
             tag = kind.tag
+            if tag == W + "fldChar":
+                self._feld(kind)
+                offen = None
+                continue
+            if tag == W + "instrText" and self._felder:
+                self._felder[-1]["instr"] += kind.text or ""
+            if any(f["verdeckt"] for f in self._felder):
+                continue
             ist_text = tag in (W + "t", W + "tab", W + "cr", W + "noBreakHyphen") or (
                 tag == W + "br" and kind.get(W + "type", "textWrapping") == "textWrapping")
             if ist_text:
@@ -112,10 +143,36 @@ class Absatz:
                     self.folge.append(("slot", (run, offen)))
                 offen.append(kind)
                 continue
-            if tag in (W + "drawing", W + "pict", W + "object", W + "sym", MC + "AlternateContent"):
-                self.folge.append(("objekt", kind))
+            if tag in BILDTAGS or tag == W + "sym" or tag in FEST:
+                self._objekt(kind)
             if tag not in (W + "rPr", W + "lastRenderedPageBreak"):
                 offen = None
+
+    def _feld(self, el: Any) -> None:
+        """Complex field: a checkbox or a computed value is one fixed object, a link is text."""
+        art = el.get(W + "fldCharType")
+        if art == "begin":
+            self._felder.append({"el": el, "instr": "", "verdeckt": False, "fertig": False})
+            return
+        if not self._felder:
+            return  # belongs to a field that began in an earlier paragraph
+        feld = self._felder[-1]
+        if not feld["fertig"]:
+            feld["fertig"] = True
+            kasten = "CHECKBOX" in feld["instr"].upper() or next(
+                feld["el"].iter(W + "checkBox"), None) is not None
+            aussen = any(f["verdeckt"] for f in self._felder[:-1])
+            if not aussen and (kasten or (feld["instr"].strip() and not _link(feld["instr"]))):
+                self._objekt(feld["el"], "Kästchen" if kasten else "Feld")
+                feld["verdeckt"] = True
+        if art == "end":
+            self._felder.pop()
+
+    def verborgen(self) -> str:
+        """Text with the format "hidden", which Word neither shows nor prints."""
+        return "".join(self._slot_text(x[1]) for art, x in self.folge if art == "slot"
+                       and x[0].find(f"{W}rPr/{W}vanish") is not None
+                       and x[0].find(f"{W}rPr/{W}vanish").get(W + "val", "1") not in ("0", "false"))
 
     @property
     def objekte(self) -> list:
@@ -157,6 +214,9 @@ class Absatz:
                 besitzer += [k] * len(text)
                 k += 1
         teile: list[list[str]] = [[] for _ in slots]
+        laenge = [besitzer.count(i) for i in range(len(slots))]
+        in_link = [next((x for x in run.iterancestors(W + "hyperlink")), None) for run, _ in slots]
+        nach_link: list[tuple[Any, str]] = []
         # Objects are fixed points: compare the stretches between them one by one.
         def stuecke(text: str) -> list[str]:
             return re.split(f"[{chr(OBJEKT)}-{chr(OBJEKT + 0x7FF)}]", text)
@@ -179,17 +239,52 @@ class Absatz:
             start = [0]
             for w in wa:
                 start.append(start[-1] + len(w))
-            for op, i1, i2, j1, j2 in SequenceMatcher(None, wa, wb, False).get_opcodes():
+            ops = [list(o) for o in SequenceMatcher(None, wa, wb, False).get_opcodes()]
+            for o, folgt in zip(ops, ops[1:]):
+                # "1) |Rechne": of equal places for a new word take the one where the format changes.
+                if o[0] != "insert" or folgt[0] != "equal":
+                    continue
+                _, i1, _, j1, j2 = o
+                for v in range(1, folgt[2] - i1):
+                    if wb[j1 + v - 1] != wb[j2 + v - 1]:
+                        break
+                    if eigen[start[i1 + v] - 1] != eigen[start[i1 + v]]:
+                        o[1:] = [i1 + v, i1 + v, j1 + v, j2 + v]
+                        folgt[1], folgt[3] = i1 + v, j2 + v
+                        o.append(range(start[i1], start[i1 + v]))
+                        break
+            for op, i1, i2, j1, j2, *mit in ops:
+                for i in (mit[0] if mit else ()):  # kept characters the insertion has passed
+                    teile[eigen[i]].append(a[i])
                 if op == "equal":
                     for i in range(start[i1], start[i2]):
                         teile[eigen[i]].append(a[i])
                 elif j2 > j1:
-                    i = start[i1] if op == "replace" else max(start[i1] - 1, 0)
-                    teile[eigen[i]].append("".join(wb[j1:j2]))
+                    stueck, i = "".join(wb[j1:j2]), start[i1]
+                    if op == "replace":
+                        teile[eigen[i]].append(stueck)
+                        continue
+                    # Between two formats: the longer one is the text, the shorter a bold "1)".
+                    links = eigen[i - 1] if i else None
+                    rechts = eigen[i] if i < len(eigen) else None
+                    wahl = [k for k in (links, rechts) if k is not None]
+                    frei = [k for k in wahl if in_link[k] is None or links == rechts]
+                    if frei:
+                        teile[max(frei, key=lambda k: laenge[k])].append(stueck)
+                    else:  # after a link at the end: ordinary text, not part of the link
+                        nach_link.append((in_link[links if links is not None else rechts], stueck))
         for (run, elemente), stueck in zip(slots, teile):
             self._schreibe(run, elemente, "".join(stueck))
-        self.folge = []
-        self._lies(self.p)
+        for link, stueck in nach_link:
+            run = link.makeelement(W + "r", {})
+            muster = next((r for i, (r, _) in enumerate(slots) if in_link[i] is None), None)
+            if muster is not None and muster.find(W + "rPr") is not None:
+                run.append(copy.deepcopy(muster.find(W + "rPr")))
+            t = run.makeelement(W + "t", {})
+            run.append(t)
+            link.addnext(run)
+            self._schreibe(run, [t], stueck)
+        self._neu_lesen()
 
     @staticmethod
     def _schreibe(run: Any, elemente: list, text: str) -> None:
@@ -222,8 +317,8 @@ class Blatt:
             import docx
         except ImportError as exc:
             raise Fehler("python-docx fehlt: python3 -m pip install python-docx") from exc
-        if pfad.suffix.lower() not in (".docx", ".docm"):
-            raise Fehler(f"{pfad.name}: nur .docx. Ältere Dateien (.doc, .odt) zuerst umwandeln: "
+        if pfad.suffix.lower() != ".docx":
+            raise Fehler(f"{pfad.name}: nur .docx. Andere Dateien (.doc, .docm, .odt) zuerst umwandeln: "
                          "soffice --headless --convert-to docx <datei>")
         try:
             self.dok = docx.Document(str(pfad))
@@ -233,6 +328,8 @@ class Blatt:
         self.absatz: dict[str, Absatz] = {}
         self.doppelt: dict[str, list] = {}
         self._part: dict[str, Any] = {}
+        self.inhalt: dict[str, list[str]] = {}  # text box -> numbers of the paragraphs inside
+        self._notizen: dict[str, dict[str, str]] = {}
         self.marken: dict[str, list[str]] = {}
         self._zaehler: Counter = Counter()
         self.bilder: list[tuple[str, Any]] = []
@@ -269,7 +366,15 @@ class Blatt:
     def _nimm(self, p: Any, part: Any, ort: str) -> None:
         a = Absatz(p)
         marken, namen, zeichnungen = [], [], []
-        for o in a.objekte:
+        arten = [a.art[i] for i, (art, _) in enumerate(a.folge) if art == "objekt"]
+        fussnoten = []
+        for o, fest in zip(a.objekte, arten):
+            if fest:
+                self._zaehler[fest] += 1
+                marken.append(f"⟨{fest} {self._zaehler[fest]}⟩")
+                if fest == "Fußnote":
+                    fussnoten.append(self._notiz(o))
+                continue
             bruch = _bruch(o) if o.tag.startswith(M) else None
             if bruch is not None:
                 marken.append(f"⟦{bruch}⟧")
@@ -283,8 +388,13 @@ class Blatt:
             namen.append((f"{art} {self._zaehler[art]}", o))
             if _eigene_zeichnung(o):
                 zeichnungen.append(next(o.iter(WP + "docPr")).get("descr", ""))
-            if blips and blips[0] in part.rels and not part.rels[blips[0]].is_external:
-                self.bilder.append((f"{art} {self._zaehler[art]}", part.rels[blips[0]].target_part))
+            zeichnungen += dict.fromkeys(f"WordArt: {x.get('string')}" for x in o.iter(V + "textpath")
+                                         if x.get("string"))
+            for i, rid in enumerate(dict.fromkeys(blips)):  # a group holds several pictures
+                if rid in part.rels and not part.rels[rid].is_external:
+                    self.bilder.append((f"{art} {self._zaehler[art]}{'abcdefghijklmnopqrstuvwxyz'[i % 26] if i else ''}",
+                                        part.rels[rid].target_part))
+        nr = None
         if a.roh().strip() or marken:
             nr = f"a{len(self.teile) + 1}"
             self.absatz[nr], self.marken[nr], self._part[nr] = a, marken, part
@@ -292,6 +402,10 @@ class Blatt:
             self.objekt.update({name: (nr, o) for name, o in namen})
             if zeichnungen:
                 teil["zeichnungen"] = zeichnungen
+            if any(fussnoten):
+                teil["fussnoten"] = fussnoten
+            if a.verborgen().strip():
+                teil["verborgen"] = a.verborgen()
             if ort:
                 teil["ort"] = ort
             num = p.find(f"{W}pPr/{W}numPr")
@@ -304,7 +418,9 @@ class Blatt:
         for o in a.objekte:
             if _eigene_zeichnung(o):
                 continue  # labels inside a generated drawing, described by its alternative text
-            boxen = [b for b in o.iter(W + "txbxContent")]
+            boxen = [b for b in o.iter(W + "txbxContent")
+                     if not any(x is not o and x.tag == W + "txbxContent" and o in x.iterancestors()
+                                for x in b.iterancestors())]
             haupt = [b for b in boxen if not any(True for _ in b.iterancestors(MC + "Fallback"))]
             neben = [b for b in boxen if b not in haupt]
             if not haupt:
@@ -312,12 +428,27 @@ class Blatt:
             for i, box in enumerate(haupt):
                 vorher = len(self.teile)
                 self._sammle(box, part, f"{ort + ', ' if ort else ''}Textfeld")
+                if nr is not None:
+                    self.inhalt.setdefault(nr, []).extend(t["id"] for t in self.teile[vorher:])
                 if i < len(neben):
                     zwilling = [q for q in neben[i].iter(W + "p") if Absatz(q).roh().strip()]
                     neue = self.teile[vorher:]
                     if len(zwilling) == len(neue):
                         for t, q in zip(neue, zwilling):
                             self.doppelt.setdefault(t["id"], []).append(q)
+
+    def _notiz(self, ref: Any) -> str:
+        """The text of a footnote or endnote."""
+        art = "footnotes" if ref.tag == W + "footnoteReference" else "endnotes"
+        if art not in self._notizen:
+            from lxml import etree
+            self._notizen[art] = {}
+            for rel in self.dok.part.rels.values():
+                if rel.reltype.endswith("/" + art):
+                    for n in etree.fromstring(rel.target_part.blob):
+                        self._notizen[art][n.get(W + "id")] = "".join(
+                            t.text or "" for t in n.iter(W + "t")).strip()
+        return self._notizen[art].get(ref.get(W + "id"), "")
 
     def text(self, nr: str) -> str:
         """Readable text of a paragraph with markers."""
@@ -368,15 +499,28 @@ class Blatt:
                     ppr.remove(e)
             p.append(ppr)
         run = p.makeelement(W + "r", {})
-        rpr = slots[0][0].find(W + "rPr")
+        # the longest stretch is the running text; the first is often a bold "1)"
+        rpr = max(slots, key=lambda x: len(vorlage._slot_text(x[1])))[0].find(W + "rPr")
         if rpr is not None:
             run.append(copy.deepcopy(rpr))
         t = run.makeelement(W + "t", {})
         run.append(t)
         p.append(run)
         Absatz._schreibe(run, [t], text.replace("⇥", "\t").replace("⏎", "\n"))
-        nach.addnext(p)
+        self._setze_danach(nach, p)
         return p
+
+    @staticmethod
+    def _setze_danach(nach: Any, p: Any) -> None:
+        """Insert *p* after *nach*. A section break stays at the end of its section."""
+        umbruch = nach.find(f"{W}pPr/{W}sectPr")
+        if umbruch is not None:
+            ppr = p.find(W + "pPr")
+            if ppr is None:
+                ppr = p.makeelement(W + "pPr", {})
+                p.insert(0, ppr)
+            ppr.append(umbruch)
+        nach.addnext(p)
 
     def _zeichne(self, block: Any, nr: str, breite: float | None) -> list:
         """Runs with the picture of a visual block, drawn by the renderer of the lesson skill."""
@@ -392,17 +536,20 @@ class Blatt:
                          f"„{block.get('type')}“")
         if self._part[nr] is not self.dok.part:
             raise Fehler("In Kopf- und Fußzeile lassen sich keine Bilder einsetzen")
+        if next(self.absatz[nr].p.iterancestors(W + "txbxContent"), None) is not None:
+            raise Fehler("In ein Textfeld lassen sich keine Abbildungen einsetzen. „nach“ einen Absatz "
+                         "außerhalb des Textfelds nennen.")
         if breite is None:
-            zelle = next(self.absatz[nr].p.iterancestors(W + "tc"), None)
-            w = zelle.find(f"{W}tcPr/{W}tcW") if zelle is not None else None
-            if w is not None and w.get(W + "type") == "dxa":
-                breite = int(w.get(W + "w")) / 20 - 12
-            else:
-                breite = renderer._content_width(self.dok) * 72
+            breite = self._platz(self.absatz[nr].p)
         vorher = set(self.dok.element.body)
         if block["type"] == "foto":
             foto = renderer.resolve_foto(block, breite)
-            renderer._add_foto(self.dok, foto)
+            if foto.get("error"):
+                raise Fehler(f"Foto: {foto['error']}")
+            from docx.shared import Pt
+            lauf = self.dok.add_paragraph().add_run()
+            bild = lauf.add_picture(str(foto["path"]), width=Pt(foto["width"]))
+            bild._inline.docPr.set("descr", str(block.get("beschreibung", "")))
         else:
             if "breite_mm" in block:
                 mm = block.pop("breite_mm")
@@ -418,10 +565,48 @@ class Blatt:
             self.dok.element.body.remove(e)
         runs = [r for e in neue for r in e.iter(W + "r")
                 if any(k.tag in (W + "drawing", MC + "AlternateContent") for k in r)]
-        if not runs:
-            raise Fehler("Das Foto lässt sich nicht einbinden: " + " ".join(
-                "".join(t.text or "" for t in e.iter(W + "t")) for e in neue))
         return runs
+
+    def _platz(self, p: Any) -> float:
+        """Width in points that is free where paragraph *p* stands: cell, column or page."""
+        zelle = next(p.iterancestors(W + "tc"), None)
+        if zelle is not None:
+            tabelle = next(zelle.iterancestors(W + "tbl"))
+            raster = [int(g.get(W + "w") or 0) for g in tabelle.findall(f"{W}tblGrid/{W}gridCol")]
+            zeile = next(zelle.iterancestors(W + "tr"))
+
+            def spanne(c: Any) -> int:
+                g = c.find(f"{W}tcPr/{W}gridSpan")
+                return int(g.get(W + "val")) if g is not None else 1
+
+            davor = 0
+            for c in zeile.iter(W + "tc"):
+                if c is zelle:
+                    break
+                if next(c.iterancestors(W + "tr")) is zeile:
+                    davor += spanne(c)
+            breite = sum(raster[davor:davor + spanne(zelle)])
+            if breite:
+                return max(breite / 20 - 12, 20)
+        # The section of a paragraph is described by the next section break after it.
+        oben = p
+        while oben.getparent() is not None and oben.getparent().tag != W + "body":
+            oben = oben.getparent()
+        sekt = None
+        for e in [oben, *oben.itersiblings()]:
+            sekt = e if e.tag == W + "sectPr" else e.find(f"{W}pPr/{W}sectPr")
+            if sekt is not None:
+                break
+        groesse = sekt.find(W + "pgSz") if sekt is not None else None
+        rand = sekt.find(W + "pgMar") if sekt is not None else None
+        if groesse is None or rand is None:
+            return 450.0
+        breite = (int(groesse.get(W + "w")) - int(rand.get(W + "left")) - int(rand.get(W + "right"))) / 20
+        spalten = sekt.find(W + "cols")
+        n = int(spalten.get(W + "num") or 1) if spalten is not None else 1
+        if n > 1:
+            breite = (breite - (n - 1) * int(spalten.get(W + "space") or 720) / 20) / n
+        return breite
 
     def tausche_bild(self, name: str, block: Any) -> None:
         """Put a drawing in the place of picture *name* ("Bild 1"), if possible no wider than it was."""
@@ -445,14 +630,14 @@ class Blatt:
         p = nach.makeelement(W + "p", {})
         for r in runs:
             p.append(r)
-        nach.addnext(p)
+        self._setze_danach(nach, p)
         return p
 
     def fusszeile(self, text: str) -> int:
         """Add a small line to every footer that is printed; returns how many were changed."""
         from docx.shared import Pt, RGBColor
 
-        n = 0
+        n, gesehen = 0, set()
         for i, abschnitt in enumerate(self.dok.sections):
             arten = [abschnitt.footer]
             if abschnitt.different_first_page_header_footer:
@@ -462,6 +647,9 @@ class Blatt:
             for f in arten:
                 if i and f.is_linked_to_previous:
                     continue
+                if id(f.part) in gesehen:  # two sections may share one footer
+                    continue
+                gesehen.add(id(f.part))
                 absaetze = f.paragraphs
                 p = absaetze[-1] if absaetze and not absaetze[-1].text.strip() \
                     and not Absatz(absaetze[-1]._p).objekte else f.add_paragraph()
@@ -488,9 +676,9 @@ class Blatt:
                 hinweise.append("Eine Tabellenzeile mit verbundenen Zellen wurde nur geleert, nicht "
                                 "entfernt: bitte ansehen.")
                 continue
-            tabelle = zeile.getparent()
-            tabelle.remove(zeile)
-            if tabelle.tag == W + "tbl" and tabelle.find(W + "tr") is None:
+            tabelle = next(zeile.iterancestors(W + "tbl"))  # the row may sit in a content control
+            zeile.getparent().remove(zeile)
+            if next(tabelle.iter(W + "tr"), None) is None:
                 self._loesche_block(tabelle)
             erledigt |= drin
         for nr in ids:
@@ -510,7 +698,11 @@ class Blatt:
         ppr = el.find(W + "pPr") if el.tag == W + "p" else None
         abschnitt = ppr is not None and ppr.find(W + "sectPr") is not None
         geschwister = [k for k in eltern if k.tag == W + "p" and k is not el]
-        letzter = eltern.tag in (W + "tc", W + "txbxContent", W + "hdr", W + "ftr") and (
+        davor, danach = el.getprevious(), el.getnext()
+        if davor is not None and danach is not None and davor.tag == danach.tag == W + "tbl":
+            abschnitt = True  # without a paragraph between them Word joins the two tables
+        letzter = eltern.tag in (W + "tc", W + "txbxContent", W + "hdr", W + "ftr",
+                                 W + "sdtContent") and (
             not geschwister or (eltern.tag == W + "tc" and eltern[-1] is el
                                 and eltern[-2].tag != W + "p"))
         if el.tag == W + "p" and (abschnitt or letzter):
@@ -534,6 +726,9 @@ class Blatt:
                 except (TypeError, ValueError):
                     continue
                 e.set(W + "val", str(max(2, round(alt * faktor))))
+            for h in wurzel.iter(W + "trHeight"):
+                if h.get(W + "hRule") == "exact" and h.get(W + "val"):
+                    h.set(W + "val", str(round(float(h.get(W + "val")) * faktor)))
             for sp in wurzel.iter(W + "spacing"):  # fixed line heights would cut larger type
                 if sp.get(W + "lineRule") in ("exact", "atLeast") and sp.get(W + "line"):
                     sp.set(W + "line", str(round(float(sp.get(W + "line")) * faktor)))
@@ -579,6 +774,8 @@ def _json(pfad: str) -> Any:
 
 
 def lesen(args: argparse.Namespace) -> int:
+    if args.json and Path(args.json).suffix.lower() != ".json":
+        raise Fehler("--json braucht einen Dateinamen mit .json.")
     blatt = Blatt(Path(args.docx))
     if not blatt.teile:
         raise Fehler("Die Datei enthält keinen lesbaren Text. Vielleicht ist das Blatt ein Bild: "
@@ -586,7 +783,10 @@ def lesen(args: argparse.Namespace) -> int:
     for t in blatt.teile:
         zusatz = "".join([f" [{t['ort']}]" if "ort" in t else "", " [Liste]" if "liste" in t else ""])
         print(f"{t['id']}{zusatz}: {t['text']}"
-              + "".join(f"  ({z})" for z in t.get("zeichnungen", [])))
+              + "".join(f"  ({z})" for z in t.get("zeichnungen", []))
+              + "".join(f"  (Fußnote: {z})" for z in t.get("fussnoten", []))
+              + (f"  [ACHTUNG, verborgener Text, wird nicht gedruckt: „{t['verborgen']}“]"
+                 if "verborgen" in t else ""))
     if args.json:
         Path(args.json).write_text(json.dumps({"datei": Path(args.docx).name, "teile": blatt.teile},
                                               ensure_ascii=False, indent=1), encoding="utf-8")
@@ -619,7 +819,9 @@ def anwenden(quelle: Path, auftrag: Any, ziel: Path) -> list[str]:
     """Apply a change order and return the report. Writes only *ziel*."""
     if not isinstance(auftrag, dict) or not auftrag or set(auftrag) - FELDER:
         raise Fehler(f"Der Auftrag ist ein Objekt mit den Feldern {', '.join(sorted(FELDER))}.")
-    if ziel.exists() and ziel.resolve() == quelle.resolve():
+    if ziel.suffix.lower() != ".docx":
+        raise Fehler("-o braucht einen Dateinamen mit .docx.")
+    if ziel.exists() and ziel.samefile(quelle):
         raise Fehler("Das Original wird nie überschrieben: anderen Namen bei -o angeben.")
     blatt = Blatt(quelle)
     texte, weg = auftrag.get("texte", {}), auftrag.get("entfernen", [])
@@ -633,6 +835,13 @@ def anwenden(quelle: Path, auftrag: Any, ziel: Path) -> list[str]:
         raise Fehler("„entfernen“ ist eine Liste von Nummern, „bilder“ {\"Bild 1\": Baustein}, "
                      "„einfuegen“ eine Liste aus {\"nach\": \"a3\", \"wie\": \"a2\", \"text\": \"…\"} oder "
                      "{\"nach\": \"a3\", \"baustein\": {…}}.")
+    def zeichen(text: str) -> str:
+        if UNGUELTIG.search(text):
+            raise Fehler(f"Unerlaubtes Steuerzeichen im Text: {text!r}")
+        return text.replace("\r\n", "⏎").replace("\n", "⏎").replace("\r", "⏎").replace("\t", "⇥")
+
+    texte = {nr: zeichen(v) for nr, v in texte.items()}
+    neu = [{**e, "text": zeichen(str(e["text"]))} if "text" in e else e for e in neu]
     genannt = [*texte, *weg, *(e.get("nach") for e in neu), *(e["wie"] for e in neu if "wie" in e)]
     fremd = [str(n) for n in genannt if n not in blatt.absatz]
     if fremd:
@@ -643,6 +852,16 @@ def anwenden(quelle: Path, auftrag: Any, ziel: Path) -> list[str]:
                      f"{', '.join(blatt.objekt) or 'keine'}.")
     if any(blatt.objekt[b][0] in weg for b in bilder):
         raise Fehler("Ein Bild wird zugleich getauscht und mit seinem Absatz entfernt.")
+    for b in bilder:
+        nr = blatt.objekt[b][0]
+        if nr in blatt.inhalt:
+            raise Fehler(f"⟨{b}⟩ ist ein Textfeld mit dem Text {', '.join(blatt.inhalt[nr])}. Diesen Text "
+                         "ändern, statt die Zeichnung zu tauschen.")
+    for nr in weg:
+        offen = [n for n in blatt.inhalt.get(nr, []) if n not in weg]
+        if offen:
+            raise Fehler(f"{nr} enthält ein Textfeld mit {', '.join(offen)}; diese ebenfalls unter "
+                         "„entfernen“ nennen oder den Absatz behalten.")
     if set(texte) & set(weg):
         raise Fehler(f"Zugleich geändert und entfernt: {', '.join(sorted(set(texte) & set(weg)))}.")
     weg = list(dict.fromkeys(weg))
@@ -673,6 +892,8 @@ def anwenden(quelle: Path, auftrag: Any, ziel: Path) -> list[str]:
         bericht.append(f"{nr} vorher:  {vorher[nr]}\n{' ' * len(nr)} nachher: {blatt.text(nr)}"
                        + (f"\n{' ' * len(nr)} Zahlen: {', '.join(fort) or '-'} → {', '.join(dazu) or '-'}"
                           if fort or dazu else ""))
+        if any(True for _ in blatt.absatz[nr].p.iter(W + "hyperlink")):
+            bericht.append(f"{' ' * len(nr)} Achtung: Der Link in {nr} führt weiter auf die alte Adresse.")
     for name, block in bilder.items():  # last: replacing text needs the paragraph as it was read
         blatt.tausche_bild(name, block)
         bericht.append(f"{name} (in {blatt.objekt[name][0]}) ersetzt: Abbildung {block.get('type')}")
@@ -685,15 +906,16 @@ def anwenden(quelle: Path, auftrag: Any, ziel: Path) -> list[str]:
     fuss = []
     if auftrag.get("ki_hinweis", bool(texte or neu or bilder)):
         fuss.append(KI_HINWEIS)
-    fuss.append(_bildnachweis([*bilder.values(), *(e["baustein"] for e in neu if "baustein" in e)]))
+    bausteine = [*bilder.values(), *(e["baustein"] for e in neu if "baustein" in e)]
+    fuss.append(_bildnachweis(bausteine))
+    fuss += dict.fromkeys(f"Foto: {b['quelle']}." for b in bausteine
+                          if b.get("type") == "foto" and b.get("quelle"))
     fuss = " ".join(filter(None, fuss))
     fusszeilen = blatt.fusszeile(fuss) if fuss else 0
     if fuss:
         bericht.append(f"Fußzeile ergänzt: {fuss}")
     ziel.parent.mkdir(parents=True, exist_ok=True)
-    blatt.dok.save(str(ziel))
-
-    # Read the result back: exactly the ordered changes, nothing else.
+    # Read the result back before it gets its name: exactly the ordered changes, nothing else.
     soll: list[str] = []
     for t in blatt.teile:
         nr = t["id"]
@@ -701,17 +923,23 @@ def anwenden(quelle: Path, auftrag: Any, ziel: Path) -> list[str]:
             soll.append(texte.get(nr, vorher[nr]))
         soll += [e.get("text", "⟨Bild 0⟩") for e in neu if e["nach"] == nr]
     soll += [fuss] * fusszeilen
-    ist = [t["text"] for t in Blatt(ziel).teile]
 
     def ohne_nummern(texte_: list[str]) -> Counter:
         return Counter(re.sub(r"⟨(\w+) \d+⟩", lambda m: "⟨Bild⟩" if m[1] == "Zeichnung"
                               else f"⟨{m[1]}⟩", x) for x in texte_)
 
-    if ohne_nummern(ist) != ohne_nummern(soll):
-        fehlt = list((ohne_nummern(soll) - ohne_nummern(ist)).elements())
-        ziel.unlink()
-        raise Fehler("Kontrolle nach dem Schreiben gescheitert, die Datei wurde verworfen. "
-                     f"Betroffen: {' | '.join(fehlt[:5]) or 'unerwarteter zusätzlicher Text'}")
+    entwurf = ziel.with_name(f".{ziel.stem}.entwurf.docx")
+    try:
+        blatt.dok.save(str(entwurf))
+        ist = ohne_nummern([t["text"] for t in Blatt(entwurf).teile])
+        if ist != ohne_nummern(soll):
+            fehlt = list((ohne_nummern(soll) - ist).elements())
+            zuviel = list((ist - ohne_nummern(soll)).elements())
+            raise Fehler("Kontrolle nach dem Schreiben gescheitert, nichts wurde gespeichert. Es fehlt: "
+                         f"{' | '.join(fehlt[:5]) or '-'}. Unerwartet: {' | '.join(zuviel[:5]) or '-'}")
+        entwurf.replace(ziel)
+    finally:
+        entwurf.unlink(missing_ok=True)
     bericht.append(f"Unverändert: {len(vorher) - len({*texte, *weg, *(blatt.objekt[b][0] for b in bilder)})} von {len(vorher)} Absätzen.")
     return bericht
 
@@ -725,53 +953,77 @@ def aendern(args: argparse.Namespace) -> int:
 PLATZHALTER = "beschreiben, was zu sehen ist"
 _BEGINN = re.compile(r"^\s*(?:(?:Aufgabe|Übung|Nr\.?)\s*(\d{1,2}[a-z]?)\s*[.:)]?"
                      r"|\(?(\d{1,2})\s*[.)](?!\d))\s*")
+_KOPF = re.compile(r"\b(?:Name|Klasse|Datum|Vorname|Nachname)\b")
 _STERN = re.compile(r"^\s*(?:[★☆✶✱]|\*(?!\*)|Für Schnelle)")
 
 
 def geruest_aus(teile: list[dict], stufe: str = "", fach: str = "") -> dict:
     """A material file with the wording of the sheet; solutions are left empty on purpose."""
-    rahmen, aufgaben = [], []
+    rahmen, vorspann, aufgaben = [], [], []
+    texte = {t["id"]: t for t in teile}
+    text_ = {t["id"]: re.sub(r"^(?:⟨Umbruch \d+⟩|\s)+", "", t["text"]) for t in teile}
+    # Sheets numbered by Word itself have no typed "1.": there every list item starts a task.
+    getippt = any(_BEGINN.match(text_[t["id"]]) and not t.get("ort") for t in teile)
+    titel = next((i for i, x in text_.items() if re.search(r"\w", MARKE.sub("", x))
+                  and not texte[i].get("ort") and not _KOPF.search(x)), None)
     for t in teile:
-        ort = t.get("ort", "")
-        m = _BEGINN.match(t["text"])
-        if ort.startswith(("Kopfzeile", "Fußzeile")) or (
-                not aufgaben and not m and not _STERN.match(t["text"])):
-            rahmen.append(t["id"])
-            continue
-        if (m and not ort) or _STERN.match(t["text"]) or not aufgaben:
+        nr, ort = t["id"], t.get("ort", "")
+        m = _BEGINN.match(text_[nr])
+        if ort.startswith(("Kopfzeile", "Fußzeile")):
+            rahmen.append(nr)
+        elif not ort and (m or _STERN.match(text_[nr]) or (not getippt and t.get("liste"))):
             nummer = (m[1] or m[2]) if m else ""
-            aufgaben.append((nummer, [t["id"]], [(ort, t["text"][m.end():] if m else t["text"], t)]))
-        else:
-            aufgaben[-1][1].append(t["id"])
+            if not m and t.get("liste"):
+                nummer = str(len(aufgaben) + 1)
+            aufgaben.append((nummer, [nr], [(ort, text_[nr][m.end():] if m else text_[nr], t)]))
+        elif aufgaben:
+            aufgaben[-1][1].append(nr)
             aufgaben[-1][2].append((ort, t["text"], t))
+        elif nr == titel or (_KOPF.search(text_[nr]) and len(text_[nr].split()) < 12):
+            rahmen.append(nr)
+        else:  # reading text, word box, example: pupils need it, so the check file does too
+            vorspann.append(nr)
     if not aufgaben:  # nothing numbered: one task to be divided by hand
-        ids = rahmen[1:] or rahmen
-        texte = {t["id"]: t for t in teile}
-        aufgaben = [("", ids, [(texte[i].get("ort", ""), texte[i]["text"], texte[i]) for i in ids])]
-        rahmen = [i for i in rahmen if i not in ids]
+        ids = vorspann or [i for i in rahmen if not texte[i].get("ort")]
+        aufgaben = [("", ids, [(texte[i].get("ort", ""), text_[i], texte[i]) for i in ids])]
+        rahmen, vorspann = [i for i in rahmen if i not in ids], []
+    if vorspann:
+        aufgaben.insert(0, (None, vorspann, [(texte[i].get("ort", ""), text_[i], texte[i])
+                                             for i in vorspann]))
     shared: dict[str, Any] = {}
     blatt, loesungen, zuordnung = [], [], {}
-    for n, (nummer, ids, stuecke) in enumerate(aufgaben, 1):
+    n = 0
+    for nummer, ids, stuecke in aufgaben:
         zeilen: list[str] = []
         zeile_vorher = None
         for ort, text, t in stuecke:
             zeile = re.sub(r" Spalte \d+$", "", ort) if "Tabelle" in ort else None
+            text = re.sub(r"⟨Feld \d+⟩", "", re.sub(r"⟨Kästchen \d+⟩", "☐", text))
+            text = re.sub(r"⟨Umbruch \d+⟩", "⏎", re.sub(r"⟨Ausrichtung \d+⟩", "⇥", text))
+            text = re.sub(r"(?<=\S)(?=⟨Fußnote)", " ", text.translate(SYMBOLE))
             text = text.replace("⇥", "   ").replace("⏎", "\n")
             # Our own drawings name themselves, but on purpose without the answer (a count, a
             # time). Only a word list is complete as it is.
-            bekannt = iter(t.get("zeichnungen", []))
+            bekannt, noten = iter(t.get("zeichnungen", [])), iter(t.get("fussnoten", []))
 
             def beschrieben(m: re.Match) -> str:
-                alt = next(bekannt, "") if m[2] == "Zeichnung" else ""
-                offen = "" if alt.startswith("Wörterliste") else PLATZHALTER
+                alt = next({"Zeichnung": bekannt, "Fußnote": noten}.get(m[2], iter(())), "")
+                fertig = alt.startswith(("Wörterliste", "WordArt")) or (m[2] == "Fußnote" and alt)
+                offen = "" if fertig else PLATZHALTER
                 return f"[{m[1]}: {'; '.join(filter(None, (alt, offen)))}]"
 
-            text = re.sub(r"⟨((Bild|Zeichnung|Formel|Objekt) \d+)⟩", beschrieben, text)
+            text = re.sub(r"⟨((Bild|Zeichnung|Formel|Objekt|Fußnote) \d+)⟩", beschrieben, text)
             if zeile is not None and zeile == zeile_vorher:
                 zeilen[-1] += "   |   " + text
             else:
                 zeilen.append(text)
             zeile_vorher = zeile
+        if nummer is None:
+            shared["vorspann"] = {"type": "paragraph", "text": "\n".join(zeilen).strip()}
+            zuordnung["vorspann"] = ids
+            blatt.append({"type": "from_shared", "key": "vorspann"})
+            continue
+        n += 1
         key = f"p{n}"
         shared[key] = {"student": "\n".join(zeilen).strip(),
                        "loesung": {"ergebnis": "", "rechenweg": [], "pruefung": []}}
@@ -779,10 +1031,8 @@ def geruest_aus(teile: list[dict], stufe: str = "", fach: str = "") -> dict:
         label = {"label": nummer} if nummer else {}
         blatt.append({"type": "group", "blocks": [{"type": "from_shared", "key": key, **label},
                                                   {"type": "answer_box", "zeilen": 4}]})
-        loesungen.append({"type": "loesung", "key": key, "label": nummer or "★"})
-    texte = {t["id"]: t["text"] for t in teile}
-    titel = next((texte[i] for i in rahmen if re.search(r"\w", texte[i])
-                  and not re.search(r"Name|Klasse|Datum|⟨", texte[i])), "Arbeitsblatt")
+        loesungen.append({"type": "loesung", "key": key, **label})
+    titel = MARKE.sub("", text_[titel]).strip() if titel in rahmen else "Arbeitsblatt"
     kopf = {"grade": stufe, "subject": fach}
     return {"shared": {**kopf, **shared},
             "documents": [
@@ -809,10 +1059,18 @@ def geruest(args: argparse.Namespace) -> int:
     ziel = Path(args.ausgabe)
     if ziel.exists():
         raise Fehler(f"{ziel} gibt es schon; nichts überschrieben.")
-    daten = geruest_aus(_teile(args.blatt), args.stufe, args.fach)
+    teile = _teile(args.blatt)
+    if not teile:
+        raise Fehler("Das Blatt enthält keinen Text.")
+    for t in teile:
+        if "verborgen" in t:
+            print(f"ACHTUNG: {t['id']} enthält verborgenen Text („{t['verborgen']}“); er steht auch in der "
+                  "neuen Datei und gehört auf kein Blatt für Kinder.")
+    daten = geruest_aus(teile, args.stufe, args.fach)
     ziel.write_text(json.dumps(daten, ensure_ascii=False, indent=1), encoding="utf-8")
     for key, ids in daten["anpassung"]["zuordnung"].items():
-        print(f"{key}: {', '.join(ids)}: {daten['shared'][key]['student'][:70]!r}")
+        inhalt = daten["shared"][key]
+        print(f"{key}: {', '.join(ids)}: {(inhalt.get('student') or inhalt.get('text') or '')[:70]!r}")
     print(f"rahmen: {', '.join(daten['anpassung']['rahmen']) or '-'}")
     print(f"wrote {ziel}. Zuordnung ansehen, dann loesung ausfüllen und Bilder beschreiben.")
     return 0
@@ -878,6 +1136,12 @@ def abgleich(teile: list[dict], material: Any, wortgleich: bool = False) -> tupl
             satz = (f"{key} ({', '.join(ids)}): andere Zahlen, nur im Original: "
                     f"{', '.join(fort) or '-'}; nur im neuen Blatt: {', '.join(dazu) or '-'}")
             (probleme if wortgleich else hinweise).append(satz)
+    orte = {t["id"]: t.get("ort", "") for t in teile}
+    titel = {str(d.get("title", "")).strip() for _, _, d in pa._dokumente(material)}
+    for n in rahmen:
+        if n in text and not orte[n].startswith(("Kopfzeile", "Fußzeile")) \
+                and text[n].strip() not in titel and not _KOPF.search(text[n]):
+            hinweise.append(f"nur als Rahmen gezählt, wird nicht geprüft: {n}: „{text[n][:60]}“")
     hinweise += [f"weggelassen {n}: „{text.get(n, '')[:60]}“, Grund: {g}" for n, g in weg.items()]
     hinweise += [f"neu {k}: {g}" for k, g in neu.items()]
     return probleme, hinweise

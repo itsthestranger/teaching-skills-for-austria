@@ -44,7 +44,8 @@ abschwächen, damit die Prüfung durchläuft: Zuerst klären, ob Aufgabe, Lösun
 
 4. Jede Abweichung und jede Unklarheit klären. Liegt es an der Aufgabe, die Aufgabe ändern; liegt es
    an der Lösung, die Lösung ändern; hat sich nur der blinde Durchgang geirrt, das durch Nachrechnen
-   zeigen. Bei „von Hand vergleichen“ selbst entscheiden, ob beide Antworten dasselbe aussagen. Der Befehl
+   zeigen. Ist eine gemeldete Unklarheit Absicht (eine Division mit Rest), `unklar` in
+   `blindloesung.json` leeren und der Lehrkraft die Stelle nennen. Bei „von Hand vergleichen“ selbst entscheiden, ob beide Antworten dasselbe aussagen. Der Befehl
    endet dabei mit Status 0; erledigt ist der Schritt erst, wenn jede dieser Aufgaben entschieden ist.
 
 ## C. Kritisch durchsehen
