@@ -1,5 +1,8 @@
 # Using your own material
 
+To change one worksheet you already have, just hand it over and say what you want: that is the skill
+[`at-arbeitsblatt-anpassen`](skills.md). This page is about a folder of material the skills can draw on.
+
 The skills can read your own teaching material and draw on it — but never as if it were official.
 
 Put your documents in the `docs/` folder **of your working directory**, organised by subject and

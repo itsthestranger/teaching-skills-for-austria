@@ -2,7 +2,8 @@
 # Copyright 2026 Learning Commons
 # SPDX-License-Identifier: Apache-2.0
 
-"""Every generated document must carry the BGBl.-precedence legal notice, whether or not the
+"""Every generated document except a worksheet (see `test_schuelerblatt.py`) or an answer sheet
+that comes with no official text must carry the BGBl.-precedence legal notice, whether or not the
 lesson data supplies a `footer_note`.
 
 The renderer-side default lives once, as `DEFAULT_FOOTER_NOTE` in `lesson_common.py`, and both
@@ -117,3 +118,16 @@ def test_default_footer_makes_all_required_statements():
     """
     for aussage in PFLICHTAUSSAGEN:
         assert aussage in DEFAULT_FOOTER_NOTE, f"footer no longer states {aussage!r}"
+
+
+def test_answer_sheet_without_curriculum_text_does_not_claim_any():
+    sys.path.insert(0, str(_cli("at-unterrichtsplanung", "")))
+    from lesson_common import footer_text
+
+    sheet = {"id": "loesungen", "audience": "teacher", "sections": []}
+    note = footer_text(sheet)
+    assert "RIS" not in note and "Ohne Gewähr" in note and "KI-generiert" in note
+    quote = {"type": "kompetenzbezug", "text": "x"}
+    for extra in ({"shared": {"kompetenz": quote}}, {"sections": [{"blocks": [quote]}]},
+                  {"id": "unterrichtsplanung"}, {"id": None}):
+        assert footer_text({**sheet, **extra}) == DEFAULT_FOOTER_NOTE

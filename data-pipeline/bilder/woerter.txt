@@ -1,0 +1,444 @@
+# Picture dictionary: hexcode | word | article | plural ("-" = none, uncountable, or the picture shows several) | further search words
+# One "## group" per topic. Key = lower-case word. Austrian usage. Source of the drawings: OpenMoji.
+## tiere
+1F412 | Affe | der | Affen
+1F415 | Hund | der | Hunde
+1F408 | Katze | die | Katzen
+1F401 | Maus | die | Mäuse
+1F439 | Hamster | der | Hamster
+1F407 | Kaninchen | das | Kaninchen | Hase
+1F43F | Eichhörnchen | das | Eichhörnchen
+1F994 | Igel | der | Igel
+1F98A | Fuchs | der | Füchse
+1F43A | Wolf | der | Wölfe
+1F43B | Bär | der | Bären
+1F43B-200D-2744-FE0F | Eisbär | der | Eisbären
+1F43C | Panda | der | Pandas
+1F428 | Koala | der | Koalas
+1F98C | Hirsch | der | Hirsche
+E003 | Reh | das | Rehe
+1F417 | Wildschwein | das | Wildschweine
+1F9A1 | Dachs | der | Dachse
+1F9AB | Biber | der | Biber
+1F9A6 | Otter | der | Otter
+1F987 | Fledermaus | die | Fledermäuse
+1F404 | Kuh | die | Kühe
+1F416 | Schwein | das | Schweine
+1F411 | Schaf | das | Schafe
+1F410 | Ziege | die | Ziegen
+1F40E | Pferd | das | Pferde
+E001 | Esel | der | Esel
+1F981 | Löwe | der | Löwen
+1F405 | Tiger | der | Tiger
+1F993 | Zebra | das | Zebras
+1F992 | Giraffe | die | Giraffen
+1F418 | Elefant | der | Elefanten
+1F98F | Nashorn | das | Nashörner
+1F99B | Nilpferd | das | Nilpferde
+1F42A | Kamel | das | Kamele | Dromedar
+1F998 | Känguru | das | Kängurus
+1F413 | Hahn | der | Hähne
+1F414 | Huhn | das | Hühner | Henne
+1F424 | Küken | das | Küken
+1F423 | schlüpfen | | | Küken Ei
+1F426 | Vogel | der | Vögel
+1F427 | Pinguin | der | Pinguine
+1F54A | Taube | die | Tauben
+1F985 | Adler | der | Adler
+1F986 | Ente | die | Enten
+1FABF | Gans | die | Gänse
+1F9A2 | Schwan | der | Schwäne
+1F989 | Eule | die | Eulen
+1F99C | Papagei | der | Papageien
+1F99A | Pfau | der | Pfauen
+1F9A9 | Flamingo | der | Flamingos
+1F438 | Frosch | der | Frösche
+1F40A | Krokodil | das | Krokodile
+1F422 | Schildkröte | die | Schildkröten
+1F98E | Eidechse | die | Eidechsen
+1F40D | Schlange | die | Schlangen
+1F41F | Fisch | der | Fische
+1F433 | Wal | der | Wale
+1F42C | Delfin | der | Delfine
+1F9AD | Robbe | die | Robben | Seehund
+1F988 | Hai | der | Haie
+1F419 | Krake | der | Kraken | Tintenfisch
+1FABC | Qualle | die | Quallen
+1F980 | Krabbe | die | Krabben | Krebs
+1F40C | Schnecke | die | Schnecken
+1F98B | Schmetterling | der | Schmetterlinge
+1F41B | Raupe | die | Raupen
+1F41C | Ameise | die | Ameisen
+1F41D | Biene | die | Bienen
+1FAB2 | Käfer | der | Käfer
+1F41E | Marienkäfer | der | Marienkäfer
+1F997 | Heuschrecke | die | Heuschrecken | Grille
+1F577 | Spinne | die | Spinnen
+1F578 | Spinnennetz | das | Spinnennetze
+1F99F | Gelse | die | Gelsen | Mücke
+1FAB0 | Fliege | die | Fliegen
+1FAB1 | Regenwurm | der | Regenwürmer | Wurm
+1F995 | Dinosaurier | der | Dinosaurier
+1F409 | Drache | der | Drachen | Märchen
+1F984 | Einhorn | das | Einhörner | Märchen
+1F43E | Tierspur | die | Tierspuren | Pfote
+1FAB6 | Feder | die | Federn
+1FAB9 | Nest | das | Nester
+1FABA | Nest mit Eiern | das | Nester mit Eiern
+## natur
+1F333 | Laubbaum | der | Laubbäume | Baum
+1F332 | Nadelbaum | der | Nadelbäume | Tanne Fichte
+1FABE | Baum im Winter | der | Bäume im Winter | kahl
+1F331 | Keimling | der | Keimlinge | Pflanze wachsen
+1FAB4 | Topfpflanze | die | Topfpflanzen | Pflanze
+1F33F | Zweig | der | Zweige | Kräuter
+1F340 | Kleeblatt | das | Kleeblätter
+1F341 | Ahornblatt | das | Ahornblätter | Herbst
+1F342 | Laub | das | - | Blatt Herbst Blätter
+1F343 | Blatt | das | Blätter | Wind
+1F344 | Pilz | der | Pilze | Schwammerl Fliegenpilz
+1F335 | Kaktus | der | Kakteen
+1F334 | Palme | die | Palmen
+1F33E | Getreide | das | - | Ähre Weizen
+1F330 | Kastanie | die | Kastanien | Maroni
+1F33B | Sonnenblume | die | Sonnenblumen
+1F337 | Tulpe | die | Tulpen
+1F339 | Rose | die | Rosen
+1F33C | Blume | die | Blumen | Blüte
+1F490 | Blumenstrauß | der | Blumensträuße
+1FAA8 | Stein | der | Steine
+1FAB5 | Holz | das | - | Baumstamm
+26F0 | Berg | der | Berge
+1F3D4 | Schneeberg | der | Schneeberge | Berg Alpen Gipfel
+1F30B | Vulkan | der | Vulkane
+1F3D6 | Strand | der | Strände | Meer
+1F30A | Welle | die | Wellen | Meer Wasser
+1F525 | Feuer | das | Feuer
+1F4A7 | Tropfen | der | Tropfen | Wasser
+1F30D | Erde | die | - | Globus Welt Planet
+1FA90 | Planet | der | Planeten
+## wetter
+2600 | Sonne | die | -
+1F319 | Mond | der | Monde
+2B50 | Stern | der | Sterne
+2601 | Wolke | die | Wolken
+1F327 | Regen | der | -
+1F328 | Schneefall | der | - | Schnee schneien
+1F329 | Blitz | der | Blitze | Gewitter
+26C8 | Gewitter | das | Gewitter
+26C5 | bewölkt | | | Sonne Wolke
+1F32C | Wind | der | Winde
+1F308 | Regenbogen | der | Regenbögen
+2744 | Schneeflocke | die | Schneeflocken
+26C4 | Schneemann | der | Schneemänner
+2602 | Regenschirm | der | Regenschirme
+1F321 | Thermometer | das | Thermometer | Temperatur
+## obst
+1F34E | Apfel | der | Äpfel
+1F350 | Birne | die | Birnen
+1F34A | Orange | die | Orangen | Mandarine
+1F34B | Zitrone | die | Zitronen
+1F34C | Banane | die | Bananen
+1F349 | Wassermelone | die | Wassermelonen
+1F347 | Weintrauben | die | -
+1F353 | Erdbeere | die | Erdbeeren
+1FAD0 | Heidelbeeren | die | - | Schwarzbeeren
+1F352 | Kirschen | die | -
+1F351 | Pfirsich | der | Pfirsiche
+1F34D | Ananas | die | Ananas
+1F95D | Kiwi | die | Kiwis
+1F965 | Kokosnuss | die | Kokosnüsse
+## gemüse
+1F345 | Paradeiser | der | Paradeiser | Tomate
+1F954 | Erdapfel | der | Erdäpfel | Kartoffel
+1F955 | Karotte | die | Karotten
+1F33D | Mais | der | - | Kukuruz
+1FAD1 | Paprika | der | Paprika
+1F952 | Gurke | die | Gurken
+1F96C | Salat | der | Salate
+1F966 | Brokkoli | der | Brokkoli
+1F9C4 | Knoblauch | der | -
+1F9C5 | Zwiebel | die | Zwiebeln
+1FADB | Erbsen | die | -
+1FAD8 | Bohnen | die | -
+1F346 | Melanzani | die | Melanzani | Aubergine
+1F383 | Halloweenkürbis | der | Halloweenkürbisse | Halloween Kürbis
+## essen
+E0CA | Brot | das | Brote
+1F950 | Kipferl | das | Kipferl | Croissant
+1F968 | Brezel | die | Brezeln | Breze
+1F9C0 | Käse | der | -
+1F9C8 | Butter | die | -
+1F95A | Ei | das | Eier
+1F373 | Spiegelei | das | Spiegeleier
+1F355 | Pizza | die | Pizzen
+1F354 | Hamburger | der | Hamburger
+1F35F | Pommes | die | -
+1F35D | Nudeln | die | - | Spaghetti
+1F35A | Reis | der | -
+1F372 | Suppe | die | Suppen | Eintopf
+1F963 | Schüssel | die | Schüsseln | Müsli
+1F96A | Sandwich | das | Sandwiches | Jause
+1F357 | Hühnerkeule | die | Hühnerkeulen | Fleisch
+1F382 | Torte | die | Torten | Geburtstag
+1F370 | Tortenstück | das | Tortenstücke | Kuchen
+1F36A | Keks | das | Kekse
+1F369 | Donut | der | Donuts
+1F36B | Schokolade | die | Schokoladen
+1F36C | Zuckerl | das | Zuckerl | Bonbon
+1F36D | Lutscher | der | Lutscher | Schlecker
+1F366 | Eis | das | -
+1F36F | Honig | der | -
+1F9C3 | Saft | der | Säfte
+2615 | Kaffee | der | - | Tee Tasse
+1FAD6 | Teekanne | die | Teekannen
+1F37D | Teller | der | Teller | Besteck essen
+1F374 | Besteck | das | Bestecke | Gabel Messer
+1F944 | Löffel | der | Löffel
+1F52A | Messer | das | Messer | Küchenmesser Besteck
+## schule
+1F3EB | Schule | die | Schulen
+1F392 | Rucksack | der | Rucksäcke
+270F | Bleistift | der | Bleistifte | Stift schreiben
+1F58A | Kugelschreiber | der | Kugelschreiber | Kuli
+1F58B | Füllfeder | die | Füllfedern | Füller
+1F58C | Pinsel | der | Pinsel | malen
+1F58D | Wachsmalstift | der | Wachsmalstifte | Buntstift
+1F3A8 | Malpalette | die | Malpaletten | Farben
+1F4CF | Lineal | das | Lineale
+1F4D0 | Geodreieck | das | Geodreiecke
+2702 | Schere | die | Scheren
+1F4D6 | Buch | das | Bücher | lesen
+1F4DA | Bücher | die | - | Bibliothek
+1F4C5 | Kalender | der | Kalender
+1F4CE | Büroklammer | die | Büroklammern
+1F4BB | Laptop | der | Laptops | Computer
+1F9EE | Rechenrahmen | der | Rechenrahmen
+1F514 | Glocke | die | Glocken | Schulglocke
+1F5D1 | Papierkorb | der | Papierkörbe | Mistkübel
+1F50D | Lupe | die | Lupen
+1F52C | Mikroskop | das | Mikroskope
+1F9F2 | Magnet | der | Magnete
+## zuhause
+1F3E0 | Haus | das | Häuser
+1F6AA | Tür | die | Türen
+1FA9F | Fenster | das | Fenster
+1FA91 | Sessel | der | Sessel | Stuhl
+E141 | Fauteuil | der | Fauteuils | Polstersessel
+1F6CF | Bett | das | Betten
+1F6CB | Sofa | das | Sofas | Couch
+1F5BC | Bild | das | Bilder | Gemälde
+1FA9E | Spiegel | der | Spiegel
+1F6BF | Dusche | die | Duschen
+1F6C1 | Badewanne | die | Badewannen
+1F6BD | WC | das | WCs | Toilette Klo
+1F9FC | Seife | die | Seifen
+1FAA5 | Zahnbürste | die | Zahnbürsten
+1F9F9 | Besen | der | Besen
+1FAA3 | Kübel | der | Kübel | Eimer
+1F9FA | Korb | der | Körbe
+1F4FA | Fernseher | der | Fernseher
+1F4F1 | Handy | das | Handys
+260E | Telefon | das | Telefone
+23F0 | Wecker | der | Wecker | Uhr
+231A | Armbanduhr | die | Armbanduhren | Uhr
+1F4A1 | Glühbirne | die | Glühbirnen | Licht
+1F56F | Kerze | die | Kerzen
+1F526 | Taschenlampe | die | Taschenlampen
+1F511 | Schlüssel | der | Schlüssel
+1F512 | Vorhängeschloss | das | Vorhängeschlösser | Schloss
+1F4E6 | Paket | das | Pakete | Schachtel
+2709 | Brief | der | Briefe
+1F528 | Hammer | der | Hämmer
+1FA9A | Säge | die | Sägen
+1FA9B | Schraubenzieher | der | Schraubenzieher
+1FA9C | Leiter | die | Leitern
+E344 | Scheibtruhe | die | Scheibtruhen | Schubkarre
+E345 | Spaten | der | Spaten | Schaufel
+## kleidung
+1F455 | T-Shirt | das | T-Shirts | Leiberl
+1F456 | Hose | die | Hosen
+1FA73 | kurze Hose | die | kurzen Hosen
+1F457 | Kleid | das | Kleider
+1F9E5 | Mantel | der | Mäntel | Jacke
+1F9E3 | Schal | der | Schals
+1F9E4 | Fäustlinge | die | - | Handschuhe
+E342 | Handschuhe | die | - | Gartenhandschuhe
+1F9E6 | Socken | die | -
+1F9E2 | Kappe | die | Kappen
+1F452 | Hut | der | Hüte
+1F45F | Turnschuh | der | Turnschuhe | Schuh
+1F97E | Wanderschuh | der | Wanderschuhe
+1F453 | Brille | die | Brillen
+1F451 | Krone | die | Kronen
+1F48D | Ring | der | Ringe
+1F45C | Handtasche | die | Handtaschen | Tasche
+## körper
+1F441 | Auge | das | Augen
+1F442 | Ohr | das | Ohren
+1F443 | Nase | die | Nasen
+1F444 | Mund | der | Münder | Lippen
+1F445 | Zunge | die | Zungen
+1F9B7 | Zahn | der | Zähne
+1F9B4 | Knochen | der | Knochen
+270B | Hand | die | Hände
+1F9B6 | Fuß | der | Füße
+1F9B5 | Bein | das | Beine
+1F9E0 | Gehirn | das | Gehirne
+1FAC0 | Herz (Organ) | das | Herzen | Körper
+1FA79 | Pflaster | das | Pflaster
+1F48A | Tablette | die | Tabletten | Medizin
+E140 | Verbandskasten | der | Verbandskästen | Erste Hilfe
+## menschen
+1F476 | Baby | das | Babys
+1F466 | Bub | der | Buben | Junge
+1F467 | Mädchen | das | Mädchen
+1F9D2 | Kind | das | Kinder
+1F9D4 | Mann | der | Männer | Bart
+1F469 | Frau | die | Frauen
+1F475 | Oma | die | Omas | Großmutter
+1F474 | Opa | der | Opas | Großvater
+1F468-200D-1F33E | Bauer | der | Bauern
+1F469-200D-1F33E | Bäuerin | die | Bäuerinnen
+1F468-200D-1F373 | Koch | der | Köche
+1F469-200D-1F373 | Köchin | die | Köchinnen
+1F469-200D-1F3EB | Lehrerin | die | Lehrerinnen
+1F468-200D-1F3EB | Lehrer | der | Lehrer
+1F469-200D-2695-FE0F | Ärztin | die | Ärztinnen
+1F468-200D-2695-FE0F | Arzt | der | Ärzte
+1F46E-200D-2642-FE0F | Polizist | der | Polizisten
+1F46E-200D-2640-FE0F | Polizistin | die | Polizistinnen
+1F468-200D-1F692 | Feuerwehrmann | der | Feuerwehrmänner
+1F469-200D-1F692 | Feuerwehrfrau | die | Feuerwehrfrauen
+1F468-200D-1F527 | Mechaniker | der | Mechaniker
+1F469-200D-1F527 | Mechanikerin | die | Mechanikerinnen
+1F469-200D-1F52C | Forscherin | die | Forscherinnen
+1F468-200D-1F52C | Forscher | der | Forscher
+1F469-200D-1F680 | Astronautin | die | Astronautinnen
+1F468-200D-1F680 | Astronaut | der | Astronauten
+1F478 | Prinzessin | die | Prinzessinnen | Märchen
+1F934 | Prinz | der | Prinzen | Märchen
+1F9D9 | Zauberer | der | Zauberer | Märchen
+1F47B | Gespenst | das | Gespenster | Geist
+1F916 | Roboter | der | Roboter
+## gefühle
+1F600 | fröhlich | | | froh glücklich lachen
+1F622 | traurig | | | weinen
+1F620 | wütend | | | zornig böse
+1F628 | ängstlich | | | Angst erschrocken
+1F632 | überrascht | | | staunen
+1F971 | müde | | | gähnen
+1F912 | krank | | | Fieber
+1F914 | nachdenklich | | | denken überlegen
+1F634 | schlafend | | | schlafen
+2764 | Herz | das | Herzen | Liebe
+1F44D | Daumen hoch | | | gut
+1F44E | Daumen runter | | | schlecht
+## fahrzeuge
+1F697 | Auto | das | Autos
+1F68C | Bus | der | Busse
+1F682 | Lokomotive | die | Lokomotiven | Zug
+1F686 | Zug | der | Züge
+1F68B | Straßenbahn | die | Straßenbahnen | Bim
+1F6B2 | Fahrrad | das | Fahrräder | Rad
+1F6F4 | Roller | der | Roller | Scooter
+1F3CD | Motorrad | das | Motorräder
+1F69C | Traktor | der | Traktoren
+1F69A | Lieferwagen | der | Lieferwagen | Auto
+1F69B | Lastwagen | der | Lastwagen | LKW
+1F692 | Feuerwehrauto | das | Feuerwehrautos | Feuerwehr
+1F691 | Rettungswagen | der | Rettungswagen | Rettung Krankenwagen
+1F693 | Polizeiauto | das | Polizeiautos | Polizei
+2708 | Flugzeug | das | Flugzeuge
+1F681 | Hubschrauber | der | Hubschrauber
+1F680 | Rakete | die | Raketen
+1F6A2 | Schiff | das | Schiffe
+26F5 | Segelboot | das | Segelboote | Boot
+1F9BD | Rollstuhl | der | Rollstühle
+1F6A6 | Ampel | die | Ampeln
+1F6D1 | Stopptafel | die | Stopptafeln | Stoppschild
+1F6E4 | Schienen | die | - | Gleis
+## orte
+1F3E5 | Krankenhaus | das | Krankenhäuser | Spital
+26EA | Kirche | die | Kirchen
+1F54C | Moschee | die | Moscheen
+1F54D | Synagoge | die | Synagogen
+1F3F0 | Burg | die | Burgen | Schloss
+1F3ED | Fabrik | die | Fabriken
+1F3EA | Geschäft | das | Geschäfte | Supermarkt
+1F3E2 | Bürogebäude | das | Bürogebäude | Haus Hochhaus Wohnhaus
+26F2 | Brunnen | der | Brunnen | Springbrunnen
+26FA | Zelt | das | Zelte
+1F6DD | Rutsche | die | Rutschen | Spielplatz
+1F3A1 | Riesenrad | das | Riesenräder | Prater
+1F3AA | Zirkuszelt | das | Zirkuszelte | Zirkus
+1F5FA | Landkarte | die | Landkarten | Weltkarte
+1F9ED | Kompass | der | Kompasse
+## freizeit
+26BD | Fußball | der | Fußbälle | Ball
+1F3C0 | Basketball | der | Basketbälle | Ball
+1F3BE | Tennisball | der | Tennisbälle | Tennis
+1F3D3 | Tischtennisschläger | der | Tischtennisschläger
+1F3BF | Ski | die | Ski | Schi
+1F6F7 | Rodel | die | Rodeln | Schlitten
+26F8 | Eislaufschuh | der | Eislaufschuhe
+1F3B2 | Würfel | der | Würfel
+1F9E9 | Puzzleteil | das | Puzzleteile
+1F9F8 | Teddybär | der | Teddybären
+1FA81 | Flugdrachen | der | Flugdrachen | Drachen
+1F388 | Luftballon | der | Luftballons
+1F381 | Geschenk | das | Geschenke
+1F384 | Christbaum | der | Christbäume | Weihnachten
+1F3B8 | Gitarre | die | Gitarren
+1F3BB | Geige | die | Geigen
+1F941 | Trommel | die | Trommeln
+1F3BA | Trompete | die | Trompeten
+1F3B9 | Klavier | das | Klaviere
+1F3B5 | Note | die | Noten | Musik
+1F3C6 | Pokal | der | Pokale
+1F3A3 | Angel | die | Angeln | fischen
+1F4F7 | Kamera | die | Kameras | Fotoapparat
+1FA99 | Münze | die | Münzen | Geld
+1F4B6 | Geldschein | der | Geldscheine | Euro
+## tätigkeiten
+1F3CA | schwimmen
+1F6B4 | Rad fahren | | | Fahrrad
+1F3C3 | laufen | | | rennen
+1F6B6 | gehen
+26F7 | Ski fahren | | | Schi
+1F6CC | schlafen | | | Bett
+1F6C0 | baden
+1F938 | turnen | | | Rad schlagen
+1F9D7 | klettern
+# Own drawings (data-pipeline/bilder/eigene/), Apache-2.0 like the project
+## eigene
+eigen:tisch | Tisch | der | Tische | zuhause
+eigen:kasten | Kasten | der | Kästen | Schrank zuhause
+eigen:regal | Regal | das | Regale | zuhause
+eigen:lampe | Lampe | die | Lampen | Licht zuhause
+eigen:polster | Polster | der | Pölster | Kissen zuhause
+eigen:schachtel | Schachtel | die | Schachteln | Karton Kiste
+eigen:tafel | Tafel | die | Tafeln | schule
+eigen:radiergummi | Radiergummi | der | Radiergummis | schule
+eigen:federpennal | Federpennal | das | Federpennale | Federschachtel Mäppchen schule
+eigen:tasse | Tasse | die | Tassen | Häferl essen
+eigen:glas | Glas | das | Gläser | trinken Wasser essen
+eigen:kuerbis | Kürbis | der | Kürbisse | gemüse
+eigen:gabel | Gabel | die | Gabeln | Besteck essen
+eigen:semmel | Semmel | die | Semmeln | Brötchen Gebäck essen
+eigen:haube | Haube | die | Hauben | Mütze Winter kleidung
+eigen:zaun | Zaun | der | Zäune | Garten natur
+eigen:busch | Busch | der | Büsche | Hecke Strauch natur
+eigen:ast | Ast | der | Äste | Baum natur
+eigen:teich | Teich | der | Teiche | See Wasser natur
+eigen:schaukel | Schaukel | die | Schaukeln | Spielplatz freizeit
+eigen:milch | Milch | die | - | Packung trinken essen
+eigen:heft | Heft | das | Hefte | schreiben schule
+eigen:schultasche | Schultasche | die | Schultaschen | schule
+eigen:spitzer | Spitzer | der | Spitzer | schule
+eigen:klebestift | Klebestift | der | Klebestifte | Kleber Klebstoff schule
+eigen:buntstifte | Buntstifte | die | - | Farbstifte schule
+eigen:kühlschrank | Kühlschrank | der | Kühlschränke | Küche zuhause
+eigen:herd | Herd | der | Herde | Küche zuhause
+eigen:waschbecken | Waschbecken | das | Waschbecken | Bad zuhause
+eigen:teppich | Teppich | der | Teppiche | zuhause

@@ -17,13 +17,16 @@ outdir="${2:?usage: render_all.sh LESSON_JSON OUTPUT_DIR}"
 here="$(cd "$(dirname "$0")" && pwd)"
 
 mkdir -p "$outdir"
+status=0
 # python-docx powers the .docx output; the .html twins render without it. If the install
 # can't complete (offline container), render html now so the twins always exist.
 if ! python3 -c "import docx" 2>/dev/null; then
   python3 -m pip install -q "python-docx==1.1.2" || true
 fi
 if python3 -c "import docx" 2>/dev/null; then
-  python3 "$here/render_documents.py" "$json" --format both --outdir "$outdir"
+  # Exit status 1 also means "written, but with a visible error marker": still persist
+  # and mirror everything below, then report the failure.
+  python3 "$here/render_documents.py" "$json" --format both --outdir "$outdir" || status=$?
 else
   # Render the html twins so a readable preview still exists, then fail loudly: the
   # teacher's .docx deliverables could not be produced.
@@ -42,3 +45,4 @@ cp "$json" "$outdir/lesson.json" 2>/dev/null || true
 if [ -n "${OUTPUT_DIR:-}" ] && [ "$(cd "$outdir" && pwd)" != "$(mkdir -p "$OUTPUT_DIR" && cd "$OUTPUT_DIR" && pwd)" ]; then
   cp -R "$outdir"/. "$OUTPUT_DIR"/
 fi
+exit "$status"

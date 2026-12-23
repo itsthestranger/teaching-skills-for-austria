@@ -26,7 +26,9 @@ the combination has not been tried in day-to-day school use. Feedback is express
 
 ## What the plugin does not do
 
-It does not assess — no grades, no exams, no tests — and it does not replace professional judgement.
+It does not assess. It can draft tests with points and a scoring guide, but it gives no grades, proposes
+no grading key and does not mark pupils' work, and it does not replace professional judgement. Whether a
+test meets the legal rules on assessment (*Leistungsbeurteilungsverordnung*) is for you to check.
 It knows the state of the law as of **27 July 2026**; later amendments are missing until the dataset
 is rebuilt. Typical misconceptions are not curated yet: that query deliberately always returns an
 empty list for as long as no subject-didactics entries with sources exist. Empty beats invented.
@@ -34,7 +36,9 @@ empty list for as long as no subject-didactics entries with sources exist. Empty
 ## Licence
 
 Code and skills are licensed under **Apache-2.0** ([`LICENSE`](../LICENSE)); provenance and
-acknowledgements are in [`NOTICE`](../NOTICE). The curriculum and regulation text is a legal
+acknowledgements are in [`NOTICE`](../NOTICE). Most of the pictures come from OpenMoji and remain under
+**CC BY-SA 4.0** ([details](../plugin/data/bilder/LICENSE.md)); worksheets that show them carry the
+credit in the footer, and it should stay there when a sheet is passed on. The curriculum and regulation text is a legal
 instrument and therefore in the public domain (§ 7 UrhG, Austrian Federal Copyright Act). Your own
 material in `docs/` belongs to you.
 
@@ -52,15 +56,18 @@ Verantwortung. Die erzeugten Dokumente entstehen automatisiert und sind **vor de
 Unterricht fachlich zu prüfen**. Es wird nicht zugesichert, dass ein Ergebnis fachlich richtig,
 vollständig, altersgemäß oder für Ihre Klasse geeignet ist. Die pädagogische Verantwortung bleibt
 vollständig bei Ihnen als Lehrkraft. Diesen Hinweis und den Verordnungsvorbehalt trägt auch die
-Fußzeile jedes erzeugten Dokuments. Rechtlich gilt der Gewährleistungsausschluss der
+Fußzeile jedes Dokuments für die Lehrkraft. Arbeitsblätter tragen stattdessen den kurzen Vermerk „Mit
+KI erstellt.“, außer sie zitieren amtlichen Text. Rechtlich gilt der Gewährleistungsausschluss der
 **Apache-2.0**-Lizenz ([`LICENSE`](../LICENSE), Abschnitte 7 und 8).
 
 **Vorab-Release.** Die Versionsnummer sagt dasselbe: **0.9.x**. Datensatz und Skills sind vollständig
 und getestet, das Zusammenspiel aber nicht im Schulalltag erprobt. Rückmeldungen sind ausdrücklich
 willkommen.
 
-**Was das Plugin nicht tut:** Es beurteilt nicht (keine Noten, Schularbeiten oder Tests) und ersetzt
-die fachliche Entscheidung nicht. Es kennt nur den Stand vom 27. 07. 2026, spätere Novellen fehlen
+**Was das Plugin nicht tut:** Es beurteilt nicht. Es entwirft zwar Schularbeiten und Tests mit
+Punkten und Bewertungshinweisen, vergibt aber keine Noten, schlägt keinen Notenschlüssel vor, korrigiert
+keine Schülerarbeiten und ersetzt die fachliche Entscheidung nicht. Ob eine Leistungsfeststellung den
+rechtlichen Vorgaben entspricht (Leistungsbeurteilungsverordnung), prüfen Sie als Lehrkraft. Es kennt nur den Stand vom 27. 07. 2026, spätere Novellen fehlen
 bis zur Neuerzeugung des Datensatzes. Typische Fehlvorstellungen sind noch nicht kuratiert: Die
 Abfrage dazu gibt bewusst immer eine leere Liste zurück, solange keine fachdidaktisch belegten
 Einträge mit Quellenangabe vorliegen. Lieber leer als erfunden.
@@ -70,5 +77,7 @@ nur der Information. Rechtsverbindlich ist ausschließlich die im Bundesgesetzbl
 kundgemachte Fassung.
 
 **Lizenz.** Code und Skills stehen unter Apache-2.0 ([`LICENSE`](../LICENSE)); Herkunft und
-Danksagungen stehen in [`NOTICE`](../NOTICE). Der Lehrplan- und Verordnungstext ist als
+Danksagungen stehen in [`NOTICE`](../NOTICE). Die meisten Bilder stammen von OpenMoji und bleiben unter
+**CC BY-SA 4.0** ([Einzelheiten](../plugin/data/bilder/LICENSE.md)); Arbeitsblätter mit diesen Bildern
+nennen die Quelle in der Fußzeile, sie soll beim Weitergeben dort bleiben. Der Lehrplan- und Verordnungstext ist als
 Rechtsvorschrift gemeinfrei (§ 7 UrhG). Ihr eigenes Material in `docs/` gehört Ihnen.

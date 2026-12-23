@@ -5,15 +5,24 @@
     "duration": 50,
     "anchor_task": {
       "teacher": [
-        "Zwei Gruppenfotos an die Tafel hängen (Beschriftung zunächst verdeckt).",
-        "Kurze Abstimmung per Handzeichen: Welche Gruppe hat mehr Schokolade bekommen?",
-        "Noch nicht auflösen. Fragen sammeln und jede Version von 'Wie viel bekommt ein Kind?' verstärken."
+        "Zwei Zeilen an die Tafel schreiben: Rot: 3 Tafeln, 4 Kinder. Blau: 2 Tafeln, 3 Kinder.",
+        "Kurze Abstimmung per Handzeichen: In welcher Gruppe bekommt ein Kind mehr Schokolade: Rot, Blau oder gleich viel?",
+        "Noch nicht auflösen. Fragen sammeln und jede Form von „Wie viel bekommt ein Kind?“ aufgreifen."
       ],
       "student": {
         "type": "callout",
         "kind": "student-task",
         "label": "Gemeinsam ausprobieren",
-        "text": "Gruppe Rot teilt 3 Tafeln Schokolade auf 4 Kinder auf. Gruppe Blau teilt 2 Tafeln auf 3 Kinder auf. Welche Gruppe bekommt mehr pro Kind? Schreibt eine Frage auf, die das sicher klärt."
+        "text": "Gruppe Rot teilt 3 Tafeln Schokolade auf 4 Kinder auf. Gruppe Blau teilt 2 Tafeln auf 3 Kinder auf. Vermutet zuerst: Welche Gruppe bekommt mehr pro Kind? Was müsst ihr herausfinden, um sicher zu sein? Schreibt es als Frage auf."
+      },
+      "loesung": {
+        "erwartung": [
+          "Eine Frage, die auf den Anteil für ein einzelnes Kind zielt, zum Beispiel: „Wie viel Schokolade bekommt ein Kind in jeder Gruppe?“",
+          "Noch keine Rechnung verlangen. Die Auflösung folgt in Aufgabe 1: ⟦3/4⟧ > ⟦2/3⟧, in Gruppe Rot bekommt ein Kind mehr."
+        ],
+        "pruefung": [
+          "3/4 > 2/3"
+        ]
       }
     },
     "bruch_tabelle": {
@@ -31,8 +40,8 @@
         ],
         [
           "Pizza",
-          "5 Stück für 6 Kinder",
-          "3 Stück für 4 Kinder"
+          "5 Pizzen für 8 Kinder",
+          "3 Pizzen für 4 Kinder"
         ],
         [
           "Saft",
@@ -41,43 +50,178 @@
         ],
         [
           "Kekse",
-          "7 Stück für 8 Kinder",
-          "5 Stück für 6 Kinder"
-        ],
-        [
-          "Äpfel",
-          "—",
-          "4 Stück für 5 Kinder"
+          "7 Kekse für 8 Kinder",
+          "5 Kekse für 6 Kinder"
         ]
       ]
     },
     "p1": {
-      "student": "**Schokolade.** Vergleiche 3/4 und 2/3. Welche Gruppe bekommt mehr pro Kind?"
+      "student": "**Schokolade.** Gruppe Rot: ⟦3/4⟧ pro Kind. Gruppe Blau: ⟦2/3⟧ pro Kind. Färbe die Streifen und vergleiche. In welcher Gruppe bekommt ein Kind mehr?",
+      "loesung": {
+        "ergebnis": "Gruppe Rot",
+        "rechenweg": [
+          "⟦3/4⟧ = ⟦9/12⟧ und ⟦2/3⟧ = ⟦8/12⟧",
+          "⟦9/12⟧ > ⟦8/12⟧, also ⟦3/4⟧ > ⟦2/3⟧"
+        ],
+        "visual": {
+          "type": "bruchstreifen",
+          "streifen": [
+            {
+              "teile": 4,
+              "gefaerbt": 3,
+              "label": "⟦3/4⟧"
+            },
+            {
+              "teile": 3,
+              "gefaerbt": 2,
+              "label": "⟦2/3⟧"
+            }
+          ]
+        },
+        "typische_fehler": [
+          {
+            "antwort": "Beide gleich viel, weil jeweils ein Teil fehlt",
+            "deutet_auf": "Zählt die fehlenden Teile, ohne ihre Größe zu beachten: ⟦1/4⟧ ist kleiner als ⟦1/3⟧."
+          },
+          {
+            "antwort": "Gruppe Blau, weil dort weniger Kinder teilen",
+            "deutet_auf": "Vergleicht nur die Zahl der Kinder."
+          }
+        ],
+        "pruefung": [
+          "3/4 = 9/12",
+          "2/3 = 8/12",
+          "3/4 > 2/3",
+          "1/4 < 1/3"
+        ]
+      },
+      "teacher": "Löst die Abstimmung vom Einstieg auf."
     },
     "p2": {
-      "student": "**Pizza.** Vergleiche 5/6 und 3/4. Welche Gruppe bekommt mehr pro Kind?"
+      "student": "**Pizza.** Schau in die Tabelle. Schreibe für jede Gruppe den Anteil pro Kind als Bruch. Vergleiche die beiden Brüche. In welcher Gruppe bekommt ein Kind mehr?",
+      "teacher": "Hier hat der größere Bruch die kleineren Zahlen. Wer nach „größere Zahlen, größerer Bruch“ entscheidet, wählt falsch.",
+      "loesung": {
+        "ergebnis": "Gruppe Blau",
+        "rechenweg": [
+          "Gruppe Rot: ⟦5/8⟧ Pizza pro Kind, Gruppe Blau: ⟦3/4⟧ Pizza pro Kind",
+          "⟦3/4⟧ = ⟦6/8⟧",
+          "⟦6/8⟧ > ⟦5/8⟧, also ⟦3/4⟧ > ⟦5/8⟧"
+        ],
+        "typische_fehler": [
+          {
+            "antwort": "Gruppe Rot, weil 5 > 3 und 8 > 4",
+            "deutet_auf": "Vergleicht Zähler und Nenner wie einzelne ganze Zahlen."
+          }
+        ],
+        "pruefung": [
+          "3/4 = 6/8",
+          "3/4 > 5/8"
+        ]
+      }
     },
     "p3": {
-      "student": "**Saft.** Amir sagt, Gruppe Blau bekommt mehr, weil 3 Liter mehr ist als 2 Liter. Stimmst du zu? Nutze die Bruchteile pro Kind für deine Antwort.",
-      "teacher": "Die Falle des Vergleichs. Sie fängt Denken ein, das nur die Gesamtmenge betrachtet; achte auf Antworten, die nur 3 > 2 vergleichen."
+      "student": "**Saft.** Amir sagt, Gruppe Blau bekommt mehr, weil 3 Liter mehr ist als 2 Liter. Stimmst du zu? Vergleiche die Anteile pro Kind. Tipp: Der gemeinsame Nenner ist 40.",
+      "teacher": "Die Falle des Vergleichs: Auf Antworten achten, die nur 3 > 2 vergleichen.",
+      "loesung": {
+        "ergebnis": "Amir hat nicht recht. Gruppe Rot bekommt mehr pro Kind.",
+        "rechenweg": [
+          "Gruppe Rot: 2 Liter : 5 = ⟦2/5⟧ Liter pro Kind",
+          "Gruppe Blau: 3 Liter : 8 = ⟦3/8⟧ Liter pro Kind",
+          "⟦2/5⟧ = ⟦16/40⟧ und ⟦3/8⟧ = ⟦15/40⟧, also ⟦2/5⟧ > ⟦3/8⟧"
+        ],
+        "typische_fehler": [
+          {
+            "antwort": "Stimmt zu, weil 3 Liter mehr sind als 2 Liter",
+            "deutet_auf": "Vergleicht die Gesamtmenge und lässt die Zahl der Kinder außer Acht."
+          }
+        ],
+        "pruefung": [
+          "2/5 = 16/40",
+          "3/8 = 15/40",
+          "2/5 > 3/8"
+        ]
+      }
     },
     "p4": {
-      "student": "**Kekse.** Vergleiche 7/8 und 5/6. (Nicht sicher? Bringe beide Brüche auf einen gemeinsamen Nenner.) Welche Gruppe bekommt mehr pro Kind?",
-      "teacher": "Ungerades Erweitern. Biete den gemeinsamen Nenner 24 an, wenn ein Paar nicht weiterkommt."
+      "student": "**Zahlenstrahl.** Trage ⟦5/6⟧, ⟦2/3⟧ und ⟦3/4⟧ am Zahlenstrahl ein. Ordne die Brüche dann der Größe nach. Beginne mit dem kleinsten.\n**Für Schnelle:** Finde einen Bruch, der zwischen ⟦2/3⟧ und ⟦3/4⟧ liegt. Erkläre, wie du ihn gefunden hast.",
+      "loesung": {
+        "ergebnis": "⟦2/3⟧ < ⟦3/4⟧ < ⟦5/6⟧",
+        "rechenweg": [
+          "⟦2/3⟧ = ⟦8/12⟧, ⟦3/4⟧ = ⟦9/12⟧, ⟦5/6⟧ = ⟦10/12⟧",
+          "Für Schnelle: ⟦8/12⟧ = ⟦16/24⟧ und ⟦9/12⟧ = ⟦18/24⟧. Dazwischen liegt zum Beispiel ⟦17/24⟧."
+        ],
+        "visual": {
+          "type": "number_line",
+          "min": 0,
+          "max": 1,
+          "ticks": 12,
+          "marks": [
+            {
+              "position": "2/3",
+              "label": "⟦2/3⟧"
+            },
+            {
+              "position": "3/4",
+              "label": "⟦3/4⟧"
+            },
+            {
+              "position": "5/6",
+              "label": "⟦5/6⟧"
+            }
+          ]
+        },
+        "erwartung": "Für Schnelle ist jeder Bruch zwischen ⟦2/3⟧ und ⟦3/4⟧ richtig, wenn die Erklärung passt, zum Beispiel über feinere Teile.",
+        "typische_fehler": [
+          {
+            "antwort": "„Dazwischen liegt kein Bruch“",
+            "deutet_auf": "Überträgt die Zwölftel-Striche auf alle Brüche und verfeinert die Teilung nicht."
+          }
+        ],
+        "pruefung": [
+          "2/3 = 8/12",
+          "3/4 = 9/12",
+          "5/6 = 10/12",
+          "2/3 < 3/4 < 5/6",
+          "8/12 = 16/24",
+          "9/12 = 18/24",
+          "2/3 < 17/24 < 3/4"
+        ]
+      }
     },
     "p5": {
-      "student": "**Äpfel.** Finde den Anteil pro Kind für Gruppe Blau UND wie viele Kinder sich einen Apfel teilen. Welche Angabe hilft einer Familie beim Einkaufen, und was sagt die andere aus?"
+      "student": "**Für Schnelle: Kekse.** Schau in die Tabelle. Schreibe für jede Gruppe den Anteil pro Kind als Bruch. Vergleiche die beiden Brüche. In welcher Gruppe bekommt ein Kind mehr? Tipp: Der gemeinsame Nenner ist 24.",
+      "teacher": "Beide Brüche müssen erweitert werden. Hier fehlt beiden Brüchen genau ein Teil: Wer nur die fehlenden Teile zählt, hält sie für gleich groß.",
+      "loesung": {
+        "ergebnis": "Gruppe Rot",
+        "rechenweg": [
+          "Gruppe Rot: ⟦7/8⟧ Keks pro Kind, Gruppe Blau: ⟦5/6⟧ Keks pro Kind",
+          "⟦7/8⟧ = ⟦21/24⟧ und ⟦5/6⟧ = ⟦20/24⟧",
+          "⟦21/24⟧ > ⟦20/24⟧, also ⟦7/8⟧ > ⟦5/6⟧"
+        ],
+        "typische_fehler": [
+          {
+            "antwort": "Beide gleich viel, weil jeweils ein Teil fehlt",
+            "deutet_auf": "Beachtet nicht, dass ⟦1/8⟧ kleiner ist als ⟦1/6⟧."
+          }
+        ],
+        "pruefung": [
+          "7/8 = 21/24",
+          "5/6 = 20/24",
+          "7/8 > 5/6",
+          "1/8 < 1/6"
+        ]
+      }
     },
     "vokabular": {
       "type": "table",
       "rows": [
         [
           "**Bruch**",
-          "Ein Anteil eines Ganzen, geschrieben als Zähler/Nenner."
+          "Beschreibt Teile eines Ganzen, geschrieben als Zähler und Nenner."
         ],
         [
           "**Zähler**",
-          "Die Zahl über dem Bruchstrich; sie zählt die Anteile."
+          "Die Zahl über dem Bruchstrich; sie zählt, wie viele dieser Teile gemeint sind."
         ],
         [
           "**Nenner**",
@@ -88,12 +232,8 @@
           "Zähler und Nenner mit derselben Zahl multiplizieren; der Wert bleibt gleich."
         ],
         [
-          "**Kürzen**",
-          "Zähler und Nenner durch dieselbe Zahl teilen; der Wert bleibt gleich."
-        ],
-        [
           "**Gleichnamig**",
-          "Brüche mit demselben Nenner - so werden sie vergleichbar."
+          "Brüche mit demselben Nenner; so werden sie vergleichbar."
         ]
       ]
     },
@@ -106,9 +246,14 @@
       ],
       "rows": [
         [
-          "Hält 2/3 für größer als 3/4, weil 2 < 3.",
-          "Zähler und Nenner werden wie getrennte ganze Zahlen verglichen.",
-          "Frage: Wie viel bleibt bis zum Ganzen übrig? Bruchstreifen zum Vergleich zeigen."
+          "Hält ⟦3/4⟧ und ⟦2/3⟧ für gleich groß, weil jeweils ein Teil fehlt.",
+          "Zählt die fehlenden Teile, ohne ihre Größe zu vergleichen.",
+          "Fragen: Welches fehlende Stück ist größer, ⟦1/4⟧ oder ⟦1/3⟧? Am Bruchstreifen prüfen."
+        ],
+        [
+          "Hält ⟦5/8⟧ für größer als ⟦3/4⟧, weil 5 > 3 und 8 > 4.",
+          "Zähler und Nenner werden wie einzelne ganze Zahlen verglichen.",
+          "Beide Brüche als Streifen legen lassen, dann ⟦3/4⟧ in Achtel umwandeln."
         ],
         [
           "Vergleicht nur die Gesamtmenge (3 Liter vs. 2 Liter), nicht den Anteil pro Kind.",
@@ -116,9 +261,14 @@
           "Fragen, wie viel EIN Kind bekommt; für dieselbe Kinderzahl vergleichen lassen."
         ],
         [
-          "Stockt beim Erweitern auf einen gemeinsamen Nenner (7/8 und 5/6).",
+          "Wählt immer die Gruppe mit weniger Kindern.",
+          "Achtet nur auf die Kinderzahl, nicht auf die Menge.",
+          "Auf Aufgabe 1 verweisen: Blau hat weniger Kinder. Bekommt dort ein Kind wirklich mehr?"
+        ],
+        [
+          "Stockt beim Erweitern auf einen gemeinsamen Nenner (⟦7/8⟧ und ⟦5/6⟧).",
           "Unsicherheit beim Finden des kleinsten gemeinsamen Vielfachen.",
-          "Nenner 24 als Zwischenschritt anbieten oder ein Bruchbild zeichnen lassen."
+          "Nenner 24 vorschlagen. Oder die fehlenden Teile vergleichen: Bei ⟦7/8⟧ fehlt ⟦1/8⟧, bei ⟦5/6⟧ fehlt ⟦1/6⟧. Welches Stück ist kleiner?"
         ]
       ]
     },
@@ -127,37 +277,70 @@
       "items": [
         "**Bringt Brüche auf einen gemeinsamen Nenner**: effizient. *Fragen, was der neue Nenner bedeutet; beim Klassengespräch als zweites zeigen.*",
         "**Zeichnet ein Bruchbild oder einen Bruchstreifen**: ein richtiger alternativer Weg. *Beim Klassengespräch zuerst zeigen; mit dem Nenner-Verfahren verknüpfen.*",
-        "**Vergleicht nur Gesamtmengen oder Stückzahlen**: die zentrale Fehlvorstellung. *Fragen: Wie viel bekommt ein einzelnes Kind?*",
-        "**Stockt beim Erweitern (Aufgabe 4)**: ein Rechenproblem, kein Bruchproblem. *Die Nenner-24-Karte anbieten.*"
+        "**Vergleicht nur Gesamtmengen**: „3 Liter sind mehr als 2 Liter.“ *Fragen: Wie viel bekommt ein einzelnes Kind?*",
+        "**Stockt beim Erweitern (Aufgaben 3 und 5)**: ein Rechenproblem, kein Problem mit dem Bruchbegriff. *Auf den Tipp mit dem gemeinsamen Nenner hinweisen.*",
+        "**Achtet nur auf die Kinderzahl oder die fehlenden Teile**: Die Antwort kann trotzdem richtig sein. *Immer nach der Begründung fragen.*"
       ]
     },
     "exit_ticket": {
-      "teacher": "Auf einem halben Blatt einsammeln. Die Falle spiegelt Aufgabe 3: Wer Mia zustimmt, vergleicht Gesamtmengen statt Anteile pro Kind.",
+      "teacher": "Letzte Seite des Arbeitsblatts jetzt austeilen, einzeln bearbeiten lassen und einsammeln. Mias Aussage ist falsch. Beim Einordnen zählt die Begründung, nicht nur die gewählte Gruppe.",
       "student": {
         "type": "callout",
         "kind": "student-task",
         "label": "Zeig, was du kannst",
-        "text": "Gruppe Grün teilt 5 Muffins auf 6 Kinder auf. Gruppe Gelb teilt 4 Muffins auf 5 Kinder auf. Mia sagt, Gruppe Grün bekommt mehr, weil 5 mehr ist als 4. Vergleiche die Anteile pro Kind. Wer hat recht, und warum? Verwende in deiner Antwort das Wort **Anteil**."
+        "text": "Gruppe Grün teilt 4 Muffins auf 7 Kinder auf. Gruppe Gelb teilt 2 Muffins auf 3 Kinder auf. Mia sagt: „Gruppe Grün bekommt mehr pro Kind, weil 4 mehr ist als 2.“ Vergleiche die Anteile pro Kind. Hat Mia recht? Begründe mit einer Rechnung oder einem Bild. Verwende das Wort **Anteil**."
+      },
+      "loesung": {
+        "ergebnis": "Mia hat nicht recht. Gruppe Gelb bekommt mehr pro Kind.",
+        "rechenweg": [
+          "Gruppe Grün: ⟦4/7⟧ = ⟦12/21⟧, Gruppe Gelb: ⟦2/3⟧ = ⟦14/21⟧",
+          "⟦14/21⟧ > ⟦12/21⟧, also ⟦2/3⟧ > ⟦4/7⟧"
+        ],
+        "erwartung": [
+          "Beispielantwort: „Mia hat nicht recht. Der Anteil pro Kind ist in Gruppe Gelb ⟦14/21⟧ und in Gruppe Grün nur ⟦12/21⟧.“",
+          "Ebenso richtig sind gleiche Zähler (⟦2/3⟧ = ⟦4/6⟧ und ⟦4/6⟧ > ⟦4/7⟧), Dezimalzahlen oder ein genaues Bild."
+        ],
+        "typische_fehler": [
+          {
+            "antwort": "Mia hat recht, weil 4 mehr ist als 2",
+            "deutet_auf": "Vergleicht die Gesamtmenge."
+          },
+          {
+            "antwort": "Gruppe Gelb, weil dort weniger Kinder teilen",
+            "deutet_auf": "Vergleicht nur die Zahl der Kinder. Richtige Wahl, falsche Begründung."
+          },
+          {
+            "antwort": "Gruppe Gelb, weil nur ein Teil fehlt und bei Grün drei",
+            "deutet_auf": "Zählt fehlende Teile, ohne ihre Größe zu beachten. Richtige Wahl, falsche Begründung."
+          }
+        ],
+        "pruefung": [
+          "4/7 = 12/21",
+          "2/3 = 14/21",
+          "2/3 > 4/7",
+          "2/3 = 4/6",
+          "4/6 > 4/7"
+        ]
       }
     },
     "lehrkraft_merkblatt": {
       "type": "paragraph",
-      "text": "Bruchstreifen falten: Papierstreifen so oft falten, wie der Nenner sagt, und so viele Teile einfärben, wie der Zähler sagt."
+      "text": "Bruchstreifen herstellen: Den Papierstreifen in so viele gleich große Teile teilen, wie der Nenner sagt. Dann so viele Teile einfärben, wie der Zähler sagt. Halbe, Viertel und Achtel lassen sich falten. Drittel und Sechstel besser mit dem Lineal abmessen (Streifenlänge 12 cm)."
     },
     "exit_sort": {
       "type": "cards",
       "items": [
         {
           "title": "Verstanden",
-          "text": "Beide Anteile richtig verglichen (5/6 und 4/5), wählt Gruppe Grün und begründet mit dem gemeinsamen Nenner."
+          "text": "Widerspricht Mia und begründet schlüssig, dass ⟦2/3⟧ größer ist als ⟦4/7⟧: mit gleichen Nennern, gleichen Zählern, Dezimalzahlen oder einem genauen Bild."
         },
         {
           "title": "Fast so weit",
-          "text": "Bringt die Brüche richtig auf einen gemeinsamen Nenner, macht aber einen Rechenfehler oder vergleicht nur einen Bruch; Schlussfolgerung passt zu den eigenen Zahlen."
+          "text": "Schreibt beide Anteile pro Kind richtig auf (⟦4/7⟧ und ⟦2/3⟧), vergleicht sie aber falsch oder ohne Begründung."
         },
         {
           "title": "Braucht Wiederholung",
-          "text": "Stimmt Mia zu, weil 5 > 4, oder vergleicht nur die Kinderzahl, ohne einen Anteil pro Kind zu berechnen."
+          "text": "Bestimmt keine Anteile pro Kind oder entscheidet mit einer Fehlregel: „4 ist mehr als 2“, „weniger Kinder, also mehr“, „es fehlt nur ein Teil“. Das gilt auch, wenn Gruppe Gelb gewählt wurde."
         }
       ]
     },
@@ -267,9 +450,9 @@
               "type": "list",
               "label": "Materialien",
               "items": [
-                "Beamer oder Plakat",
-                "Arbeitsblatt 'Wer bekommt mehr?' (1 pro Zweiergruppe)",
-                "Hinweiskarten, 4 Stück, ausgeschnitten - 1 Satz pro Tisch",
+                "Plakat mit der Tabelle vom Arbeitsblatt (selbst vorbereiten oder projizieren)",
+                "Arbeitsblatt „Wer bekommt mehr?“ (1 pro Schüler:in); die letzte Seite mit der Abschlussfrage einzeln kopieren und erst am Schluss austeilen",
+                "Gleich lange Papierstreifen (2 pro Zweiergruppe) und Farbstifte",
                 "Whiteboards"
               ]
             },
@@ -300,7 +483,7 @@
             {
               "type": "labeled",
               "label": "Voraussetzungen",
-              "text": "Schüler:innen können Brüche bereits lesen und einfache Brüche darstellen; heute wird daraus ein Vergleichswerkzeug. Die Bruchstreifen-Hinweiskarte baut auf dem Falten von Papierstreifen aus der 1. Klasse auf."
+              "text": "Schüler:innen können Brüche bereits lesen und einfache Brüche darstellen; heute wird daraus ein Vergleichswerkzeug. Bruchstreifen helfen allen, denen der gemeinsame Nenner noch schwerfällt."
             }
           ]
         },
@@ -345,10 +528,10 @@
             {
               "type": "list",
               "items": [
-                "Bruch, Zähler, Nenner, Erweitern, Kürzen am Plakat definieren",
-                "Die Schokoladen-Aufteilungen als Bruch modellieren: 3 Tafeln : 4 Kinder → 3/4 pro Kind",
-                "Abkürzung: gemeinsamer Nenner finden, dann nur die Zähler vergleichen; Abstimmung auflösen",
-                "Whiteboard-Check: 2/3 oder 3/5 - was ist größer? (2/3)"
+                "Zähler, Nenner und Erweitern kurz wiederholen",
+                "Mit neuen Zahlen vorzeigen: 2 Tafeln für 3 Kinder → ⟦2/3⟧ pro Kind, 3 Tafeln für 5 Kinder → ⟦3/5⟧ pro Kind",
+                "Vergleichsweg zeigen: ⟦2/3⟧ = ⟦10/15⟧ und ⟦3/5⟧ = ⟦9/15⟧, also ⟦2/3⟧ > ⟦3/5⟧. Die Abstimmung zur Schokolade bleibt offen; Aufgabe 1 löst sie auf.",
+                "Whiteboard-Check: Was ist größer, ⟦5/9⟧ oder ⟦2/3⟧? (⟦2/3⟧, denn ⟦6/9⟧ > ⟦5/9⟧)"
               ]
             },
             {
@@ -362,21 +545,16 @@
             },
             {
               "type": "paragraph",
-              "text": "Zweiergruppen bearbeiten die fünf Vergleichsaufgaben. Jede Antwort verwendet das Wort 'Anteil'. Hinweiskarten liegen umgedreht auf jedem Tisch."
+              "text": "Zweiergruppen bearbeiten die Aufgaben 1 bis 4. Aufgabe 5 ist für Schnelle. In den Antworten zu 1 bis 3 kommt das Wort „Anteil“ vor. Papierstreifen liegen auf jedem Tisch bereit."
             },
             {
               "type": "labeled",
               "label": "Abdeckung",
-              "text": "einfacher Bruchvergleich → 1-2; Gesamtmengen-Falle → 3; ungerades Erweitern → 4; zwei Anteile gleichzeitig → 5; die Abschlussfrage testet die Falle erneut."
+              "text": "Vergleich mit Streifen → 1; ein Nenner ist Vielfaches des anderen → 2; Gesamtmengen-Falle, beide Brüche erweitern → 3; Zahlenstrahl und Ordnen → 4; Vertiefung → 5; die Abschlussfrage stellt die Falle erneut."
             },
             {
               "type": "from_shared",
               "key": "bruch_tabelle"
-            },
-            {
-              "type": "labeled",
-              "label": "Was jede Aufgabe prüft",
-              "text": "Anteil pro Kind (Basis): Aufgaben 1-2 · Gesamtmengen-vs-Anteil-Falle: Aufgabe 3 · ungerades Erweitern: Aufgabe 4 · Begründung des besseren Anteils: Aufgabe 5 · die Falle erneut mit neuen Zahlen: Abschlussfrage"
             },
             {
               "type": "from_shared",
@@ -422,15 +600,20 @@
                 [
                   "Bruchstreifen zeichnen",
                   "Kein Zugang zum Vergleich",
-                  "Zwei gleich lange Streifen falten und einfärben"
+                  "Zwei gleich lange Streifen einteilen und einfärben"
+                ],
+                [
+                  "Gemeinsamer Nenner 40",
+                  "Aufgabe 3",
+                  "⟦2/5⟧ = ⟦16/40⟧ und ⟦3/8⟧ = ⟦15/40⟧"
                 ],
                 [
                   "Gemeinsamer Nenner 24",
-                  "Ungerades Erweitern (Aufgabe 4)",
-                  "7/8 = 21/24 und 5/6 = 20/24"
+                  "Aufgabe 5",
+                  "⟦7/8⟧ = ⟦21/24⟧ und ⟦5/6⟧ = ⟦20/24⟧"
                 ],
                 [
-                  "Anteil-pro-Kind-Karte",
+                  "Nach einem Kind fragen",
                   "Vergleicht nur Gesamtmengen",
                   "Menge ÷ Kinderzahl = Anteil für 1 Kind"
                 ]
@@ -443,15 +626,15 @@
             },
             {
               "type": "paragraph",
-              "text": "Zweiergruppen tauschen Antworten zu Aufgabe 3-4 mit einer Nachbargruppe, stimmen zu oder widersprechen. Danach im Plenum: zuerst eine Gruppe mit Bruchstreifen zeigen lassen, dann eine mit gemeinsamem Nenner, und beide verknüpfen."
+              "text": "Zweiergruppen tauschen Antworten zu Aufgabe 1 und 3 mit einer Nachbargruppe, stimmen zu oder widersprechen. Danach im Plenum: Aufgabe 1 zuerst mit Bruchstreifen zeigen lassen, dann mit gemeinsamem Nenner, und beide Wege verknüpfen. Bei Aufgabe 3 klären: Warum reicht hier eine Zeichnung nicht?"
             },
             {
               "type": "list",
               "label": "Gesprächsfragen",
               "items": [
-                "Wo steckt das 'eine Kind' in jeder Strategie?",
+                "Wo steckt das „eine Kind“ in jeder Strategie?",
                 "Warum verliert die 3-Liter-Aufteilung, obwohl sie mehr Saft enthält?",
-                "Zwei Anteile beschreiben die Äpfel. Was sagt jeder davon aus?"
+                "Welche Brüche liegen am Zahlenstrahl nah beisammen? Wie habt ihr entschieden?"
               ]
             },
             {
@@ -461,7 +644,7 @@
             },
             {
               "type": "paragraph",
-              "text": "Am Plakat jede Aufgabe festhalten: gegebene Aufteilung → Anteil pro Kind. Zusammenfassen: Anteile sind vergleichbar, weil sich beide auf genau ein Kind beziehen."
+              "text": "Am Plakat jede Aufgabe festhalten: gegebene Aufteilung → Anteil pro Kind. Zusammenfassen: Zuerst bestimmen wir den Anteil für ein Kind. Dann machen wir die Brüche gleichnamig. Jetzt sind alle Teile gleich groß, und wir vergleichen nur noch die Zähler."
             },
             {
               "type": "phase_header",
@@ -497,12 +680,12 @@
             {
               "type": "labeled",
               "label": "Die Fallen beibehalten",
-              "text": "Aufgabe 3 und die Abschlussfrage sind die einzigen Aufgaben, die 'mehr Gesamtmenge = mehr Anteil' auffangen. Ohne sie wirken alle Schüler:innen kompetent."
+              "text": "Aufgabe 2 deckt „größere Zahlen, größerer Bruch“ auf, Aufgabe 3 und die Abschlussfrage „mehr Gesamtmenge, mehr Anteil“. Ohne sie bliebe die Fehlvorstellung unbemerkt."
             },
             {
               "type": "labeled",
               "label": "Die 10-minütige Besprechung schützen",
-              "text": "Genau hier verbindet sich der Bruchstreifen mit der Nenner-Abkürzung, und 'Anteil pro Kind' festigt sich."
+              "text": "Genau hier verbindet sich der Bruchstreifen mit dem Weg über den gemeinsamen Nenner, und „Anteil pro Kind“ festigt sich."
             },
             {
               "type": "labeled",
@@ -534,7 +717,9 @@
                   "key": "anchor_task"
                 },
                 {
-                  "type": "answer_box"
+                  "type": "answer_box",
+                  "height_pt": 56,
+                  "ruled": true
                 }
               ]
             }
@@ -551,7 +736,7 @@
               "type": "callout",
               "kind": "student-note",
               "label": "Denk daran",
-              "text": "Verwende in jeder Antwort das Wort **Anteil**. *Anteil* bedeutet *das, was auf ein Kind entfällt*."
+              "text": "Verwende bei den Aufgaben 1 bis 3 das Wort **Anteil**. *Anteil* bedeutet hier: *das, was ein Kind bekommt*."
             },
             {
               "type": "from_shared",
@@ -566,7 +751,22 @@
                   "label": "1"
                 },
                 {
-                  "type": "answer_box"
+                  "type": "bruchstreifen",
+                  "streifen": [
+                    {
+                      "teile": 4,
+                      "label": "Gruppe Rot"
+                    },
+                    {
+                      "teile": 3,
+                      "label": "Gruppe Blau"
+                    }
+                  ]
+                },
+                {
+                  "type": "answer_box",
+                  "size": "small",
+                  "lineatur": "karo"
                 }
               ]
             },
@@ -579,7 +779,9 @@
                   "label": "2"
                 },
                 {
-                  "type": "answer_box"
+                  "type": "answer_box",
+                  "height_pt": 86,
+                  "lineatur": "karo"
                 }
               ]
             },
@@ -593,11 +795,12 @@
                 },
                 {
                   "type": "paragraph",
-                  "text": "Ich (stimme zu / stimme nicht zu), weil ein Kind in Gruppe Rot __________ Liter und in Gruppe Blau __________ Liter bekommt."
+                  "text": "Ein Kind in Gruppe Rot bekommt __________ Liter, ein Kind in Gruppe Blau __________ Liter. Amir hat (recht / nicht recht), weil …"
                 },
                 {
                   "type": "answer_box",
-                  "ruled": true
+                  "size": "med",
+                  "lineatur": "karo"
                 }
               ]
             },
@@ -610,7 +813,15 @@
                   "label": "4"
                 },
                 {
-                  "type": "answer_box"
+                  "type": "number_line",
+                  "min": 0,
+                  "max": 1,
+                  "ticks": 12
+                },
+                {
+                  "type": "answer_box",
+                  "height_pt": 86,
+                  "lineatur": "karo"
                 }
               ]
             },
@@ -623,15 +834,24 @@
                   "label": "5"
                 },
                 {
-                  "type": "answer_box"
+                  "type": "answer_box",
+                  "height_pt": 114,
+                  "lineatur": "karo"
                 }
               ]
+            },
+            {
+              "type": "page_break"
             }
           ]
         },
         {
           "heading": "Zeig, was du kannst",
           "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Name: ____________________"
+            },
             {
               "type": "from_shared",
               "key": "ki_regel"
@@ -645,7 +865,8 @@
                 },
                 {
                   "type": "answer_box",
-                  "ruled": true
+                  "size": "med",
+                  "lineatur": "karo"
                 }
               ]
             }
@@ -719,6 +940,65 @@
             {
               "type": "from_shared",
               "key": "exit_sort"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loesungen",
+      "audience": "teacher",
+      "eyebrow": "2. Klasse Mathematik · Nur für die Lehrkraft",
+      "title": "Lösungen: Wer bekommt mehr?",
+      "meta": "Zum Arbeitsblatt „Wer bekommt mehr?“ · nicht austeilen",
+      "sections": [
+        {
+          "heading": "Gemeinsamer Einstieg",
+          "blocks": [
+            {
+              "type": "loesung",
+              "key": "anchor_task",
+              "label": "Einstieg"
+            }
+          ]
+        },
+        {
+          "heading": "Aufgaben 1 bis 5",
+          "blocks": [
+            {
+              "type": "loesung",
+              "key": "p1",
+              "label": "1"
+            },
+            {
+              "type": "loesung",
+              "key": "p2",
+              "label": "2"
+            },
+            {
+              "type": "loesung",
+              "key": "p3",
+              "label": "3"
+            },
+            {
+              "type": "loesung",
+              "key": "p4",
+              "label": "4"
+            },
+            {
+              "type": "loesung",
+              "key": "p5",
+              "label": "5"
+            }
+          ]
+        },
+        {
+          "heading": "Abschlussfrage",
+          "blocks": [
+            {
+              "type": "loesung",
+              "key": "exit_ticket",
+              "label": "Zeig, was du kannst"
             }
           ]
         }

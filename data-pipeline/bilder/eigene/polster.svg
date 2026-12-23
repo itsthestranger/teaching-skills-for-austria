@@ -1,0 +1,4 @@
+<svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+<g id="color"><path fill="#92d3f5" d="M12 20 C26 25 46 25 60 20 C64 19 66 22 64 25 C60 34 60 42 64 50 C66 53 63 56 60 55 C46 50 26 50 12 55 C9 56 6 53 8 50 C12 42 12 34 8 25 C6 22 9 19 12 20 Z"/></g>
+<g id="line" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20 C26 25 46 25 60 20 C64 19 66 22 64 25 C60 34 60 42 64 50 C66 53 63 56 60 55 C46 50 26 50 12 55 C9 56 6 53 8 50 C12 42 12 34 8 25 C6 22 9 19 12 20 Z"/><path d="M16 28 C18 27 20 28 21 30 M56 47 C54 48 52 47 51 45"/></g>
+</svg>

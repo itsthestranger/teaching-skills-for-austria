@@ -68,11 +68,15 @@ plus ein `documents`-Array, gerendert mit
 - **drei Niveau-Materialien** (Schüler:innen, unter/auf/über) — je ein eigenständiges
   Arbeitsblatt-Dokument, das dieselbe Zielkompetenz im selben Szenario bearbeitet (siehe Schritt 3);
   keine Stufe ersetzt Kompetenz, Fachgegenstand oder Kontext einer anderen.
+- **`loesungen`** (Lehrkraft) — Ergebnis, Rechenweg, Erwartung und typische Fehler zu **jeder**
+  Aufgabe aller Stufen, je Stufe ein Abschnitt, mit denselben Nummern wie auf den Arbeitsblättern.
+  Lösungen stehen nur hier.
 
 Herkunft ist in jedem Dokument sichtbar getrennt: amtlicher Lehrplantext (`herkunftsblock` mit
 `amtlich: true` und `quelle`) vs. optionales Lehrkraft-Material aus `docs/`
 (`herkunftsblock` mit `amtlich: false` und `quelle_hinweis`; nie als amtlich ausgewiesen, siehe
-`references/kompetenzdaten.md` und `at-unterrichtsplanung/references/lehrkraft_material.md`).
+`plugin/skills/at-unterrichtsplanung/references/kompetenzdaten.md` und
+`plugin/skills/at-unterrichtsplanung/references/lehrkraft_material.md`).
 `allenfalls`-Inhalte sind real amtliche Daten, aber ausdrücklich nicht verpflichtend — nie
 stillschweigend als Kernstoff dargestellt.
 
@@ -181,6 +185,12 @@ fachgetrieben:
    skill-eigene, an `stammsatz`/`text` rückgebundene Vertiefung — nie eine behauptete
    Standard-AHS-Abfrage.
 
+Lautet `niveaus` `grundlegend`/`erweitert`/`vertiefend` (alle Fächer der Volksschule), entsprechen sie
+der Reihe nach unter/auf/über. Diese Bezeichnungen stehen nur in Dokumenten für die Lehrkraft. Auf den
+Blättern der Schüler:innen steht kein Niveau und kein Zeichen, das eine Rangfolge zeigt (nicht
+„leicht“, nicht ●/●●/●●●), sondern ein neutrales Merkmal, z. B. „Blatt Ahorn“, „Blatt Birke“, „Blatt
+Eiche“. Die Zuordnung steht im Plan.
+
 Jede Stufe enthält mindestens eine offene oder Selbstreflexions-Aufforderung und mindestens eine
 Aufgabe, die über reines Rechnen/Abrufen hinausgeht. Stufen-Zuweisung wird im Differenzierungsplan
 begründet und ausdrücklich als anhand formativer Evidenz revidierbar gekennzeichnet, nicht als
@@ -223,6 +233,18 @@ die Festlegung vor.
 - Ein fehlender oder ungültiger Wert wird als „Ohne KI“ gedruckt und von `pruefe_verankerung.py`
   als `ki-einsatz-ungueltig` gemeldet.
 
+## Aufgaben, Lösungen und Abbildungen (zu Schritt 3 und 4)
+
+Vor dem Schreiben der Materialdatei
+`plugin/skills/at-unterrichtsplanung/references/materialdatei.md` (Aufbau und alle Bausteine) und
+`plugin/skills/at-unterrichtsplanung/references/aufgaben_und_abbildungen.md` lesen (Pflicht). In der
+zweiten steht, wie eine Aufgabe mit ihrer `loesung` in `shared` angelegt wird, wie Brüche gesetzt werden
+(`⟦3/4⟧`) und welche Abbildungen und Lesetexte es gibt. Für die Volksschule und für Kinder, die Deutsch lernen, zusätzlich
+`plugin/skills/at-unterrichtsplanung/references/bilder.md`: Wörter mit Bild stützen oft besser als mehr
+Text. Jede Aufgabe jeder Stufe hat einen eigenen Schlüssel; kommt
+dieselbe Aufgabe in mehreren Stufen vor, denselben Schlüssel verwenden. Stützen der Unter-Stufe (z. B.
+Bruchstreifen zum Färben) erleichtern den Zugang, verraten aber nicht die Antwort.
+
 ## Schritt 4 — In einem Turn Material und DOCX ausgeben
 
 Sobald die Angaben ausreichen, den gesamten folgenden Ablauf in **einer** Antwort ohne
@@ -230,7 +252,7 @@ Bestätigungsrunde ausführen:
 
 1. Eine vollständige Materialdatei schreiben: `{"shared": {…}, "documents": […]}` mit
    `{"id": "differenzierungsplan", "audience": "teacher", …}` und je einem Dokument pro erzeugter
-   Stufe (`audience: "student"`). Amtliche Verankerung (`kompetenzbezug` mitsamt `quelle`) gehört
+   Stufe (`audience: "student"`), dazu `{"id": "loesungen", "audience": "teacher", …}`. Amtliche Verankerung (`kompetenzbezug` mitsamt `quelle`) gehört
    in `shared` und wird von jedem Dokument, das sie zeigt, per `from_shared` referenziert — nie in
    einem zweiten Dokument erneut abgetippt.
 2. Verbindliche und `allenfalls`-Inhalte in getrennten, eindeutig beschrifteten Blöcken ausgeben,
@@ -244,7 +266,17 @@ Bestätigungsrunde ausführen:
    Bei Exit-Code ungleich 0 die gemeldeten Verletzungen beheben (Schritt 2 erneut, nie den
    Checker umgehen) und danach erneut prüfen. Kein Material wird ausgegeben, das diesen Checker
    nicht besteht.
-4. Unmittelbar danach den vorhandenen Renderer ausführen — keine Rendererlogik kopieren:
+4. **Aufgaben lösen und kritisch durchsehen:**
+   `plugin/skills/at-unterrichtsplanung/references/qualitaetspruefung.md` lesen und die Schritte A bis
+   C für alle Stufen ausführen. Zusätzlich prüfen, ob alle Stufen dieselbe Zielkompetenz bearbeiten
+   und die Unter-Stufe noch selbst denken lässt. Ändert sich die Materialdatei, Punkt 3 wiederholen.
+
+   ```bash
+   python3 plugin/scripts/pruefe_aufgaben.py <pfad>/differenzierung.json
+   ```
+
+   Kein Arbeitsblatt wird ausgegeben, das diese Prüfung nicht besteht.
+5. Unmittelbar danach den vorhandenen Renderer ausführen — keine Rendererlogik kopieren:
 
    ```bash
    python3 plugin/skills/at-differenzierung/scripts/render_documents.py \
@@ -252,4 +284,5 @@ Bestätigungsrunde ausführen:
    ```
 
    In der Antwort die tatsächlich geschriebenen Pfade nennen und nur dann Erfolg melden, wenn der
-   Renderer mit Status 0 beendet wurde.
+   Renderer mit Status 0 beendet wurde. Danach Schritt D und E der `qualitaetspruefung.md`: die
+   Ausgabe ansehen und der Lehrkraft kurz sagen, was geprüft und geändert wurde und was offen ist.

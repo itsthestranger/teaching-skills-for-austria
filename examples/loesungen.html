@@ -1,0 +1,180 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Lösungen: Wer bekommt mehr?</title><style>:root{--primary:#17A267;--title-color:#14613F;--text:#222222;--muted:#666666;--rule:#D0D4D8;--border:#CBD2D8;--title-size:22.0pt;--body-size:10.5pt}
+/* Copyright 2026 Anthropic, PBC
+   Copyright 2026 Learning Commons
+   SPDX-License-Identifier: Apache-2.0 */
+
+/* Lesson artifact stylesheet — designer-editable.
+   :root vars (--primary, --text, --muted, --rule, --border, --title-size, --body-size)
+   are injected by render_lesson_html.css(). Everything else lives here. */
+
+body{font-family:'Helvetica Neue',Arial,sans-serif;color:var(--text);margin:0;background:#fff}
+.page{max-width:7.1in;margin:0 auto;padding:36pt 24pt;font-size:var(--body-size);line-height:1.55}
+
+/* --- header ------------------------------------------------------------ */
+.hdr{margin-bottom:12pt}
+.eyebrow{color:var(--primary);font-size:9pt;font-weight:700;letter-spacing:1.2pt;text-transform:uppercase}
+.title{color:var(--text);font-size:var(--title-size);font-weight:700;line-height:1.2;letter-spacing:-0.3pt;margin-top:6pt}
+.meta{color:var(--muted);font-size:9pt;margin-top:7pt;line-height:1.5}
+
+/* --- headings ---------------------------------------------------------- */
+.h1{font-size:14pt;font-weight:700;letter-spacing:-0.1pt;border-top:1pt solid var(--rule);
+    padding-top:18pt;margin:24pt 0 12pt;page-break-after:avoid}
+.h2{font-size:12pt;font-weight:700;color:var(--primary);margin:16pt 0 8pt;page-break-after:avoid}
+.h2.phase{display:flex;justify-content:space-between;align-items:baseline}
+.h2 .mins{font-weight:400;font-size:9pt;color:var(--muted)}
+.h3{font-size:10.5pt;font-weight:700;margin:12pt 0 6pt;page-break-after:avoid}
+
+/* --- body -------------------------------------------------------------- */
+p{margin:0 0 8pt}
+.listlabel{margin:10pt 0 2pt}
+ul,ol{margin:0 0 10pt;padding-left:20pt}li{margin:0 0 5pt}
+ul.check{list-style:none;padding-left:4pt}ul.check li:before{content:"\2610  "}
+.instr{color:var(--text);margin:8pt 0 10pt}
+
+/* --- callouts (icon-differentiated, B+W-safe) -------------------------- */
+.co{border:1pt solid var(--border);border-radius:6pt;padding:10pt 12pt;margin:6pt 0 12pt;
+    page-break-inside:avoid}
+.co-label{font-size:9.5pt;margin-bottom:4pt;display:flex;gap:6pt;align-items:baseline}
+.co-icon{font-size:11pt;line-height:1}
+.co.special{border-color:#5BB088}
+.co.task{border-color:#9FB8D8}
+.co.tnote{border-color:#E8C98A}
+.co.snote{border-color:#E8C98A}
+.co.kompetenz{border-color:#7A8CC4;background:#F5F6FB}
+.kb-id{color:var(--muted);font-weight:400;font-size:9pt}
+.kb-quote{font-style:italic;margin:2pt 0 6pt}
+.kb-cite{color:var(--muted);font-size:8pt;margin:0}
+
+/* --- origin marking (herkunftsblock: official RIS vs teacher-supplied docs/) --
+   Left-border accent (like .niveau's tier borders) is a second, color-based signal
+   on top of the icon + label text that already carries the distinction in B+W
+   print. .herkunft-amtlich shares the kompetenz accent (both mean "official,
+   verbatim, cited"); .herkunft-docs gets its own hue so the two are never
+   visually confusable. */
+.co.herkunft-amtlich{border-color:#7A8CC4;border-left:3pt solid #7A8CC4;background:#F5F6FB}
+.co.herkunft-docs{border-color:#B2652E;border-left:3pt solid #B2652E;background:#FBF1E8}
+
+/* --- per-task AI-use rule (ki_einsatz, KI-Strategie Perspektive 6) ------------
+   Compact: it sits next to every task. The label text carries the rule in B+W print;
+   the left border is a bonus signal. */
+.ki-regel{border-left:3pt solid var(--border);padding:2pt 0 2pt 8pt;margin:4pt 0 8pt;
+    font-size:9.5pt;page-break-inside:avoid}
+.ki-regel p{margin:0 0 2pt}
+.ki-regel ul{margin:2pt 0 2pt 14pt;padding:0}
+.ki-regel.ki-nicht{border-left-color:#B2652E}
+.ki-regel.ki-unterstuetzend,.ki-regel.ki-arbeitsschritte{border-left-color:#5BB088}
+
+/* --- inline formula images (⟦ABB:...⟧ glyphs embedded in a kompetenzbezug quote) ---
+   Source images are 17px @ 96dpi = 12.75pt at the 10.5pt reference body size, ≈1.214x
+   the type size (matches lesson_common.ABB_HEIGHT_RATIO) — sized off the current
+   font-size in em so the glyph stays proportionate to surrounding text, and vertical-
+   aligned to the text baseline so it reads as part of the sentence, not a floated
+   figure. */
+img.abb{height:1.214em;width:auto;vertical-align:baseline;display:inline-block;margin:0 0.05em}
+.abb-missing{color:#B23A3A;font-style:normal;font-weight:700;white-space:nowrap}
+
+/* --- cross-cutting theme tags (chip row) -------------------------------- */
+.tagrow{margin:6pt 0 10pt;display:flex;flex-wrap:wrap;align-items:center;gap:6pt}
+.tagrow-label{font-weight:700;font-size:9.5pt;margin-right:2pt}
+.tag-chip{display:inline-block;background:#F0F4F2;border:0.8pt solid var(--border);
+          border-radius:10pt;padding:2pt 9pt;font-size:8.5pt;color:var(--text)}
+
+/* --- differentiation tiers (niveau_spalte: unter/auf/über side by side) - */
+.niveau-row{display:flex;gap:14pt;margin:6pt 0 14pt}
+.niveau-row .niveau{flex:1;min-width:0}
+.niveau{border:0.8pt solid var(--border);border-left:3pt solid var(--border);
+        border-radius:6pt;padding:9pt 11pt;page-break-inside:avoid}
+.niveau-unter{border-left-color:#E8C98A}
+.niveau-auf{border-left-color:#5BB088}
+.niveau-ueber{border-left-color:#7A8CC4}
+.niveau-head{margin-bottom:6pt}
+.niveau-label{display:block;font-size:8pt;font-weight:700;letter-spacing:0.6pt;
+              text-transform:uppercase;color:var(--muted)}
+.niveau-titel{display:block;font-size:10pt;font-weight:700;color:var(--text);margin-top:1pt}
+
+/* --- tables ------------------------------------------------------------ */
+table{width:100%;border-collapse:separate;border-spacing:0;margin:4pt 0 14pt;
+      font-size:9pt;line-height:1.45;border:0.6pt solid var(--border);border-radius:6pt;
+      overflow:hidden}
+th,td{border-bottom:0.6pt solid var(--border);border-right:0.6pt solid var(--border);
+      padding:7pt 9pt;text-align:left;vertical-align:top}
+th:last-child,td:last-child{border-right:none}
+tr:last-child td{border-bottom:none}
+tr{page-break-inside:avoid}
+th{background:#F6F8F9;font-weight:700}
+table.headless td:first-child{font-weight:600}
+
+/* --- cards ------------------------------------------------------------- */
+.cards{display:flex;gap:12pt;margin:6pt 0 14pt}
+.card{flex:1;border:0.8pt solid var(--border);border-radius:6pt;padding:10pt 12pt;
+      background:#FAFBFB;page-break-inside:avoid}
+.card-title{font-weight:700;font-size:9.5pt;margin-bottom:4pt}
+.card-body{font-size:9pt}
+
+/* --- worksheet primitives --------------------------------------------- */
+.fillin-row{margin:0 0 10pt}
+.fillin{display:inline-block;border-bottom:0.8pt solid var(--text);height:1.1em;vertical-align:baseline}
+.ans{margin:0 0 14pt}
+.ansline{border-bottom:0.7pt solid #8A9299}
+.cols{display:flex;gap:24pt}.cols>div{flex:1;min-width:0}
+
+/* --- registry block types (source_card, number_line) -------------------- */
+.sourcecard{border:0.8pt solid var(--border);border-left:3pt solid var(--primary);
+            border-radius:4pt;padding:9pt 12pt;margin:6pt 0 14pt;page-break-inside:avoid}
+.sourcecard .sc-head{font-size:9.5pt;margin-bottom:5pt}
+.sourcecard .sc-meta{color:var(--muted);font-weight:400}
+.sourcecard .sc-body{font-size:9.5pt;line-height:1.55;white-space:pre-wrap}
+.numberline{margin:10pt 0 18pt;padding:0 8pt}
+.numberline .nl-bar{position:relative;height:28pt;border-top:1.5pt solid var(--text);margin-top:14pt}
+.numberline .nl-tick{position:absolute;top:-6pt;width:0;border-left:1pt solid var(--text);height:10pt}
+.numberline .nl-lab{position:absolute;top:11pt;left:0;transform:translateX(-50%);
+                    font-size:8.5pt;white-space:nowrap}
+.numberline .nl-mark{position:absolute;top:-10pt;width:0;height:0;border-left:5pt solid transparent;
+                     border-right:5pt solid transparent;border-top:8pt solid var(--primary);
+                     transform:translateX(-5pt)}
+.numberline .nl-mlab{position:absolute;top:-22pt;left:0;transform:translateX(-50%);
+                     font-size:8.5pt;font-weight:600;white-space:nowrap;color:var(--primary)}
+
+/* --- worksheets: one readable size throughout (body size comes from the school year) --- */
+.nameline{margin:6pt 0 22pt;font-size:10.5pt}
+.schueler table,.schueler .h3,.schueler .co-label,.schueler .card-title,.schueler .card-body,
+.schueler .sourcecard .sc-body{font-size:inherit}
+.schueler .ki-regel{border-left:none;padding-left:0;font-size:inherit}
+
+.foto-quelle{font-size:7.5pt;color:#666;margin-top:2pt}
+
+/* --- grid of short exercises (aufgabengitter) --------------------------- */
+.gitter{display:grid;column-gap:12pt;margin:4pt 0 12pt}
+.gitter>div{page-break-inside:avoid}
+
+/* --- reading text (lesetext) -------------------------------------------- */
+.lesetext{margin:6pt 0 14pt}
+.lesetext .lt-titel{font-size:1.15em;font-weight:700;margin-bottom:4pt;page-break-after:avoid}
+.lesetext table{table-layout:fixed;border:none;border-radius:0;font-size:inherit;
+                line-height:inherit;margin:0 0 4pt}
+.lesetext td{border:none;padding:0 0 8pt}
+.lesetext td.lt-nr{color:var(--muted);font-weight:700;font-size:0.8em;line-height:2.25}
+.lesetext td.lt-rand{border-left:0.8pt solid #9AA2A9;padding-left:8pt;color:var(--muted);font-size:9pt;line-height:1.4}
+
+/* --- misc -------------------------------------------------------------- */
+.pagebreak{page-break-after:always;border:none;margin:0;height:0}
+.footer{color:var(--muted);font-size:8pt;margin-top:20pt}
+
+@page{size:A4;margin:15mm 18mm}
+@media print{.page{padding:0}body{background:#fff}}
+
+/* --- large display tables (K-2 word grids, sort cards) ------------------ */
+table.display-large td{font-size:18pt;font-weight:600;text-align:center;padding:10pt 12pt;letter-spacing:0.5pt}
+
+/* === Brueche und Abbildungen === */
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+      font-size:0.88em;line-height:1.15;margin:0 0.1em}
+.frac>span{display:block;padding:0 0.2em}
+.frac>span:first-child{border-bottom:0.09em solid currentColor}
+.frac-box{display:inline-block;width:1.2em;height:1.15em;border:0.8pt solid currentColor;
+          margin:0.12em 0;vertical-align:middle}
+.mixed{white-space:nowrap}
+.vis{margin:6pt 0 12pt;page-break-inside:avoid}
+.vis-label{font-weight:700;margin-bottom:4pt}
+.vis-error{font-weight:700;color:#B23A3A}
+</style></head><body><div class="page"><div class="hdr"><div class="eyebrow">2. Klasse Mathematik · Nur für die Lehrkraft</div><div class="title">Lösungen: Wer bekommt mehr?</div><div class="meta">Zum Arbeitsblatt „Wer bekommt mehr?“ · nicht austeilen</div></div><div style="page-break-inside:avoid"><div class="h1"><span>Gemeinsamer Einstieg</span></div><div style="page-break-inside:avoid"><p><b>Einstieg:</b> Gruppe Rot teilt 3 Tafeln Schokolade auf 4 Kinder auf. Gruppe Blau teilt 2 Tafeln auf 3 Kinder auf. Vermutet zuerst: Welche Gruppe bekommt mehr pro Kind? Was müsst ihr herausfinden, um sicher zu sein? Schreibt es als Frage auf.</p><p class="listlabel"><b>Erwartung</b></p><ul><li>Eine Frage, die auf den Anteil für ein einzelnes Kind zielt, zum Beispiel: „Wie viel Schokolade bekommt ein Kind in jeder Gruppe?“</li><li>Noch keine Rechnung verlangen. Die Auflösung folgt in Aufgabe 1: <span class="frac" role="img" aria-label="3/4"><span aria-hidden="true">3</span><span aria-hidden="true">4</span></span> &gt; <span class="frac" role="img" aria-label="2/3"><span aria-hidden="true">2</span><span aria-hidden="true">3</span></span>, in Gruppe Rot bekommt ein Kind mehr.</li></ul></div></div><div style="page-break-inside:avoid"><div class="h1"><span>Aufgaben 1 bis 5</span></div><div style="page-break-inside:avoid"><p><b>1.</b> Schokolade. Gruppe Rot: <span class="frac" role="img" aria-label="3/4"><span aria-hidden="true">3</span><span aria-hidden="true">4</span></span> pro Kind. Gruppe Blau: <span class="frac" role="img" aria-label="2/3"><span aria-hidden="true">2</span><span aria-hidden="true">3</span></span> pro Kind. Färbe die Streifen und vergleiche. In welcher Gruppe bekommt ein Kind mehr?</p><p><b>Ergebnis:</b> Gruppe Rot</p><p class="listlabel"><b>Rechenweg</b></p><ul><li><span class="frac" role="img" aria-label="3/4"><span aria-hidden="true">3</span><span aria-hidden="true">4</span></span> = <span class="frac" role="img" aria-label="9/12"><span aria-hidden="true">9</span><span aria-hidden="true">12</span></span> und <span class="frac" role="img" aria-label="2/3"><span aria-hidden="true">2</span><span aria-hidden="true">3</span></span> = <span class="frac" role="img" aria-label="8/12"><span aria-hidden="true">8</span><span aria-hidden="true">12</span></span></li><li><span class="frac" role="img" aria-label="9/12"><span aria-hidden="true">9</span><span aria-hidden="true">12</span></span> &gt; <span class="frac" role="img" aria-label="8/12"><span aria-hidden="true">8</span><span aria-hidden="true">12</span></span>, also <span class="frac" role="img" aria-label="3/4"><span aria-hidden="true">3</span><span aria-hidden="true">4</span></span> &gt; <span class="frac" role="img" aria-label="2/3"><span aria-hidden="true">2</span><span aria-hidden="true">3</span></span></li></ul><div class="vis"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bruchstreifen, 2 gleich lange Streifen. Streifen 1: 4 gleich große Teile, 3 davon gefärbt, beschriftet „3/4“; Streifen 2: 3 gleich große Teile, 2 davon gefärbt, beschriftet „2/3“." viewBox="0 0 442 57" style="display:block;width:442pt;max-width:100%;height:auto;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact"><rect x="18.76" y="2" width="105.31" height="22" fill="#B4BAC0"/><rect x="124.07" y="2" width="105.31" height="22" fill="#B4BAC0"/><rect x="229.38" y="2" width="105.31" height="22" fill="#B4BAC0"/><line x1="124.07" y1="2" x2="124.07" y2="24" stroke="#222222" stroke-width="0.8"/><line x1="229.38" y1="2" x2="229.38" y2="24" stroke="#222222" stroke-width="0.8"/><line x1="334.69" y1="2" x2="334.69" y2="24" stroke="#222222" stroke-width="0.8"/><rect x="18.76" y="2" width="421.24" height="22" fill="none" stroke="#222222" stroke-width="1.1"/><text x="5.88" y="10.09" font-size="8.5" text-anchor="middle" fill="#222222">3</text><text x="5.88" y="21.86" font-size="8.5" text-anchor="middle" fill="#222222">4</text><line x1="2" y1="13" x2="9.76" y2="13" stroke="#222222" stroke-width="0.7"/><rect x="18.76" y="33" width="140.41" height="22" fill="#B4BAC0"/><rect x="159.17" y="33" width="140.41" height="22" fill="#B4BAC0"/><line x1="159.17" y1="33" x2="159.17" y2="55" stroke="#222222" stroke-width="0.8"/><line x1="299.59" y1="33" x2="299.59" y2="55" stroke="#222222" stroke-width="0.8"/><rect x="18.76" y="33" width="421.24" height="22" fill="none" stroke="#222222" stroke-width="1.1"/><text x="5.88" y="41.09" font-size="8.5" text-anchor="middle" fill="#222222">2</text><text x="5.88" y="52.86" font-size="8.5" text-anchor="middle" fill="#222222">3</text><line x1="2" y1="44" x2="9.76" y2="44" stroke="#222222" stroke-width="0.7"/></svg></div><p class="listlabel"><b>Typische Fehler</b></p><ul><li>„Beide gleich viel, weil jeweils ein Teil fehlt“ → Zählt die fehlenden Teile, ohne ihre Größe zu beachten: <span class="frac" role="img" aria-label="1/4"><span aria-hidden="true">1</span><span aria-hidden="true">4</span></span> ist kleiner als <span class="frac" role="img" aria-label="1/3"><span aria-hidden="true">1</span><span aria-hidden="true">3</span></span>.</li><li>„Gruppe Blau, weil dort weniger Kinder teilen“ → Vergleicht nur die Zahl der Kinder.</li></ul></div></div><div style="page-break-inside:avoid"><p><b>2.</b> Pizza. Schau in die Tabelle. Schreibe für jede Gruppe den Anteil pro Kind als Bruch. Vergleiche die beiden Brüche. In welcher Gruppe bekommt ein Kind mehr?</p><p><b>Ergebnis:</b> Gruppe Blau</p><p class="listlabel"><b>Rechenweg</b></p><ul><li>Gruppe Rot: <span class="frac" role="img" aria-label="5/8"><span aria-hidden="true">5</span><span aria-hidden="true">8</span></span> Pizza pro Kind, Gruppe Blau: <span class="frac" role="img" aria-label="3/4"><span aria-hidden="true">3</span><span aria-hidden="true">4</span></span> Pizza pro Kind</li><li><span class="frac" role="img" aria-label="3/4"><span aria-hidden="true">3</span><span aria-hidden="true">4</span></span> = <span class="frac" role="img" aria-label="6/8"><span aria-hidden="true">6</span><span aria-hidden="true">8</span></span></li><li><span class="frac" role="img" aria-label="6/8"><span aria-hidden="true">6</span><span aria-hidden="true">8</span></span> &gt; <span class="frac" role="img" aria-label="5/8"><span aria-hidden="true">5</span><span aria-hidden="true">8</span></span>, also <span class="frac" role="img" aria-label="3/4"><span aria-hidden="true">3</span><span aria-hidden="true">4</span></span> &gt; <span class="frac" role="img" aria-label="5/8"><span aria-hidden="true">5</span><span aria-hidden="true">8</span></span></li></ul><p class="listlabel"><b>Typische Fehler</b></p><ul><li>„Gruppe Rot, weil 5 &gt; 3 und 8 &gt; 4“ → Vergleicht Zähler und Nenner wie einzelne ganze Zahlen.</li></ul></div><div style="page-break-inside:avoid"><p><b>3.</b> Saft. Amir sagt, Gruppe Blau bekommt mehr, weil 3 Liter mehr ist als 2 Liter. Stimmst du zu? Vergleiche die Anteile pro Kind. Tipp: Der gemeinsame Nenner ist 40.</p><p><b>Ergebnis:</b> Amir hat nicht recht. Gruppe Rot bekommt mehr pro Kind.</p><p class="listlabel"><b>Rechenweg</b></p><ul><li>Gruppe Rot: 2 Liter : 5 = <span class="frac" role="img" aria-label="2/5"><span aria-hidden="true">2</span><span aria-hidden="true">5</span></span> Liter pro Kind</li><li>Gruppe Blau: 3 Liter : 8 = <span class="frac" role="img" aria-label="3/8"><span aria-hidden="true">3</span><span aria-hidden="true">8</span></span> Liter pro Kind</li><li><span class="frac" role="img" aria-label="2/5"><span aria-hidden="true">2</span><span aria-hidden="true">5</span></span> = <span class="frac" role="img" aria-label="16/40"><span aria-hidden="true">16</span><span aria-hidden="true">40</span></span> und <span class="frac" role="img" aria-label="3/8"><span aria-hidden="true">3</span><span aria-hidden="true">8</span></span> = <span class="frac" role="img" aria-label="15/40"><span aria-hidden="true">15</span><span aria-hidden="true">40</span></span>, also <span class="frac" role="img" aria-label="2/5"><span aria-hidden="true">2</span><span aria-hidden="true">5</span></span> &gt; <span class="frac" role="img" aria-label="3/8"><span aria-hidden="true">3</span><span aria-hidden="true">8</span></span></li></ul><p class="listlabel"><b>Typische Fehler</b></p><ul><li>„Stimmt zu, weil 3 Liter mehr sind als 2 Liter“ → Vergleicht die Gesamtmenge und lässt die Zahl der Kinder außer Acht.</li></ul></div><div style="page-break-inside:avoid"><p><b>4.</b> Zahlenstrahl. Trage <span class="frac" role="img" aria-label="5/6"><span aria-hidden="true">5</span><span aria-hidden="true">6</span></span>, <span class="frac" role="img" aria-label="2/3"><span aria-hidden="true">2</span><span aria-hidden="true">3</span></span> und <span class="frac" role="img" aria-label="3/4"><span aria-hidden="true">3</span><span aria-hidden="true">4</span></span> am Zahlenstrahl ein. Ordne die Brüche dann der Größe nach. Beginne mit dem kleinsten.<br>Für Schnelle: Finde einen Bruch, der zwischen <span class="frac" role="img" aria-label="2/3"><span aria-hidden="true">2</span><span aria-hidden="true">3</span></span> und <span class="frac" role="img" aria-label="3/4"><span aria-hidden="true">3</span><span aria-hidden="true">4</span></span> liegt. Erkläre, wie du ihn gefunden hast.</p><p><b>Ergebnis:</b> <span class="frac" role="img" aria-label="2/3"><span aria-hidden="true">2</span><span aria-hidden="true">3</span></span> &lt; <span class="frac" role="img" aria-label="3/4"><span aria-hidden="true">3</span><span aria-hidden="true">4</span></span> &lt; <span class="frac" role="img" aria-label="5/6"><span aria-hidden="true">5</span><span aria-hidden="true">6</span></span></p><p class="listlabel"><b>Rechenweg</b></p><ul><li><span class="frac" role="img" aria-label="2/3"><span aria-hidden="true">2</span><span aria-hidden="true">3</span></span> = <span class="frac" role="img" aria-label="8/12"><span aria-hidden="true">8</span><span aria-hidden="true">12</span></span>, <span class="frac" role="img" aria-label="3/4"><span aria-hidden="true">3</span><span aria-hidden="true">4</span></span> = <span class="frac" role="img" aria-label="9/12"><span aria-hidden="true">9</span><span aria-hidden="true">12</span></span>, <span class="frac" role="img" aria-label="5/6"><span aria-hidden="true">5</span><span aria-hidden="true">6</span></span> = <span class="frac" role="img" aria-label="10/12"><span aria-hidden="true">10</span><span aria-hidden="true">12</span></span></li><li>Für Schnelle: <span class="frac" role="img" aria-label="8/12"><span aria-hidden="true">8</span><span aria-hidden="true">12</span></span> = <span class="frac" role="img" aria-label="16/24"><span aria-hidden="true">16</span><span aria-hidden="true">24</span></span> und <span class="frac" role="img" aria-label="9/12"><span aria-hidden="true">9</span><span aria-hidden="true">12</span></span> = <span class="frac" role="img" aria-label="18/24"><span aria-hidden="true">18</span><span aria-hidden="true">24</span></span>. Dazwischen liegt zum Beispiel <span class="frac" role="img" aria-label="17/24"><span aria-hidden="true">17</span><span aria-hidden="true">24</span></span>.</li></ul><div class="vis"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Zahlenstrahl von 0 bis 1, in 12 gleich große Abschnitte geteilt, 3 Markierungen (beschriftet „2/3“, „3/4“, „5/6“)." viewBox="0 0 431.04 63.27" style="display:block;width:431.04pt;max-width:100%;height:auto;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact"><line x1="5.52" y1="42.57" x2="425.52" y2="42.57" stroke="#222222" stroke-width="1.4"/><line x1="5.52" y1="37.57" x2="5.52" y2="47.57" stroke="#222222" stroke-width="1"/><line x1="40.52" y1="37.57" x2="40.52" y2="47.57" stroke="#222222" stroke-width="1"/><line x1="75.52" y1="37.57" x2="75.52" y2="47.57" stroke="#222222" stroke-width="1"/><line x1="110.52" y1="37.57" x2="110.52" y2="47.57" stroke="#222222" stroke-width="1"/><line x1="145.52" y1="37.57" x2="145.52" y2="47.57" stroke="#222222" stroke-width="1"/><line x1="180.52" y1="37.57" x2="180.52" y2="47.57" stroke="#222222" stroke-width="1"/><line x1="215.52" y1="37.57" x2="215.52" y2="47.57" stroke="#222222" stroke-width="1"/><line x1="250.52" y1="37.57" x2="250.52" y2="47.57" stroke="#222222" stroke-width="1"/><line x1="285.52" y1="37.57" x2="285.52" y2="47.57" stroke="#222222" stroke-width="1"/><line x1="320.52" y1="37.57" x2="320.52" y2="47.57" stroke="#222222" stroke-width="1"/><line x1="355.52" y1="37.57" x2="355.52" y2="47.57" stroke="#222222" stroke-width="1"/><line x1="390.52" y1="37.57" x2="390.52" y2="47.57" stroke="#222222" stroke-width="1"/><line x1="425.52" y1="37.57" x2="425.52" y2="47.57" stroke="#222222" stroke-width="1"/><text x="5.52" y="58.57" font-size="9" text-anchor="middle" fill="#222222">0</text><text x="425.52" y="58.57" font-size="9" text-anchor="middle" fill="#222222">1</text><polygon points="282.02,33.57 289.02,33.57 285.52,41.57" fill="#222222"/><polygon points="317.02,33.57 324.02,33.57 320.52,41.57" fill="#222222"/><polygon points="352.02,33.57 359.02,33.57 355.52,41.57" fill="#222222"/><text x="285.02" y="9.47" font-size="8.07" text-anchor="middle" fill="#222222" font-weight="700">2</text><text x="285.02" y="20.76" font-size="8.07" text-anchor="middle" fill="#222222" font-weight="700">3</text><line x1="281.1" y1="12.29" x2="288.94" y2="12.29" stroke="#222222" stroke-width="1"/><text x="320.02" y="9.47" font-size="8.07" text-anchor="middle" fill="#222222" font-weight="700">3</text><text x="320.02" y="20.76" font-size="8.07" text-anchor="middle" fill="#222222" font-weight="700">4</text><line x1="316.1" y1="12.29" x2="323.94" y2="12.29" stroke="#222222" stroke-width="1"/><text x="355.02" y="9.47" font-size="8.07" text-anchor="middle" fill="#222222" font-weight="700">5</text><text x="355.02" y="20.76" font-size="8.07" text-anchor="middle" fill="#222222" font-weight="700">6</text><line x1="351.1" y1="12.29" x2="358.94" y2="12.29" stroke="#222222" stroke-width="1"/></svg></div><p><b>Erwartung:</b> Für Schnelle ist jeder Bruch zwischen <span class="frac" role="img" aria-label="2/3"><span aria-hidden="true">2</span><span aria-hidden="true">3</span></span> und <span class="frac" role="img" aria-label="3/4"><span aria-hidden="true">3</span><span aria-hidden="true">4</span></span> richtig, wenn die Erklärung passt, zum Beispiel über feinere Teile.</p><p class="listlabel"><b>Typische Fehler</b></p><ul><li>„Dazwischen liegt kein Bruch“ → Überträgt die Zwölftel-Striche auf alle Brüche und verfeinert die Teilung nicht.</li></ul></div><div style="page-break-inside:avoid"><p><b>5.</b> Für Schnelle: Kekse. Schau in die Tabelle. Schreibe für jede Gruppe den Anteil pro Kind als Bruch. Vergleiche die beiden Brüche. In welcher Gruppe bekommt ein Kind mehr? Tipp: Der gemeinsame Nenner ist 24.</p><p><b>Ergebnis:</b> Gruppe Rot</p><p class="listlabel"><b>Rechenweg</b></p><ul><li>Gruppe Rot: <span class="frac" role="img" aria-label="7/8"><span aria-hidden="true">7</span><span aria-hidden="true">8</span></span> Keks pro Kind, Gruppe Blau: <span class="frac" role="img" aria-label="5/6"><span aria-hidden="true">5</span><span aria-hidden="true">6</span></span> Keks pro Kind</li><li><span class="frac" role="img" aria-label="7/8"><span aria-hidden="true">7</span><span aria-hidden="true">8</span></span> = <span class="frac" role="img" aria-label="21/24"><span aria-hidden="true">21</span><span aria-hidden="true">24</span></span> und <span class="frac" role="img" aria-label="5/6"><span aria-hidden="true">5</span><span aria-hidden="true">6</span></span> = <span class="frac" role="img" aria-label="20/24"><span aria-hidden="true">20</span><span aria-hidden="true">24</span></span></li><li><span class="frac" role="img" aria-label="21/24"><span aria-hidden="true">21</span><span aria-hidden="true">24</span></span> &gt; <span class="frac" role="img" aria-label="20/24"><span aria-hidden="true">20</span><span aria-hidden="true">24</span></span>, also <span class="frac" role="img" aria-label="7/8"><span aria-hidden="true">7</span><span aria-hidden="true">8</span></span> &gt; <span class="frac" role="img" aria-label="5/6"><span aria-hidden="true">5</span><span aria-hidden="true">6</span></span></li></ul><p class="listlabel"><b>Typische Fehler</b></p><ul><li>„Beide gleich viel, weil jeweils ein Teil fehlt“ → Beachtet nicht, dass <span class="frac" role="img" aria-label="1/8"><span aria-hidden="true">1</span><span aria-hidden="true">8</span></span> kleiner ist als <span class="frac" role="img" aria-label="1/6"><span aria-hidden="true">1</span><span aria-hidden="true">6</span></span>.</li></ul></div><div style="page-break-inside:avoid"><div class="h1"><span>Abschlussfrage</span></div><div style="page-break-inside:avoid"><p><b>Zeig, was du kannst:</b> Gruppe Grün teilt 4 Muffins auf 7 Kinder auf. Gruppe Gelb teilt 2 Muffins auf 3 Kinder auf. Mia sagt: „Gruppe Grün bekommt mehr pro Kind, weil 4 mehr ist als 2.“ Vergleiche die Anteile pro Kind. Hat Mia recht? Begründe mit einer Rechnung oder einem Bild. Verwende das Wort Anteil.</p><p><b>Ergebnis:</b> Mia hat nicht recht. Gruppe Gelb bekommt mehr pro Kind.</p><p class="listlabel"><b>Rechenweg</b></p><ul><li>Gruppe Grün: <span class="frac" role="img" aria-label="4/7"><span aria-hidden="true">4</span><span aria-hidden="true">7</span></span> = <span class="frac" role="img" aria-label="12/21"><span aria-hidden="true">12</span><span aria-hidden="true">21</span></span>, Gruppe Gelb: <span class="frac" role="img" aria-label="2/3"><span aria-hidden="true">2</span><span aria-hidden="true">3</span></span> = <span class="frac" role="img" aria-label="14/21"><span aria-hidden="true">14</span><span aria-hidden="true">21</span></span></li><li><span class="frac" role="img" aria-label="14/21"><span aria-hidden="true">14</span><span aria-hidden="true">21</span></span> &gt; <span class="frac" role="img" aria-label="12/21"><span aria-hidden="true">12</span><span aria-hidden="true">21</span></span>, also <span class="frac" role="img" aria-label="2/3"><span aria-hidden="true">2</span><span aria-hidden="true">3</span></span> &gt; <span class="frac" role="img" aria-label="4/7"><span aria-hidden="true">4</span><span aria-hidden="true">7</span></span></li></ul><p class="listlabel"><b>Erwartung</b></p><ul><li>Beispielantwort: „Mia hat nicht recht. Der Anteil pro Kind ist in Gruppe Gelb <span class="frac" role="img" aria-label="14/21"><span aria-hidden="true">14</span><span aria-hidden="true">21</span></span> und in Gruppe Grün nur <span class="frac" role="img" aria-label="12/21"><span aria-hidden="true">12</span><span aria-hidden="true">21</span></span>.“</li><li>Ebenso richtig sind gleiche Zähler (<span class="frac" role="img" aria-label="2/3"><span aria-hidden="true">2</span><span aria-hidden="true">3</span></span> = <span class="frac" role="img" aria-label="4/6"><span aria-hidden="true">4</span><span aria-hidden="true">6</span></span> und <span class="frac" role="img" aria-label="4/6"><span aria-hidden="true">4</span><span aria-hidden="true">6</span></span> &gt; <span class="frac" role="img" aria-label="4/7"><span aria-hidden="true">4</span><span aria-hidden="true">7</span></span>), Dezimalzahlen oder ein genaues Bild.</li></ul><p class="listlabel"><b>Typische Fehler</b></p><ul><li>„Mia hat recht, weil 4 mehr ist als 2“ → Vergleicht die Gesamtmenge.</li><li>„Gruppe Gelb, weil dort weniger Kinder teilen“ → Vergleicht nur die Zahl der Kinder. Richtige Wahl, falsche Begründung.</li><li>„Gruppe Gelb, weil nur ein Teil fehlt und bei Grün drei“ → Zählt fehlende Teile, ohne ihre Größe zu beachten. Richtige Wahl, falsche Begründung.</li></ul></div></div><div class="footer">Ohne Gewähr: KI-generierter Entwurf, vor dem Einsatz fachlich prüfen.</div></div></body></html>

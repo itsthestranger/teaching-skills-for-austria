@@ -114,7 +114,7 @@ table.headless td:first-child{font-weight:600}
 .fillin-row{margin:0 0 10pt}
 .fillin{display:inline-block;border-bottom:0.8pt solid var(--text);height:1.1em;vertical-align:baseline}
 .ans{margin:0 0 14pt}
-.ansline{border-bottom:0.7pt solid #C9CFD4}
+.ansline{border-bottom:0.7pt solid #8A9299}
 .cols{display:flex;gap:24pt}.cols>div{flex:1;min-width:0}
 
 /* --- registry block types (source_card, number_line) -------------------- */
@@ -134,11 +134,45 @@ table.headless td:first-child{font-weight:600}
 .numberline .nl-mlab{position:absolute;top:-22pt;left:0;transform:translateX(-50%);
                      font-size:8.5pt;font-weight:600;white-space:nowrap;color:var(--primary)}
 
+/* --- worksheets: one readable size throughout (body size comes from the school year) --- */
+.nameline{margin:6pt 0 22pt;font-size:10.5pt}
+.schueler table,.schueler .h3,.schueler .co-label,.schueler .card-title,.schueler .card-body,
+.schueler .sourcecard .sc-body{font-size:inherit}
+.schueler .ki-regel{border-left:none;padding-left:0;font-size:inherit}
+
+.foto-quelle{font-size:7.5pt;color:#666;margin-top:2pt}
+
+/* --- grid of short exercises (aufgabengitter) --------------------------- */
+.gitter{display:grid;column-gap:12pt;margin:4pt 0 12pt}
+.gitter>div{page-break-inside:avoid}
+
+/* --- reading text (lesetext) -------------------------------------------- */
+.lesetext{margin:6pt 0 14pt}
+.lesetext .lt-titel{font-size:1.15em;font-weight:700;margin-bottom:4pt;page-break-after:avoid}
+.lesetext table{table-layout:fixed;border:none;border-radius:0;font-size:inherit;
+                line-height:inherit;margin:0 0 4pt}
+.lesetext td{border:none;padding:0 0 8pt}
+.lesetext td.lt-nr{color:var(--muted);font-weight:700;font-size:0.8em;line-height:2.25}
+.lesetext td.lt-rand{border-left:0.8pt solid #9AA2A9;padding-left:8pt;color:var(--muted);font-size:9pt;line-height:1.4}
+
 /* --- misc -------------------------------------------------------------- */
 .pagebreak{page-break-after:always;border:none;margin:0;height:0}
 .footer{color:var(--muted);font-size:8pt;margin-top:20pt}
 
+@page{size:A4;margin:15mm 18mm}
 @media print{.page{padding:0}body{background:#fff}}
 
 /* --- large display tables (K-2 word grids, sort cards) ------------------ */
 table.display-large td{font-size:18pt;font-weight:600;text-align:center;padding:10pt 12pt;letter-spacing:0.5pt}
+
+/* === Brueche und Abbildungen === */
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+      font-size:0.88em;line-height:1.15;margin:0 0.1em}
+.frac>span{display:block;padding:0 0.2em}
+.frac>span:first-child{border-bottom:0.09em solid currentColor}
+.frac-box{display:inline-block;width:1.2em;height:1.15em;border:0.8pt solid currentColor;
+          margin:0.12em 0;vertical-align:middle}
+.mixed{white-space:nowrap}
+.vis{margin:6pt 0 12pt;page-break-inside:avoid}
+.vis-label{font-weight:700;margin-bottom:4pt}
+.vis-error{font-weight:700;color:#B23A3A}

@@ -86,6 +86,16 @@ Zusätzlich, nicht Teil der neun, aber wichtig:
   Shard-Schlüssel), `KompetenzNichtGefunden` (ID existiert nicht). `finde_*` werfen sonst nicht
   für "keine Treffer" — nur für einen malformten `fach`.
 
+### Felder der Rückgaben
+
+- **Kompetenz:** `id` (nicht `kompetenz_id`), `fach`, `stufe`, `bereich_name`, `volltext`, `provenienz`,
+  `vorlaeufer`, `folge`, `uebergreifende_themen`, `abbildungen`. In der Materialdatei wird `id` zu
+  `kompetenzbezug.kompetenz_id`.
+- **Anwendungsbereich-Item:** `id`, `text`, `verbindlich`, `kompetenz_id`, `abbildungen`. Es hat keine
+  eigene `provenienz`; im `herkunftsblock` gilt die der Kompetenz, zu der es abgefragt wurde.
+- **`finde_bildungsstandard_bezug`:** `abgedeckt`, `deskriptoren`, `zuordnungen`, `methodik`, `hinweis`
+  bzw. `grund`.
+
 ## Die fünf Bindungsarten für Anwendungsbereiche
 
 `meta.anwendungsbereiche_bindung` hat genau fünf Werte, jede Fachreferenz sagt, welche ihr Fach

@@ -33,6 +33,9 @@ SYNCED_RENDERER_FILES = (
     "render_lesson_docx.py",
     "render_lesson_html.py",
     "theme.css",
+    "visuals.py",
+    "pictures.py",
+    "exercises.py",
 )
 
 
@@ -57,11 +60,12 @@ class RendererCase:
 CASES = (
     RendererCase(
         skill="at-unterrichtsplanung",
-        document_ids=("unterrichtsplanung", "schueler_material", "beobachtungsbogen"),
+        document_ids=("unterrichtsplanung", "schueler_material", "beobachtungsbogen",
+                      "loesungen"),
     ),
     RendererCase(
         skill="at-differenzierung",
-        document_ids=("differenzierungsplan",),
+        document_ids=("differenzierungsplan", "loesungen"),
     ),
 )
 
@@ -118,6 +122,7 @@ def test_fixtures_cover_all_austrian_block_types() -> None:
     )
     assert AUSTRIAN_BLOCK_TYPES <= types_by_skill["at-differenzierung"]
     assert AUSTRIAN_BLOCK_TYPES <= set().union(*types_by_skill.values())
+    assert {"loesung", "bruchstreifen", "number_line"} <= types_by_skill["at-unterrichtsplanung"]
 
 
 def test_paired_renderer_sources_stay_byte_identical() -> None:
@@ -140,3 +145,22 @@ def test_fixture_docx_matches_byte_stable_golden(case: RendererCase, tmp_path: P
         assert first[document_id] == expected, (
             f"{case.skill}/{document_id}.docx differs from its golden file"
         )
+
+
+def test_property_elements_are_in_schema_order() -> None:
+    """Word, unlike LibreOffice, may drop or reject a property at the wrong position."""
+    from docx import Document
+    from docx.oxml.ns import qn
+
+    sys.path.insert(0, str(CASES[0].renderer.parent))
+    from render_lesson_docx import _CHILD_ORDER
+
+    checked = 0
+    for path in GOLDEN_ROOT.rglob("*.docx"):
+        for tag, order in _CHILD_ORDER.items():
+            for el in Document(str(path)).element.iter(qn(f"w:{tag}")):
+                names = [child.tag.split("}")[-1] for child in el]
+                assert set(names) <= set(order), (path.name, tag, names)
+                assert names == sorted(names, key=order.get), (path.name, tag, names)
+                checked += 1
+    assert checked > 500

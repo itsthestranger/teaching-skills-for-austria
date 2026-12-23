@@ -1,7 +1,7 @@
 # AI Skills Unterrichtsplanung & Differenzierung
 
-Two Claude skills that help Austrian teachers plan a lesson and differentiate it into ability tiers,
-working from the official competence descriptions of the Austrian national curriculum
+Six Claude skills that help Austrian teachers plan a lesson, differentiate it into ability tiers,
+make quick practice sheets, adapt worksheets they already have, draft tests and write letters to parents, working from the official competence descriptions of the Austrian national curriculum
 (*Lehrplan 2023*), primary and lower secondary. The skills speak German; this README is in English.
 
 > **A prototype, not a product.** It works and it is tested, but it has never been through a school
@@ -35,8 +35,12 @@ without the skills changing. You have to start somewhere — the longer argument
 
 | Skill | What you get |
 |---|---|
-| **`at-unterrichtsplanung`** — plan a new unit | lesson plan + observation sheet (teacher), student material (class) |
-| **`at-differenzierung`** — tier an existing unit | 1 differentiation plan (teacher) + 3 tiered materials (students) |
+| **`at-unterrichtsplanung`** — plan a new unit | lesson plan + observation sheet (teacher), student material (class) + answer key |
+| **`at-differenzierung`** — tier an existing unit | 1 differentiation plan (teacher) + 3 tiered materials (students) + answer key |
+| **`at-uebungsmaterial`** — quick practice | exercise sheet(s), optionally in versions A and B (students) + answer key |
+| **`at-arbeitsblatt-anpassen`** — adapt your own worksheet | your sheet, changed as you asked; Word files keep their layout + answer key |
+| **`at-leistungsfeststellung`** — draft a test | test with points, optionally in versions A and B (students) + answer key with scoring guide; no grades |
+| **`at-elternbrief`** — write to parents | a one-page letter in German and in simple German, optionally with a slip to cut off |
 
 The axis a unit is tiered along comes from the curriculum rather than from me: *grundlegend ·
 erweitert · vertiefend* in primary school, *Standard / Standard AHS* in lower secondary from the
@@ -49,7 +53,9 @@ second year on. Six subject×stage combinations: **primary** German, mathematics
 
 ## Getting started
 
-Needs a paid Claude subscription and Claude Code — also in the Claude desktop app under the **Code**
+For ordinary Claude chat there is a separate ZIP version, tried successfully in the
+Android app: see route C in
+[`guide/installation.md`](guide/installation.md). The established way needs a paid Claude subscription and Claude Code — also in the Claude desktop app under the **Code**
 tab, so no terminal required.
 
 ```bash
@@ -68,16 +74,19 @@ Without a terminal, supported environments, what comes next:
 |---|---|
 | [`guide/skills.md`](guide/skills.md) | What the skills produce, coverage, differentiation axes |
 | [`guide/installation.md`](guide/installation.md) | Installation and supported environments |
+| [`guide/anleitung-claude-app.md`](guide/anleitung-claude-app.md) | One-page guide in German for teachers using the Claude app |
 | [`guide/data.md`](guide/data.md) | RIS sources, versions, scope, precedence of the published text |
 | [`guide/your-material.md`](guide/your-material.md) | Feeding in your own material |
 | [`guide/legal.md`](guide/legal.md) | Warranty, limits, what the plugin does not do |
 | [`examples/`](examples/) | Generated documents, no installation needed |
 
-Apache-2.0 ([`LICENSE`](LICENSE)) · attribution in [`NOTICE`](NOTICE) · derived from Anthropic's
+Apache-2.0 ([`LICENSE`](LICENSE)) · attribution in [`NOTICE`](NOTICE) · pictures from
+[OpenMoji](https://openmoji.org) under CC BY-SA 4.0
+([details](plugin/data/bilder/LICENSE.md)) · derived from Anthropic's
 [`k12-teacher-skills`](https://github.com/anthropics/k12-teacher-skills) · curriculum text public
 domain under § 7 UrhG. Feel free to take a look, or to improve on any of it.
 
-*Auf Deutsch: Zwei Claude-Skills für Unterrichtsplanung und Differenzierung nach dem Lehrplan 2023,
+*Auf Deutsch: Sechs Claude-Skills für Unterrichtsplanung, Differenzierung, Übungsmaterial, das Anpassen eigener Arbeitsblätter, Tests und Elternbriefe nach dem Lehrplan 2023,
 Primarstufe und Sekundarstufe I. Kein amtliches Angebot des BMB, des IQS oder von Anthropic. Die
 Skills und alle erzeugten Dokumente sind auf Deutsch; die Anleitung unter [`guide/`](guide/) ist
 englisch. Erzeugte Dokumente sind Entwürfe und vor dem Einsatz im Unterricht fachlich zu prüfen.*

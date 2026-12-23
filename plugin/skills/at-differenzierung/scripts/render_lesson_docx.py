@@ -19,24 +19,32 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from xml.sax.saxutils import escape as xml_escape, quoteattr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lesson_common import (  # noqa: E402
     Theme, CALLOUT_KINDS, FILL_IN_CHARS, btype as _btype,
-    resolve_callout_kind, answer_profile, build_header, expand_document, coerce_marks,
+    resolve_callout_kind, answer_profile, build_header, expand_document,
     md_tokens, workspace_height, label_text, label_sep, table_row_height, preamble_blocks,
     coerce_headers, coerce_rows, kompetenz_citation, resolve_niveau_kind, resolve_herkunft,
     split_abbildungen, resolve_abbildung_path, abbildung_missing_marker, ABB_HEIGHT_RATIO,
-    render_with_abbildungen, DEFAULT_FOOTER_NOTE, resolve_ki_einsatz, KI_ICON, KI_LABEL,
+    render_with_abbildungen, footer_text, ki_anzeige, resolve_lesetext, resolve_aufgabengitter,
+    resolve_foto,
+    LESETEXT_MARKER, LESETEXT_NUMMER, LESETEXT_RAND,
+    split_fractions, lineatur_kind,
+)
+from visuals import (  # noqa: E402
+    VISUAL_TYPES, INK, build_drawing, lineatur_drawing, error_marker, clean,
 )
 
 try:
     from docx import Document
-    from docx.shared import Pt, RGBColor, Inches
-    from docx.enum.text import WD_TAB_ALIGNMENT, WD_BREAK, WD_ALIGN_PARAGRAPH
+    from docx.shared import Pt, RGBColor, Inches, Mm
+    from docx.enum.text import WD_TAB_ALIGNMENT, WD_BREAK
     from docx.enum.table import WD_ROW_HEIGHT_RULE
     from docx.oxml.ns import qn
-    from docx.oxml import OxmlElement
+    from docx.oxml import OxmlElement, parse_xml
+    from docx.text.paragraph import Paragraph
 except ImportError:  # pragma: no cover
     print("error: python-docx is required — pip install \"python-docx==1.1.2\"",
           file=sys.stderr)
@@ -81,6 +89,9 @@ def setup_styles(doc, theme: Theme):
         st.paragraph_format.space_before = Pt(before)
         st.paragraph_format.space_after = Pt(after)
     s["LC Eyebrow"].font.all_caps = True
+    # A heading never strands at the foot of a page (html twin: page-break-after:avoid).
+    s["LC H2"].paragraph_format.keep_with_next = True
+    s["LC H3"].paragraph_format.keep_with_next = True
     # The structural paragraph dropped after every table-rendered block (callout,
     # cards, workspace, table) — OOXML wants a paragraph between consecutive
     # tables. Exact 2pt line height keeps it from reading as a blank line.
@@ -89,15 +100,53 @@ def setup_styles(doc, theme: Theme):
 
 # ---- inline runs -------------------------------------------------------------
 
-def add_md(para, text, bold=False, italic=False):
+_W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+_M_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
+_MC_NS = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+
+
+def _math_run(text: str, bold: bool, size) -> str:
+    props = "<w:b/>" if bold else ""
+    if size:
+        props += f'<w:sz w:val="{int(round(size * 2))}"/>'
+    return (f'<m:r><m:rPr><m:sty m:val="{"b" if bold else "p"}"/></m:rPr>'
+            '<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/>'
+            f'{props}</w:rPr><m:t xml:space="preserve">{xml_escape(text)}</m:t></m:r>')
+
+
+def add_fraction(para, num: str, den: str, bold=False, size=None):
+    """Append a native, editable Office math fraction. An empty part is a box to fill in."""
+    num_xml, den_xml = (_math_run(v or "\u25a1", bold, size) for v in (num, den))
+    para._p.append(parse_xml(
+        f'<m:oMath xmlns:m="{_M_NS}" xmlns:w="{_W_NS}"><m:f>'
+        f'<m:num>{num_xml}</m:num><m:den>{den_xml}</m:den></m:f></m:oMath>'))
+
+
+def add_rich(para, text, bold=False, size=None) -> list:
+    """Plain text (no markdown) in which fraction tokens become math. Returns the text
+    runs so callers can format them; without a token this is exactly add_run(text)."""
+    runs = []
+    for kind, part in split_fractions(text) or [("text", "")]:
+        if kind == "text":
+            runs.append(para.add_run(part))
+        else:
+            add_fraction(para, *part, bold=bold, size=size)
+    return runs
+
+
+def add_md(para, text, bold=False, italic=False, size=None):
     """Add mini-markdown text to a paragraph as runs."""
     for t, attrs in md_tokens(text):
         if attrs.get("break"):
             para.add_run().add_break()
             continue
-        r = para.add_run(t)
-        r.bold = bold or attrs.get("bold", False)
-        r.italic = italic or attrs.get("italic", False)
+        for kind, part in split_fractions(t):
+            if kind == "frac":
+                add_fraction(para, *part, bold=bold or attrs.get("bold", False), size=size)
+                continue
+            r = para.add_run(part)
+            r.bold = bold or attrs.get("bold", False)
+            r.italic = italic or attrs.get("italic", False)
 
 
 def add_md_abb(para, text, abbildungen, theme, bold=False, italic=False):
@@ -158,6 +207,45 @@ def _add_abbildung_run(para, meta, theme):
         run.add_picture(str(path), height=Pt(body_size * ABB_HEIGHT_RATIO))
     except Exception:
         para.add_run(abbildung_missing_marker(meta))
+
+
+# Word expects the children of these elements in exactly this order (ISO 29500, wml.xsd).
+# LibreOffice does not mind, Word may ignore a misplaced one or call the file damaged.
+_BORDER_ORDER = "top left start bottom right end insideH insideV tl2br tr2bl"
+_CHILD_ORDER = {tag: {name: i for i, name in enumerate(names.split())} for tag, names in {
+    "pPr": "pStyle keepNext keepLines pageBreakBefore framePr widowControl numPr "
+           "suppressLineNumbers pBdr shd tabs suppressAutoHyphens kinsoku wordWrap overflowPunct "
+           "topLinePunct autoSpaceDE autoSpaceDN bidi adjustRightInd snapToGrid spacing ind "
+           "contextualSpacing mirrorIndents suppressOverlap jc textDirection textAlignment "
+           "textboxTightWrap outlineLvl divId cnfStyle rPr sectPr pPrChange",
+    "rPr": "rStyle rFonts b bCs i iCs caps smallCaps strike dstrike outline shadow emboss imprint "
+           "noProof snapToGrid vanish webHidden color spacing w kern position sz szCs highlight u "
+           "effect bdr shd fitText vertAlign rtl cs em lang eastAsianLayout specVanish oMath",
+    "tblPr": "tblStyle tblpPr tblOverlap bidiVisual tblStyleRowBandSize tblStyleColBandSize tblW "
+             "jc tblCellSpacing tblInd tblBorders shd tblLayout tblCellMar tblLook tblCaption "
+             "tblDescription",
+    "tcPr": "cnfStyle tcW gridSpan hMerge vMerge tcBorders shd noWrap tcMar textDirection "
+            "tcFitText vAlign hideMark",
+    "tblBorders": _BORDER_ORDER, "tcBorders": _BORDER_ORDER, "pBdr": "top left bottom right",
+    "tblCellMar": _BORDER_ORDER, "tcMar": _BORDER_ORDER,
+}.items()}
+
+
+def _schema_order(doc):
+    """Sort property elements into schema order, in the body, styles, headers and footers."""
+    roots = [doc.element, doc.styles.element]
+    roots += [rel.target_part.element for rel in doc.part.rels.values()
+              if rel.reltype.endswith(("/header", "/footer"))]
+    for root in roots:
+        for tag, order in _CHILD_ORDER.items():
+            for el in root.iter(qn(f"w:{tag}")):
+                kids = list(el)
+                ranked = sorted(kids, key=lambda k: order.get(k.tag.split("}")[-1], 99))
+                if ranked != kids:
+                    el[:] = ranked
+    for zoom in doc.settings.element.iter(qn("w:zoom")):  # python-docx's template lacks it
+        if zoom.get(qn("w:percent")) is None:
+            zoom.set(qn("w:percent"), "100")
 
 
 # ---- table primitives --------------------------------------------------------
@@ -283,6 +371,132 @@ def _content_width(doc) -> float:
     return (s.page_width - s.left_margin - s.right_margin) / 914400  # EMU per inch
 
 
+# ---- drawings ----------------------------------------------------------------
+# A visual block becomes one inline DrawingML group of native shapes (editable in Word).
+# The geometry comes from visuals.py; this only serialises it.
+
+_EMU = 12700  # per point
+_DRAWING_NS = " ".join(f'xmlns:{p}="{u}"' for p, u in (
+    ("w", _W_NS), ("mc", _MC_NS),
+    ("wp", "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"),
+    ("a", "http://schemas.openxmlformats.org/drawingml/2006/main"),
+    ("wpg", "http://schemas.microsoft.com/office/word/2010/wordprocessingGroup"),
+    ("wps", "http://schemas.microsoft.com/office/word/2010/wordprocessingShape")))
+
+
+def _emu(v: float) -> int:
+    return int(round(v * _EMU))
+
+
+def _xfrm(x, y, w, h, flip_v=False) -> str:
+    flip = ' flipV="1"' if flip_v else ""
+    return (f'<a:xfrm{flip}><a:off x="{_emu(x)}" y="{_emu(y)}"/>'
+            f'<a:ext cx="{_emu(w)}" cy="{_emu(h)}"/></a:xfrm>')
+
+
+def _paint(stroke, width, fill) -> str:
+    f = f'<a:solidFill><a:srgbClr val="{fill}"/></a:solidFill>' if fill else "<a:noFill/>"
+    ln = (f'<a:ln w="{_emu(width)}"><a:solidFill><a:srgbClr val="{stroke}"/></a:solidFill></a:ln>'
+          if stroke else "<a:ln><a:noFill/></a:ln>")
+    return f + ln
+
+
+def _preset(name: str) -> str:
+    return f'<a:prstGeom prst="{name}"><a:avLst/></a:prstGeom>'
+
+
+def _shape(prim: tuple, sid: int) -> str:
+    kind = prim[0]
+    text = ""
+    non_visual = "<wps:cNvSpPr/>"
+    body = "<wps:bodyPr/>"
+    if kind == "line":
+        _, x1, y1, x2, y2, width, color = prim
+        non_visual = "<wps:cNvCnPr/>"
+        geom = (_xfrm(min(x1, x2), min(y1, y2), abs(x2 - x1), abs(y2 - y1),
+                      (x2 - x1) * (y2 - y1) < 0)
+                + _preset("line") + _paint(color if width else None, width, None))
+    elif kind in ("rect", "ellipse"):
+        _, x, y, w, h, stroke, width, fill = prim
+        geom = _xfrm(x, y, w, h) + _preset(kind) + _paint(stroke, width, fill)
+    elif kind == "polygon":
+        _, pts, stroke, width, fill = prim
+        x0, y0 = min(p[0] for p in pts), min(p[1] for p in pts)
+        w, h = max(p[0] for p in pts) - x0, max(p[1] for p in pts) - y0
+        path = "".join(
+            f'<a:{op}><a:pt x="{_emu(px - x0)}" y="{_emu(py - y0)}"/></a:{op}>'
+            for op, (px, py) in zip(["moveTo"] + ["lnTo"] * (len(pts) - 1), pts))
+        geom = (_xfrm(x0, y0, w, h)
+                + '<a:custGeom><a:avLst/><a:gdLst/><a:rect l="0" t="0" r="0" b="0"/><a:pathLst>'
+                + f'<a:path w="{_emu(w)}" h="{_emu(h)}">{path}<a:close/></a:path>'
+                + "</a:pathLst></a:custGeom>" + _paint(stroke, width, fill))
+    elif kind == "path":
+        _, cmds, stroke, width, fill = prim
+        xs = [v for c in cmds for v in c[1::2]]
+        ys = [v for c in cmds for v in c[2::2]]
+        x0, y0 = min(xs), min(ys)
+        w, h = max(xs) - x0, max(ys) - y0
+        tags = {"M": "moveTo", "L": "lnTo", "C": "cubicBezTo"}
+        path = "".join("<a:close/>" if c[0] == "Z" else f"<a:{tags[c[0]]}>" + "".join(
+            f'<a:pt x="{_emu(c[i] - x0)}" y="{_emu(c[i + 1] - y0)}"/>'
+            for i in range(1, len(c), 2)) + f"</a:{tags[c[0]]}>" for c in cmds)
+        # A zero extent (a straight stroke) is a valid frame but not a valid path size.
+        geom = (_xfrm(x0, y0, w, h)
+                + '<a:custGeom><a:avLst/><a:gdLst/><a:rect l="0" t="0" r="0" b="0"/><a:pathLst>'
+                + f'<a:path w="{max(1, _emu(w))}" h="{max(1, _emu(h))}"'
+                + f'{"" if fill else " fill=" + chr(34) + "none" + chr(34)}>{path}</a:path>'
+                + "</a:pathLst></a:custGeom>" + _paint(stroke, width, fill).replace(
+                    "</a:solidFill></a:ln>", "</a:solidFill><a:round/></a:ln>").replace(
+                    "<a:ln w=", '<a:ln cap="rnd" w='))
+    else:
+        _, x, y, w, h, string, size, bold, *left = prim
+        non_visual = '<wps:cNvSpPr txBox="1"/>'
+        # A little slack so a substituted font never wraps or clips the label.
+        geom = _xfrm(x + 1 if left else x - 3, y, w + 6, h) + _preset("rect") + _paint(None, 0, None)
+        half = int(round(size * 2))
+        text = ('<wps:txbx><w:txbxContent><w:p><w:pPr>'
+                '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/>'
+                f'<w:jc w:val="{"left" if left else "center"}"/></w:pPr><w:r><w:rPr>'
+                '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>'
+                + ("<w:b/>" if bold else "")
+                + f'<w:color w:val="{INK}"/><w:sz w:val="{half}"/></w:rPr>'
+                f'<w:t xml:space="preserve">{xml_escape(clean(string))}</w:t>'
+                '</w:r></w:p></w:txbxContent></wps:txbx>')
+        body = ('<wps:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr">'
+                '<a:noAutofit/></wps:bodyPr>')
+    return (f'<wps:wsp><wps:cNvPr id="{sid}" name="Form {sid}"/>{non_visual}'
+            f'<wps:spPr>{geom}</wps:spPr>{text}{body}</wps:wsp>')
+
+
+def _add_drawing(doc, drawing):
+    """Append `drawing` as its own paragraph to a document or table cell."""
+    p = doc.add_paragraph()
+    # Ids continue after every id already in the part: unique and deterministic.
+    first = p.part.next_id
+    cx, cy = _emu(drawing.width), _emu(drawing.height)
+    # An invisible frame first pins the group's bounds; without it LibreOffice can derive
+    # them from a zero-width line and draw a tall grid rotated by 90 degrees.
+    frame = ("rect", 0, 0, drawing.width, drawing.height, None, 0, None)
+    shapes = "".join(_shape(prim, first + 1 + i)
+                     for i, prim in enumerate([frame] + drawing.items))
+    alt = quoteattr(drawing.alt)
+    run = parse_xml(
+        f'<w:r {_DRAWING_NS}><mc:AlternateContent><mc:Choice Requires="wpg"><w:drawing>'
+        '<wp:inline distT="0" distB="0" distL="0" distR="0">'
+        f'<wp:extent cx="{cx}" cy="{cy}"/>'
+        f'<wp:docPr id="{first}" name="Abbildung {first}" descr={alt}/><wp:cNvGraphicFramePr/>'
+        '<a:graphic><a:graphicData '
+        'uri="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup">'
+        '<wpg:wgp><wpg:cNvGrpSpPr/><wpg:grpSpPr><a:xfrm><a:off x="0" y="0"/>'
+        f'<a:ext cx="{cx}" cy="{cy}"/><a:chOff x="0" y="0"/><a:chExt cx="{cx}" cy="{cy}"/>'
+        f'</a:xfrm></wpg:grpSpPr>{shapes}</wpg:wgp></a:graphicData></a:graphic></wp:inline>'
+        '</w:drawing></mc:Choice>'
+        f'<mc:Fallback><w:t>{xml_escape(drawing.alt)}</w:t></mc:Fallback>'
+        '</mc:AlternateContent></w:r>')
+    p._p.append(run)
+    return p
+
+
 # ---- per-block emitters ------------------------------------------------------
 
 def _emit_paragraph(doc, blk, theme):
@@ -298,7 +512,7 @@ def _emit_labeled(doc, blk, theme):
 
 def _emit_heading(style):
     def _f(doc, blk, theme):
-        doc.add_paragraph(style=style).add_run(str(blk.get("text", "")))
+        add_rich(doc.add_paragraph(style=style), str(blk.get("text", "")), bold=True)
     return _f
 
 
@@ -313,6 +527,7 @@ def _label_para(doc, blk):
     add_md(lp, label_text(blk), bold=True)
     lp.paragraph_format.space_before = Pt(2)
     lp.paragraph_format.space_after = Pt(2)
+    lp.paragraph_format.keep_with_next = True
 
 
 def _emit_list(doc, blk, theme, *, checklist=False):
@@ -322,11 +537,18 @@ def _emit_list(doc, blk, theme, *, checklist=False):
     style = "List Number" if ordered else "List Bullet"
     paras = []
     for item in blk.get("items", []):
-        p = doc.add_paragraph(style=style)
-        if checklist:
+        if checklist:  # the box is the bullet
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Pt(18)
+            p.paragraph_format.first_line_indent = Pt(-18)
+            p.paragraph_format.space_after = Pt(3)
             p.add_run("☐  ")
+        else:
+            p = doc.add_paragraph(style=style)
         add_md_abb(p, item, blk.get("abbildungen"), theme)
         paras.append(p)
+    if checklist and paras:
+        paras[-1].paragraph_format.space_after = Pt(8)
     if ordered and paras:
         _restart_numbering(doc, paras)
 
@@ -420,7 +642,7 @@ def _emit_phase_header(doc, blk, theme):
     p.paragraph_format.keep_with_next = True
     p.paragraph_format.tab_stops.add_tab_stop(Inches(theme.content_width),
                                               WD_TAB_ALIGNMENT.RIGHT)
-    p.add_run(str(blk.get("name", "")))
+    add_rich(p, str(blk.get("name", "")), bold=True)
     if blk.get("minutes") is not None:
         r = p.add_run(f"\t{blk['minutes']} min")
         r.font.bold = False
@@ -433,19 +655,83 @@ def _emit_group(doc, blk, theme):
     # question (two number lines + a box, 400pt+) as one atomic unit forces Word
     # to jump whole questions to fresh pages, stranding half-blank pages.
     before = len(doc.paragraphs) if hasattr(doc, "paragraphs") else None
-    for b in blk.get("blocks", []):
+    blocks = blk.get("blocks", [])
+    # A figure must stay with its prompt and writing space even when the prompt is a
+    # boxed (table) callout or the paragraph carries no plain text.
+    figures = any(_btype(b) in (*VISUAL_TYPES, "table", "fill_table") or lineatur_kind(b)
+                  for b in blocks)
+    container = doc._body._body if hasattr(doc, "_body") else doc._tc
+    old = set(container.iterchildren()) if figures else set()
+    head = set()
+    for i, b in enumerate(blocks):
+        if figures and i == len(blocks) - 1:
+            head = set(container.iterchildren()) - old
         emit_block(doc, b, theme)
     if before is not None:
         for p in doc.paragraphs[before:-1]:
-            if p.text.strip():
+            if p.text.strip() or _has_art(p):
                 _keep_with_next(p)
+    if blocks and _btype(blocks[-1]) in ("table", "fill_table"):
+        # A grouped table that ends the group: all of its rows but the last one.
+        last = [e for e in container.iterchildren()
+                if e not in old and e not in head and e.tag == qn("w:tbl")]
+        for row in (r for t in last for r in t.findall(qn("w:tr"))[:-1]):
+            for p in row.iter(qn("w:p")):
+                _keep_with_next(Paragraph(p, None))
+    for element in (e for e in container.iterchildren() if e in head):
+        paras = [element] if element.tag == qn("w:p") else element.iter(qn("w:p"))
+        for p in paras:
+            _keep_with_next(Paragraph(p, None))
+
+
+def _has_art(para) -> bool:
+    """True if the paragraph holds a drawing or a formula, which `.text` cannot see."""
+    return any(True for _ in para._p.iter(f"{{{_MC_NS}}}AlternateContent", f"{{{_M_NS}}}oMath"))
+
+
+def _add_foto(doc, foto: dict):
+    p = doc.add_paragraph()
+    if not foto["error"]:
+        try:
+            shape = p.add_run().add_picture(str(foto["path"]), width=Pt(foto["width"]))
+        except Exception:  # python-docx raises several types for damaged files
+            foto["error"] = f"Bilddatei „{foto['path'].name}“ ist nicht lesbar"
+    if foto["error"]:
+        p.add_run(error_marker(foto["error"])).bold = True
+        return
+    shape._inline.docPr.set("descr", foto["alt"])
+    p.paragraph_format.keep_with_next = True
+    credit = doc.add_paragraph(style="LC Muted")
+    add_md(credit, "Foto: " + foto["quelle"])
+    for r in credit.runs:
+        r.font.size = Pt(7.5)
+
+
+def _emit_visual(doc, blk, theme):
+    if blk.get("label"):
+        _label_para(doc, blk)
+        doc.paragraphs[-1].paragraph_format.keep_with_next = True
+    if blk.get("type") == "foto":
+        _add_foto(doc, resolve_foto(blk, theme.avail))
+        return
+    drawing = build_drawing(blk, theme.avail)
+    if drawing.error:
+        doc.add_paragraph().add_run(error_marker(drawing.error)).bold = True
+    else:
+        _add_drawing(doc, drawing)
 
 
 def _emit_workspace(doc, blk, theme, *, labeled=False):
+    kind = lineatur_kind(blk)
     if labeled and blk.get("label"):
         _label_para(doc, blk)
+        if kind in ("karo", "volksschule"):
+            doc.paragraphs[-1].paragraph_format.keep_with_next = True
     h = workspace_height(blk, theme)
-    if blk.get("ruled", theme.ruled_default):
+    if kind in ("karo", "volksschule"):
+        _add_drawing(doc, lineatur_drawing(kind, theme.avail, h, theme.school_year))
+        return
+    if kind == "linien" or blk.get("ruled", theme.ruled_default):
         # Ruled handwriting lines: one bottom-bordered table row per line — the
         # same border mechanism the number lines use. Paragraph borders (pBdr)
         # never rendered reliably in Word: property-order sensitive, and
@@ -458,7 +744,10 @@ def _emit_workspace(doc, blk, theme, *, labeled=False):
         for row in tbl.rows:
             row.height = Pt(gap)
             row.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
-            _cell_borders(row.cells[0], ["bottom"], color="C9CFD4", sz="6")
+            _cell_borders(row.cells[0], ["bottom"], color="8A9299", sz="6")
+        if h <= 620:  # what fits one page stays on one page
+            for row in tbl.rows[:-1]:
+                _keep_with_next(row.cells[0].paragraphs[0])
     else:
         tbl = doc.add_table(rows=1, cols=1)
         tbl.rows[0].height = Pt(h)
@@ -501,6 +790,10 @@ def _emit_table(doc, blk, theme):
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 for run in p.runs:
                     run.font.size = Pt(18)
+                for math_run in p._p.iter(f"{{{_M_NS}}}r"):
+                    size = OxmlElement("w:sz")
+                    size.set(qn("w:val"), "36")
+                    math_run.find(qn("w:rPr")).append(size)
         if any(not c.strip() for c in cells):
             tr.height = Pt(table_row_height(blk, theme, full_blank=full_blank))
             tr.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
@@ -514,9 +807,10 @@ def _emit_columns(doc, blk, theme):
     # A side-by-side comparison is one visual unit — never let Word split the row
     # across a page boundary (a number line half on each page is unreadable).
     _cant_split(tbl)
-    for side, cell in (("left", tbl.rows[0].cells[0]), ("right", tbl.rows[0].cells[1])):
-        for b in blk.get(side, []):
-            emit_block(cell, b, theme)
+    with theme.narrowed(theme.avail / 2 - 12):
+        for side, cell in (("left", tbl.rows[0].cells[0]), ("right", tbl.rows[0].cells[1])):
+            for b in blk.get(side, []):
+                emit_block(cell, b, theme)
 
 
 def _emit_niveau_spalte(doc, blk, theme):
@@ -533,7 +827,8 @@ def _emit_niveau_spalte(doc, blk, theme):
     tbl = doc.add_table(rows=1, cols=len(niveaus))
     _set_borders(tbl, color=theme.safe("border").lstrip("#"))
     _set_cell_margins(tbl)
-    _cant_split(tbl)
+    # The row may split: three full tiers rarely fit the rest of a page, and an unsplittable
+    # row would leave that rest blank.
     for cell, n in zip(tbl.rows[0].cells, niveaus):
         disp, _slug, color = resolve_niveau_kind(n.get("label"))
         _cell_borders(cell, ["left"], color=color.lstrip("#"), sz="24")
@@ -544,9 +839,11 @@ def _emit_niveau_spalte(doc, blk, theme):
         r.font.color.rgb = _hex_rgb(theme.safe("muted"))
         if n.get("titel"):
             tp = cell.add_paragraph()
-            tp.add_run(str(n["titel"])).bold = True
-        for b in n.get("blocks", []):
-            emit_block(cell, b, theme)
+            for r in add_rich(tp, str(n["titel"]), bold=True):
+                r.bold = True
+        with theme.narrowed(theme.avail / len(niveaus) - 17):
+            for b in n.get("blocks", []):
+                emit_block(cell, b, theme)
     doc.add_paragraph(style="LC Spacer")
 
 
@@ -563,8 +860,9 @@ def _emit_herkunftsblock(doc, blk, theme):
     lp = cell.paragraphs[0]
     lp.add_run(icon + "  ")
     lp.add_run(label).bold = True
-    for b in blk.get("blocks", []):
-        emit_block(cell, b, theme)
+    with theme.narrowed(theme.avail - 17):
+        for b in blk.get("blocks", []):
+            emit_block(cell, b, theme)
     foot = ""
     if amtlich:
         cite = kompetenz_citation(blk.get("quelle"))
@@ -588,20 +886,91 @@ def _emit_ki_einsatz(doc, blk, theme):
     then the permitted steps as bullets. Plain paragraphs rather than a callout box — it
     sits next to every task and must not outweigh the task itself. Never more permissive
     than written: resolve_ki_einsatz() maps anything missing or unknown to "ohne KI"."""
-    _regel, text, schritte, doku = resolve_ki_einsatz(blk)
+    ki = ki_anzeige(blk, theme.student_doc)
     p = doc.add_paragraph()
-    p.add_run(KI_ICON + "  ")
-    p.add_run(f"{KI_LABEL}: ").bold = True
-    add_md(p, text)
-    for s in schritte:
+    if ki["icon"]:
+        p.add_run(ki["icon"] + "  ")
+    p.add_run(f"{ki['label']}: ").bold = True
+    add_md(p, ki["text"])
+    for s in ki["schritte"]:
         add_md(doc.add_paragraph(style="List Bullet"), s)
-    if blk.get("hinweis"):
-        add_md(doc.add_paragraph(), str(blk["hinweis"]))
-    if doku:
-        r = doc.add_paragraph().add_run(doku)
+    if ki["hinweis"]:
+        add_md(doc.add_paragraph(), ki["hinweis"])
+    if ki["doku"]:
+        r = doc.add_paragraph().add_run(ki["doku"])
         r.italic = True
         r.font.size = Pt(8.5)
         r.font.color.rgb = _hex_rgb(theme.safe("muted"))
+
+
+def _emit_aufgabengitter(doc, blk, theme):
+    """Many short exercises in columns, as ordinary editable text."""
+    items, cols, size, row_h = resolve_aufgabengitter(blk, theme)
+    if not items:
+        return
+    tbl = doc.add_table(rows=-(-len(items) // cols), cols=cols)
+    tbl.autofit = False
+    _cant_split(tbl)
+    for i, item in enumerate(items):
+        cell = tbl.rows[i // cols].cells[i % cols]
+        p = cell.paragraphs[0]
+        p.paragraph_format.space_after = Pt(0)
+        add_md(p, item, size=size)
+        for r in p.runs:
+            r.font.size = Pt(size)
+    for row in tbl.rows:
+        row.height, row.height_rule = Pt(row_h), WD_ROW_HEIGHT_RULE.AT_LEAST
+        for cell in row.cells:
+            cell.width = Pt(theme.avail / cols)
+    doc.add_paragraph(style="LC Spacer")
+
+
+def _emit_lesetext(doc, blk, theme):
+    """Reading text: one table row per paragraph, so its number and note space stay beside it."""
+    lt = resolve_lesetext(blk, theme)
+    if not lt["absaetze"]:
+        doc.add_paragraph().add_run(LESETEXT_MARKER).bold = True
+        return
+    size, muted = lt["size"], _hex_rgb(theme.safe("muted"))
+    if lt["titel"]:
+        p = doc.add_paragraph()
+        p.paragraph_format.keep_with_next = True
+        for r in add_rich(p, lt["titel"], bold=True, size=size * 1.15):
+            r.bold = True
+            r.font.size = Pt(size * 1.15)
+    widths = ([LESETEXT_NUMMER] if lt["nummern"] else []) + [0.0] \
+        + ([LESETEXT_RAND] if lt["rand"] else [])
+    text_col = 1 if lt["nummern"] else 0
+    widths[text_col] = max(120.0, theme.avail - sum(widths))
+    tbl = doc.add_table(rows=len(lt["absaetze"]), cols=len(widths))
+    tbl.autofit = False
+    _cant_split(tbl)
+    for col, width in zip(tbl.columns, widths):
+        col.width = Pt(width)
+    for i, row in enumerate(tbl.rows):
+        for cell, width in zip(row.cells, widths):
+            cell.width = Pt(width)
+        if lt["rand"]:
+            _cell_borders(row.cells[-1], ["left"], color="9AA2A9", sz="6")
+            if i == 0:
+                r = row.cells[-1].paragraphs[0].add_run("Notizen")
+                r.font.size, r.font.color.rgb = Pt(9), muted
+        if lt["nummern"]:
+            p = row.cells[0].paragraphs[0]
+            p.paragraph_format.line_spacing = lt["leading"] / 1.15
+            r = p.add_run(str(i + 1))
+            r.bold, r.font.size, r.font.color.rgb = True, Pt(size), muted
+        p = row.cells[text_col].paragraphs[0]
+        # Relative to the font's own line height (about 1.15 em), so formulas are not clipped.
+        p.paragraph_format.line_spacing = lt["leading"] / 1.15
+        add_md(p, lt["absaetze"][i], size=size)
+        for r in p.runs:
+            r.font.size = Pt(size)
+    if lt["fuss"]:
+        r = doc.add_paragraph().add_run(lt["fuss"])
+        r.font.size, r.font.color.rgb = Pt(8.5), muted
+    else:
+        doc.add_paragraph(style="LC Spacer")
 
 
 def _emit_source_card(doc, blk, theme):
@@ -655,96 +1024,6 @@ def _cell_borders(cell, sides, color="3A4046", sz="12"):
         borders.append(el)
 
 
-def _emit_number_line(doc, blk, theme):
-    """A drawn number line, same geometry as the html twin: a horizontal bar with
-    evenly spaced tick marks and the min/max labeled at the ends. Built from a
-    borderless table — the segment cells' bottom borders form the line, their
-    left/right borders form the ticks — so students mark values on it by hand.
-
-    ticks=0 is a distinct "blank line" for student partitioning: the bar and its
-    end labels still draw, but with no tick marks at all, not even at the ends."""
-    try:
-        raw_ticks = None if blk.get("ticks") is None else int(blk.get("ticks"))
-    except (TypeError, ValueError):
-        raw_ticks = None
-    is_blank = raw_ticks == 0
-    ticks = 10 if raw_ticks is None else raw_ticks
-    ticks = min(max(1, ticks), 24)  # one cell per segment; 24 is plenty on paper
-    lo, hi = blk.get("min", 0), blk.get("max", 10)
-    marks = coerce_marks(blk.get("marks"))
-    try:
-        lo_f, hi_f = float(lo), float(hi)
-        span = hi_f - lo_f or 1.0
-    except (TypeError, ValueError):
-        lo_f, hi_f, span = 0.0, float(ticks), float(ticks)
-    eps = abs(span) * 0.002
-    marks = [(v, lab) for v, lab in marks
-             if abs(v - lo_f) > eps and abs(v - hi_f) > eps]
-
-    line_color = theme.safe("text").lstrip("#")
-    rows = 3 if marks else 2
-    # A single segment (ticks==1, or ticks==0 clamped to one) has only one bar but
-    # still needs two independently positioned end labels. A table cell can't hold
-    # two independently aligned runs reliably across docx viewers (a tab stop
-    # inside a merged cell doesn't render everywhere), so we always give the
-    # label row two real grid columns and merge them back into one cell for the
-    # bar/marks rows, which every docx viewer renders correctly.
-    single_segment = ticks == 1
-    cols = 2 if single_segment else ticks
-    tbl = doc.add_table(rows=rows, cols=cols)
-    tbl.autofit = False
-    _cant_split(tbl)
-    # cantSplit stops mid-row breaks; keep-with-next on every paragraph above the
-    # last row stops Word separating the line from its labels between rows.
-    for row in tbl.rows[:-1]:
-        for cell in row.cells:
-            for para in cell.paragraphs:
-                para.paragraph_format.keep_with_next = True
-    r = 0
-    if marks:
-        # A mark row above the line: label + ▼ centered over the nearest segment boundary.
-        mark_row = tbl.rows[0]
-        if single_segment:
-            mark_row.cells[0].merge(mark_row.cells[1])
-        for v, lab in marks:
-            seg = 0 if single_segment else min(ticks - 1, max(0, int(round((v - lo_f) / span * ticks))))
-            p = mark_row.cells[seg].paragraphs[0]
-            if lab:
-                r_lab = p.add_run(str(lab) + " ")
-                r_lab.bold = True
-                r_lab.font.size = Pt(8.5)
-            p.add_run("▼").bold = True
-            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            p.paragraph_format.space_after = Pt(0)
-        r = 1
-    # The line row: bottom borders draw the bar, left/right borders draw the end
-    # ticks — omitted for a blank line, which shows only the bar and its labels.
-    line = tbl.rows[r]
-    line.height = Pt(22)  # room above the line for student marks
-    line.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
-    if single_segment:
-        line_cell = line.cells[0].merge(line.cells[1])
-        sides = ["bottom"] + ([] if is_blank else ["left", "right"])
-        _cell_borders(line_cell, sides, color=line_color)
-        line_cell.paragraphs[0].paragraph_format.space_after = Pt(0)
-    else:
-        for i, cell in enumerate(line.cells):
-            sides = ["bottom", "left"] + (["right"] if i == ticks - 1 else [])
-            _cell_borders(cell, sides, color=line_color)
-            cell.paragraphs[0].paragraph_format.space_after = Pt(0)
-    # The label row: min under the first tick, max under the last — always two
-    # distinct grid cells, even for a single segment (see `cols` above).
-    labels = tbl.rows[r + 1]
-    lp = labels.cells[0].paragraphs[0]
-    add_md(lp, str(lo))
-    lp.paragraph_format.space_after = Pt(0)
-    rp = labels.cells[cols - 1].paragraphs[0]
-    add_md(rp, str(hi))
-    rp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    rp.paragraph_format.space_after = Pt(0)
-    doc.add_paragraph(style="LC Spacer")
-
-
 # Adding a block type or text field? Render it in render_lesson_html.py in the
 # same commit — the html and docx renderers must emit the same text.
 _EMITTERS = {
@@ -767,12 +1046,14 @@ _EMITTERS = {
     "columns": _emit_columns,
     "source_card": _emit_source_card,
     "fill_table": _emit_fill_table,
-    "number_line": _emit_number_line,
+    **{kind: _emit_visual for kind in VISUAL_TYPES},
     "kompetenzbezug": _emit_kompetenzbezug,
     "uebergreifende_themen_tag": _emit_themen_tags,
     "niveau_spalte": _emit_niveau_spalte,
     "herkunftsblock": _emit_herkunftsblock,
     "ki_einsatz": _emit_ki_einsatz,
+    "lesetext": _emit_lesetext,
+    "aufgabengitter": _emit_aufgabengitter,
 }
 
 
@@ -788,6 +1069,33 @@ def emit_block(doc, blk: dict, theme: Theme):
                        blk.get("abbildungen"), theme)
 
 
+def _page_footer(doc, note: str, theme: Theme):
+    """Note and page number in the real page footer: on every sheet of a copied worksheet, and
+    never the one line that spills onto an extra page."""
+    section = doc.sections[0]
+    section.footer_distance = Inches(0.3)
+    p = section.footer.paragraphs[0]
+    p.style = doc.styles["LC Muted"]
+    p.paragraph_format.space_before = Pt(0)
+    for stop in list(p.paragraph_format.tab_stops):
+        stop.clear()
+    p.paragraph_format.tab_stops.add_tab_stop(Inches(theme.content_width),
+                                              WD_TAB_ALIGNMENT.RIGHT)
+    add_rich(p, note)
+    p.add_run("\tSeite ")
+    for i, name in enumerate(("PAGE", "NUMPAGES")):
+        if i:
+            p.add_run(" von ")
+        field = OxmlElement("w:fldSimple")
+        field.set(qn("w:instr"), name)
+        run = OxmlElement("w:r")
+        text = OxmlElement("w:t")
+        text.text = "1"
+        run.append(text)
+        field.append(run)
+        p._p.append(field)
+
+
 # ---- document assembly -------------------------------------------------------
 
 def render(data: dict, out_path: str) -> int:
@@ -795,38 +1103,53 @@ def render(data: dict, out_path: str) -> int:
     theme = Theme(data.get("theme"))
     (theme.answer_height, theme.answer_gap,
      theme.answer_row, theme.ruled_default) = answer_profile(data)
-    theme.student_doc = data.get("audience") == "student"
+    theme.set_audience(data)
 
     doc = Document()
     for s in doc.sections:
+        s.page_width, s.page_height = Mm(210), Mm(297)  # A4; python-docx defaults to US Letter
         s.left_margin = s.right_margin = Inches(0.7)
         s.top_margin = s.bottom_margin = Inches(0.6)
     theme.content_width = _content_width(doc)
+    theme.avail = theme.content_width * 72
     setup_styles(doc, theme)
 
     hdr = build_header(data)
+    def header_line(text, style, bold=False):
+        p = doc.add_paragraph(style=style)
+        if str(text):
+            add_rich(p, str(text), bold=bold)
+
     if hdr["eyebrow"]:
-        doc.add_paragraph(hdr["eyebrow"], style="LC Eyebrow")
-    doc.add_paragraph(hdr["title"], style="LC Title")
+        header_line(hdr["eyebrow"], "LC Eyebrow", bold=True)
+    header_line(hdr["title"], "LC Title", bold=True)
     if hdr["meta"]:
-        doc.add_paragraph(hdr["meta"], style="LC Meta")
+        header_line(hdr["meta"], "LC Meta")
     if hdr["name_line"]:
         p = doc.add_paragraph()
         add_md(p, hdr["name_line"])
+        for r in p.runs:
+            r.font.size = Pt(10.5)  # sized to fit one line whatever the worksheet's type size
         p.paragraph_format.space_after = Pt(16)
 
     for blk in preamble_blocks(data):
         emit_block(doc, blk, theme)
 
     for section in data.get("sections", []):
-        h1 = doc.add_paragraph(style="LC H1")
-        h1.paragraph_format.keep_with_next = True
-        h1.add_run(str(section.get("heading", "")).rstrip(": "))
+        heading = str(section.get("heading") or "").rstrip(": ")
+        if heading:
+            h1 = doc.add_paragraph(style="LC H1")
+            h1.paragraph_format.keep_with_next = True
+            add_rich(h1, heading, bold=True)
         for blk in section.get("blocks", []):
             emit_block(doc, blk, theme)
 
-    doc.add_paragraph(str(data.get("footer_note") or DEFAULT_FOOTER_NOTE), style="LC Muted")
+    if theme.student_doc:
+        _page_footer(doc, footer_text(data), theme)
+    else:
+        add_rich(doc.add_paragraph(style="LC Muted"), footer_text(data))
 
+    _schema_order(doc)
     doc.save(out_path)
     # Post-expansion count, so multi-document sources report accurately.
     return len(data.get("sections", []))
