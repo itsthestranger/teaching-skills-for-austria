@@ -1346,16 +1346,17 @@ def render_with_abbildungen(text, abbildungen, text_fn, image_fn) -> None:
 
 def _plugin_root() -> Path:
     """Walk up from this script's location to find the plugin root, marked by a
-    `.claude-plugin/` directory. Falls back to this file's fixed
+    `.claude-plugin/` directory or, inside a self-contained skill (scripts/build_app.py),
+    by the dataset itself. Falls back to this file's fixed
     `<plugin>/skills/<skill>/scripts/lesson_common.py` depth if no marker is found."""
     cur = Path(__file__).resolve().parent
     for _ in range(8):
-        if (cur / ".claude-plugin").is_dir():
+        if (cur / ".claude-plugin").is_dir() or (cur / "data" / "kompetenzen").is_dir():
             return cur
         if cur.parent == cur:
             break
         cur = cur.parent
-    return Path(__file__).resolve().parents[2]
+    return Path(__file__).resolve().parents[3]
 
 
 def resolve_abbildung_path(pfad: str) -> Path:
@@ -1364,8 +1365,9 @@ def resolve_abbildung_path(pfad: str) -> Path:
     otherwise walks up from this script's location to the plugin root, so the renderer
     behaves the same run from an installed plugin or straight out of a checkout."""
     root = os.environ.get("CLAUDE_PLUGIN_ROOT")
-    base = Path(root) if root else _plugin_root()
-    return (base / str(pfad)).resolve()
+    if root and (Path(root) / str(pfad)).is_file():
+        return (Path(root) / str(pfad)).resolve()
+    return (_plugin_root() / str(pfad)).resolve()
 
 
 def abbildung_missing_marker(meta: dict) -> str:

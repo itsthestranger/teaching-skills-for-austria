@@ -5,6 +5,9 @@ State of 2026-12-23, branch `claude/teaching-skills-overview-gyimnr`. Decisions 
 
 ## Still to check
 
+- **App version** (`python3 scripts/build_app.py`, output in `dist/`, not committed): try it in the real Claude app. Open:
+  does the upload work, does Claude follow the set-up section, is `python-docx` available, does the marketplace
+  install from GitHub work in chat. Afterwards decide how teachers get the ZIP (e.g. a GitHub release).
 - `at-leistungsfeststellung/references/recht.md` summarises the rules on tests as of 2026-12-23, now including the
   AHS lower secondary. Re-read it with every update of the dataset.
 - **By 1 September 2027:** a new AHS curriculum (BGBl. II Nr. 323/2026, NOR40281732) replaces the current one. The
@@ -22,10 +25,12 @@ key (owner's choice).
 
 - Feedback for pupils (deferred by the owner; if built, from the teacher's notes, not from pupils' work)
 - Parent letters in other languages (deferred by the owner: a teacher could not check them)
-- Year planning, AI-resilient tasks, more subjects, running in the normal Claude app
+- Year planning, AI-resilient tasks, more subjects
 
 ## Good to know
 
+- Never edit the app version; it is generated from `plugin/`. A path in a skill to another skill's file must be the full
+  `plugin/skills/…` path, or it breaks there (`tests/test_build_app.py` checks this).
 - The renderer scripts in `at-unterrichtsplanung/scripts` and `at-differenzierung/scripts` must be identical
   (except `render_all.sh`): edit the first, then copy.
 - The exercise table in the `at-uebungsmaterial` SKILL.md must match `plugin/scripts/uebungen.py`;

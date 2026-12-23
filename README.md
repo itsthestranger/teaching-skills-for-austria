@@ -53,7 +53,8 @@ second year on. Six subject×stage combinations: **primary** German, mathematics
 
 ## Getting started
 
-Needs a paid Claude subscription and Claude Code — also in the Claude desktop app under the **Code**
+For ordinary Claude chat there is a separate ZIP version, new and not yet tried in the real app: see route C in
+[`guide/installation.md`](guide/installation.md). The established way needs a paid Claude subscription and Claude Code — also in the Claude desktop app under the **Code**
 tab, so no terminal required.
 
 ```bash
@@ -83,7 +84,7 @@ Apache-2.0 ([`LICENSE`](LICENSE)) · attribution in [`NOTICE`](NOTICE) · pictur
 [`k12-teacher-skills`](https://github.com/anthropics/k12-teacher-skills) · curriculum text public
 domain under § 7 UrhG. Feel free to take a look, or to improve on any of it.
 
-*Auf Deutsch: Vier Claude-Skills für Unterrichtsplanung, Differenzierung, Übungsmaterial und das Anpassen eigener Arbeitsblätter nach dem Lehrplan 2023,
+*Auf Deutsch: Sechs Claude-Skills für Unterrichtsplanung, Differenzierung, Übungsmaterial, das Anpassen eigener Arbeitsblätter, Tests und Elternbriefe nach dem Lehrplan 2023,
 Primarstufe und Sekundarstufe I. Kein amtliches Angebot des BMB, des IQS oder von Anthropic. Die
 Skills und alle erzeugten Dokumente sind auf Deutsch; die Anleitung unter [`guide/`](guide/) ist
 englisch. Erzeugte Dokumente sind Entwürfe und vor dem Einsatz im Unterricht fachlich zu prüfen.*

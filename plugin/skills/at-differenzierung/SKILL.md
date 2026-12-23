@@ -75,7 +75,8 @@ plus ein `documents`-Array, gerendert mit
 Herkunft ist in jedem Dokument sichtbar getrennt: amtlicher Lehrplantext (`herkunftsblock` mit
 `amtlich: true` und `quelle`) vs. optionales Lehrkraft-Material aus `docs/`
 (`herkunftsblock` mit `amtlich: false` und `quelle_hinweis`; nie als amtlich ausgewiesen, siehe
-`references/kompetenzdaten.md` und `at-unterrichtsplanung/references/lehrkraft_material.md`).
+`plugin/skills/at-unterrichtsplanung/references/kompetenzdaten.md` und
+`plugin/skills/at-unterrichtsplanung/references/lehrkraft_material.md`).
 `allenfalls`-Inhalte sind real amtliche Daten, aber ausdrücklich nicht verpflichtend — nie
 stillschweigend als Kernstoff dargestellt.
 

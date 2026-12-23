@@ -13,3 +13,4 @@ data-pipeline/resources/*
 .venv/
 __pycache__/
 *.pyc
+dist/
