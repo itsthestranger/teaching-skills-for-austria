@@ -7,8 +7,10 @@ State of 2026-12-23, branch `claude/teaching-skills-overview-gyimnr`. Decisions 
 
 - Open and print a generated sheet and an adapted sheet in real Word. So far: schema validation and
   LibreOffice only.
-- `at-leistungsfeststellung/references/recht.md` summarises the rules on tests as of 2026-12-23. The AHS
-  curriculum was not read. Re-read it with every update of the dataset.
+- `at-leistungsfeststellung/references/recht.md` summarises the rules on tests as of 2026-12-23, now including the
+  AHS lower secondary. Re-read it with every update of the dataset.
+- **By 1 September 2027:** a new AHS curriculum (BGBl. II Nr. 323/2026, NOR40281732) replaces the current one. The
+  coming Schularbeiten rules are already in `recht.md`; drop the old AHS source and the "ab 1. 9. 2027" wording then.
 - From the trial run of `at-leistungsfeststellung`, left open: the program does not see page breaks
   (it only warns above 18 lines).
 
