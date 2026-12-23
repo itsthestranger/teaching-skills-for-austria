@@ -5,7 +5,9 @@ State of 2026-12-23, branch `claude/teaching-skills-overview-gyimnr`. Decisions 
 
 ## Suggested order (discussed with the owner, not yet decided)
 
-1. Make the app version easy to get: a GitHub release with the ZIP and a one-page guide in German, including the phone steps.
+1. Make the app version easy to get: release v0.9.1 with the ZIP and the one-page guide in German
+   (`guide/anleitung-claude-app.md`, attached as PDF). Prepared; open: merge into `main`, then publish the release. Its
+   download link in the guide works only once it is published as the latest release, not as a pre-release.
 2. Three to five teachers use it for about two weeks; short form: What did you ask for? What did you have to change?
    Would you use it again? Open question to the owner: are there teachers who would try it, which school type and subjects?
 3. Fix what they find.

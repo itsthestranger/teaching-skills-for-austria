@@ -43,15 +43,17 @@ If the installation reports *"Run /reload-plugins to activate"*, run `/reload-pl
 ## C) Claude chat, with the app version
 
 Chat is only certain to see a skill's own folder, and the skills in this repository share files. The app version
-is the same plugin with those files copied into every skill. Build it (Python, nothing else needed):
+is the same plugin with those files copied into every skill. Download `teaching-skills-austria-app.zip` from the
+[latest release](https://github.com/itsthestranger/teaching-skills-for-austria/releases/latest); a one-page guide in German
+for teachers is in [`anleitung-claude-app.md`](anleitung-claude-app.md). To build the ZIP yourself instead (Python, nothing else needed):
 
 ```bash
 python3 scripts/build_app.py
 ```
 
 1. In Claude, open **Settings → Capabilities** and switch on code execution and file creation.
-2. Open **Customize → Add → Upload plugin** and choose `dist/teaching-skills-austria-app.zip`.
-   If only single skills can be uploaded, use the files in `dist/einzeln/`.
+2. Open **Customize → Add → Upload plugin** and choose `teaching-skills-austria-app.zip`.
+   If only single skills can be uploaded, build them as above and use the files in `dist/einzeln/`.
 3. Start a new chat and ask, for example: „Übungsblatt Einmaleins, 3er-Reihe, 3. Schulstufe".
 
 **On a phone:** install once in the browser at claude.ai (Chrome: **⋮ → Desktop site**), signed in with the same account.

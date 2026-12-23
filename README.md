@@ -74,6 +74,7 @@ Without a terminal, supported environments, what comes next:
 |---|---|
 | [`guide/skills.md`](guide/skills.md) | What the skills produce, coverage, differentiation axes |
 | [`guide/installation.md`](guide/installation.md) | Installation and supported environments |
+| [`guide/anleitung-claude-app.md`](guide/anleitung-claude-app.md) | One-page guide in German for teachers using the Claude app |
 | [`guide/data.md`](guide/data.md) | RIS sources, versions, scope, precedence of the published text |
 | [`guide/your-material.md`](guide/your-material.md) | Feeding in your own material |
 | [`guide/legal.md`](guide/legal.md) | Warranty, limits, what the plugin does not do |
