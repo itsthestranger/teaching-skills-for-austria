@@ -68,12 +68,20 @@ def sheet(src, key="u1"):
     return src["shared"][key]
 
 
+def plain(text: str) -> str:
+    """The text without thousands spaces, after checking that every long number has them."""
+    assert not re.search(r"\d{5}", text), text
+    for number in re.findall(r"[\d\u202f]*\u202f[\d\u202f]*", text):
+        assert re.fullmatch(r"\d{2,3}\u202f\d{3}|\d{1,3}(\u202f\d{3}){2,}", number), text
+    return text.replace("\u202f", "")
+
+
 def items(src, key="u1"):
-    return [i for b in sheet(src, key)["stimulus"] for i in b.get("items", [])]
+    return [plain(i) for b in sheet(src, key)["stimulus"] for i in b.get("items", [])]
 
 
 def solved(src, key="u1"):
-    return sheet(src, key)["loesung"]["visual"]["blocks"][0]["items"]
+    return [plain(i) for i in sheet(src, key)["loesung"]["visual"]["blocks"][0]["items"]]
 
 
 def py(expr: str) -> Fraction:
@@ -224,7 +232,7 @@ def test_zahlenfolge(richtung):
 def test_schriftlich(operation, stellen, uebertrag):
     src = build("schriftlich", operation=operation, stellen=stellen, uebertrag=uebertrag, anzahl=6)
     tasks = [t for b in sheet(src)["stimulus"] for t in b["aufgaben"]]
-    results = re.findall(r"[a-z]\) (\d+)", sheet(src)["loesung"]["ergebnis"])
+    results = re.findall(r"[a-z]\) (\d+)", plain(sheet(src)["loesung"]["ergebnis"]))
     assert len(tasks) == len(results) == 6
     assert len({tuple(t["zahlen"]) for t in tasks}) == 6
     for task, result in zip(tasks, results):
@@ -516,6 +524,9 @@ def test_variant_b_uses_other_tasks_and_no_task_twice_on_a_sheet():
     {"typ": "uhr", "genauigkeit": "stunde", "anzahl": 16},
     {"typ": "brueche", "art": "kuerzen", "nenner_bis": 4, "anzahl": 20},
     {"typ": "schriftlich", "operation": ":", "stellen": [1, 1]},
+    {"typ": "schriftlich", "operation": ":", "stellen": [2, 1], "null_im_ergebnis": True},
+    {"typ": "schriftlich", "operation": ":", "stellen": [3, 2], "null_im_ergebnis": True},
+    {"typ": "schriftlich", "operation": ":", "null_im_ergebnis": 1},
     {"typ": "wortgitter", "woerter": ["Ei", "Eis"]},
     {"typ": "wortgitter", "woerter": ["Schmetterling"], "groesse": 8},
     {"typ": "buchstabensalat", "woerter": ["aaa"]},
@@ -623,3 +634,99 @@ def test_blind_comparison_ignores_thousands_spaces_inside_answers():
     same = pruefe_aufgaben.vergleiche
     assert same("a) 4 000 m, b) 700 cm", "a) 4000 m, b) 700 cm") == pruefe_aufgaben.GLEICH
     assert same("a) 4 000 m, b) 700 cm", "a) 400 m, b) 700 cm") != pruefe_aufgaben.GLEICH
+
+
+# ---- zero inside the quotient, thousands spaces ----
+
+@pytest.mark.parametrize("null", [True, False])
+@pytest.mark.parametrize("rest", [True, False])
+@pytest.mark.parametrize("stellen", [[3, 1], [4, 1], [4, 2], [5, 2]])
+def test_zero_inside_the_quotient(null, rest, stellen):
+    for seed in range(4):
+        src = uebungen.build(order({"typ": "schriftlich", "operation": ":", "stellen": stellen, "rest": rest,
+                                    "null_im_ergebnis": null, "anzahl": 8}, varianten=2, seed=seed))
+        seen = []
+        for key in ("u1a", "u1b"):
+            tasks = [t["zahlen"] for b in sheet(src, key)["stimulus"] for t in b["aufgaben"]]
+            printed = re.findall(r"[a-z]\) (\d+)(?: Rest (\d+))?", plain(sheet(src, key)["loesung"]["ergebnis"]))
+            assert len(tasks) == len(printed) == 8
+            for (a, b), (q, r) in zip(tasks, printed):
+                assert [len(str(a)), len(str(b))] == stellen
+                assert int(q) * b + int(r or 0) == a and int(r or 0) < b and bool(r) == rest
+                assert bool(re.fullmatch(r"\d+0\d+", q)) == null, q
+            seen += map(tuple, tasks)
+        assert len(set(seen)) == 16
+
+
+def test_zero_inside_the_quotient_is_for_division_only_and_optional():
+    with pytest.raises(uebungen.AuftragFehler, match="null_im_ergebnis.*nur für die Operation „:“"):
+        build("schriftlich", operation="·", null_im_ergebnis=True)
+    with pytest.raises(uebungen.AuftragFehler, match="Nur 0 verschiedene Aufgaben möglich"):
+        build("schriftlich", operation=":", stellen=[2, 1], null_im_ergebnis=True)
+    # without the parameter a seed gives the same tasks as before it existed
+    src = build("schriftlich", operation=":", stellen=[4, 1], anzahl=4)
+    assert [t["zahlen"] for b in sheet(src)["stimulus"] for t in b["aufgaben"]] == [[9204, 6], [3969, 3], [3934, 2], [4020, 6]]
+
+
+def test_worked_division_shows_the_zero_step():
+    import exercises
+    cells, *_ = exercises._rechnung({"operation": ":", "zahlen": [1218, 6], "loesung": True})
+    rows = {r: "".join(cells.get((c, r), " ")[0] for c in range(10)).rstrip() for r in range(4)}
+    assert rows == {0: "1218:6=203", 1: " 01", 2: "  18", 3: "   0"}
+
+
+@pytest.mark.parametrize("typ,params", [
+    ("rechnen", {"bis": 1_000_000, "operationen": ["+", "-", "·", ":"]}),
+    ("zahlenfolge", {"bis": 1_000_000}),
+    ("umwandeln", {"bis": 100, "einheiten": ["km", "m"], "gemischt": True}),
+    ("schriftlich", {"operation": "·", "stellen": [4, 2]})])
+def test_long_numbers_are_grouped_on_sheet_and_key(typ, params):
+    src = uebungen.build(order({"typ": typ, **params}, selbstkontrolle=True, varianten=2))
+    for key in ("u1a", "u1b"):
+        loesung = sheet(src, key)["loesung"]
+        printed = loesung["ergebnis"] if typ == "schriftlich" else \
+            "; ".join(loesung["visual"]["blocks"][0]["items"])
+        assert "\u202f" in printed and plain(printed)
+        assert items(src, key) or typ == "schriftlich"  # items() checks the sheet itself
+        assert "\u202f" not in "".join(loesung["pruefung"])
+    assert plain(src["documents"][0]["sections"][0]["blocks"][-1]["blocks"][1]["text"])
+
+
+@pytest.mark.parametrize("typ", ["zahlenmauer", "rechendreieck"])
+def test_long_numbers_are_grouped_in_drawings(typ):
+    from visuals import build_drawing, text_width
+    for block in (sheet(src := build(typ, bis=100_000))["stimulus"][0], sheet(src)["loesung"]["visual"]):
+        drawing = build_drawing(block, 460.0)
+        texts = [p for p in drawing.items if p[0] == "text"]
+        assert not drawing.error and any("\u202f" in p[5] for p in texts)
+        for p in texts:
+            assert plain(p[5]) and text_width(p[5], p[6], p[7]) <= p[3] + 6  # the box Word gets
+            if typ == "rechendreieck" and "\u202f" in p[5]:  # no wider than four digits at 15 pt
+                assert text_width(p[5], p[6]) <= 34.01
+
+
+def test_four_digits_stay_together():
+    assert [uebungen.fmt_int(n) for n in (0, 8220, 9999, 10000, 82272, 100000, 1000000)] == \
+        ["0", "8220", "9999", "10\u202f000", "82\u202f272", "100\u202f000", "1\u202f000\u202f000"]
+
+
+@pytest.mark.parametrize("space", ["\u202f", " ", "\u00a0", ""])
+def test_blind_comparison_accepts_every_thousands_space(space):
+    same = pruefe_aufgaben.vergleiche
+    for soll in ("82\u202f272", "a) 82\u202f272 Rest 1", "a) 82\u202f272,   b) 1\u202f000\u202f000"):
+        assert same(soll, soll.replace("\u202f", space)) == pruefe_aufgaben.GLEICH
+        assert same(soll.replace("\u202f", space), soll) == pruefe_aufgaben.GLEICH
+        for other in ("82\u202f273", "8\u202f272", "82\u202f2720"):
+            wrong = soll.replace("82\u202f272", other).replace("\u202f", space)
+            assert same(soll, wrong) != pruefe_aufgaben.GLEICH
+
+
+@pytest.mark.parametrize("params", [
+    {"typ": "rechnen", "bis": 1_000_000}, {"typ": "rechnen", "bis": 1000},
+    {"typ": "rechnen", "operationen": [":"], "rest": True}, {"typ": "einmaleins", "reihen": [7, 8]},
+    {"typ": "brueche", "art": "addieren"}, {"typ": "zahlenfolge", "bis": 100_000},
+    {"typ": "umwandeln", "gemischt": True, "bis": 90}])
+@pytest.mark.parametrize("grade", ["2. Schulstufe", "4. Schulstufe", "6. Schulstufe"])
+def test_key_has_the_columns_of_the_sheet(params, grade):
+    u = sheet(uebungen.build(order(params, grade=grade)))
+    assert u["stimulus"][0]["spalten"] == u["loesung"]["visual"]["blocks"][0]["spalten"]

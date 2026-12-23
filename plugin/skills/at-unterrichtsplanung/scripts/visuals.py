@@ -96,12 +96,17 @@ def fmt_decimal(x: Fraction) -> str:
     return ("0" if s == "-0" else s).replace(".", ",")
 
 
+def fmt_int(n: int) -> str:
+    """82272 -> "82 272" with narrow no-break spaces; up to four digits stay unsplit (8220)."""
+    return f"{n:,}".replace(",", "\u202f") if abs(n) >= 10_000 else str(n)
+
+
 # ---- text metrics ------------------------------------------------------------------------
 # Arial/Helvetica advance widths (1/1000 em), close enough for layout: every text box is
 # centred on its anchor, so a small error is split evenly between both sides.
 
 def _char_width(c: str) -> float:
-    if c in "ijl'|":
+    if c in "ijl'|\u202f":
         return 230
     if c in " .,:;!I/ft()[]-·„“‚‘":
         return 310

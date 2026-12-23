@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import math
 
-from visuals import GRID, INK, LIGHT, MM, _need, shift, text_width
+from visuals import GRID, INK, LIGHT, MM, _need, fmt_int, shift, text_width
 
 ZELLE = 5 * MM  # squared paper
 KLEIN = 0.8
@@ -84,7 +84,7 @@ def _raster(blk: dict, width: float, cells: list, default_cols: int, gap_x: floa
 
 def _wert(v) -> str:
     _need(v is None or _ganz(v, 0, 10**7), "Werte müssen ganze Zahlen oder null sein")
-    return "" if v is None else str(v)
+    return "" if v is None else fmt_int(v)
 
 
 def _zahlenmauer(blk: dict, width: float):
@@ -136,29 +136,31 @@ def _rechendreieck(blk: dict, width: float):
     mids = [mid(a, b), mid(b, c), mid(c, a)]
     inner_at = [((p[0] + g[0]) / 2, (p[1] + g[1]) / 2) for p in (a, b, c)]
     normals = [(0.0, 1.0), (math.sqrt(3) / 2, -0.5), (-math.sqrt(3) / 2, -0.5)]
-    cells, words = [], []
-    for n, item in enumerate(items):
+    cells, words, values = [], [], []
+    for item in items:
         _need(isinstance(item, dict), "jedes Dreieck braucht „innen“ und „aussen“")
         inner, outer = item.get("innen"), item.get("aussen")
         _need(isinstance(inner, list) and isinstance(outer, list)
               and len(inner) == 3 and len(outer) == 3, "„innen“ und „aussen“ haben je 3 Werte")
-        inner = [_wert(v) for v in inner]
-        outer = [_wert(v) for v in outer]
+        values.append(([_wert(v) for v in inner], [_wert(v) for v in outer]))
+    # the corners hold four digits at full size; longer numbers are set smaller
+    size = 15.0 * min(1.0, 34 / max(34, *(text_width(v, 15) for t in values for r in t for v in r)))
+    for n, (inner, outer) in enumerate(values):
         prims = [("polygon", [a, b, c], INK, 1.3, None)]
         prims += [("line", g[0], g[1], m[0], m[1], 1.0, INK) for m in mids]
         for i, v in enumerate(inner):
             if v:
                 answer = bool(given) and given[n]["innen"][i] is None
-                prims.append(_text(inner_at[i][0], inner_at[i][1], v, 15.0, answer))
+                prims.append(_text(inner_at[i][0], inner_at[i][1], v, size, answer))
         for i, v in enumerate(outer):
             dist = 17.0 if i == 0 else 25.0
             cx, cy = mids[i][0] + normals[i][0] * dist, mids[i][1] + normals[i][1] * dist
-            bw = max(34.0, text_width(v, 15) + 8)
+            bw = max(34.0, text_width(v, size) + 8)
             answer = bool(given) and given[n]["aussen"][i] is None
             prims.append(("rect", cx - bw / 2, cy - 13, bw, 26.0, INK, 1.0,
                           LIGHT if answer else None))
             if v:
-                prims.append(_text(cx, cy, v, 15.0, answer))
+                prims.append(_text(cx, cy, v, size, answer))
         x0 = min(p[1] for p in prims if p[0] == "rect") - 0.0
         x0 = min(0.0, x0)
         x1 = max(side, max(p[1] + p[3] for p in prims if p[0] == "rect"))

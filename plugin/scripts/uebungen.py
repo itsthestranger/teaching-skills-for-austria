@@ -31,7 +31,7 @@ sys.path.insert(0, str(HERE.parent / "skills" / "at-unterrichtsplanung" / "scrip
 import kompetenz as K  # noqa: E402
 import pruefe_aufgaben  # noqa: E402
 import pruefe_verankerung  # noqa: E402
-from visuals import EXERCISE_TYPES, PICTURE_TYPES, build_drawing, text_width  # noqa: E402
+from visuals import EXERCISE_TYPES, PICTURE_TYPES, build_drawing, fmt_int, text_width  # noqa: E402
 
 WOERTERBUCH = HERE.parent / "data" / "bilder" / "woerter.json"
 NAME_ZEILE = "Name: ______________________    Datum: ______________"
@@ -275,16 +275,17 @@ def _zeile(k: tuple, luecke: str, ctx: Kontext) -> tuple:
     else:
         links, rechts, erg = a, b, {"+": a + b, "-": a - b, "·": a * b}[op]
     zeichen = "−" if op == "-" else op
+    zahlen = (links, rechts, erg)
+    teile = [fmt_int(x) for x in zahlen]
     if r:
-        printed = f"{links} : {rechts} = ____ Rest ____"
-        solved = f"{links} : {rechts} = {_fett(erg)} Rest {_fett(r)}"
+        printed = f"{teile[0]} : {teile[1]} = ____ Rest ____"
+        solved = f"{teile[0]} : {teile[1]} = {_fett(teile[2])} Rest {_fett(r)}"
         return printed, solved, None, f"{links} = {erg} * {rechts} + {r}"
-    teile = [str(links), str(rechts), str(erg)]
     leer = 2 if luecke == "ergebnis" else ctx.rng.choice((0, 1, 2))
     zeigen = [t if i != leer else "____" for i, t in enumerate(teile)]
     loesen = [t if i != leer else _fett(t) for i, t in enumerate(teile)]
     fmt = "{} " + zeichen + " {} = {}"
-    return (fmt.format(*zeigen), fmt.format(*loesen), int(teile[leer]),
+    return (fmt.format(*zeigen), fmt.format(*loesen), zahlen[leer],
             f"{links} {op} {rechts} = {erg}")
 
 
@@ -546,8 +547,9 @@ def t_zahlenfolge(p: dict, ctx: Kontext) -> dict:
     frage, loesung, zahlen, pruefung = [], [], [], []
     for _, start, s, d in keys:
         folge = [start + i * s for i in range(6)][::d]
-        frage.append(", ".join([str(x) for x in folge[:3]] + ["____"] * 3))
-        loesung.append(", ".join([str(x) for x in folge[:3]] + [_fett(x) for x in folge[3:]]))
+        texte = [fmt_int(x) for x in folge]
+        frage.append(", ".join(texte[:3] + ["____"] * 3))
+        loesung.append(", ".join(texte[:3] + [_fett(x) for x in texte[3:]]))
         zahlen += folge[3:]
         zeichen = "+" if d > 0 else "-"
         pruefung += [f"{folge[i]} {zeichen} {s} = {folge[i + 1]}" for i in range(5)]
@@ -575,11 +577,13 @@ def t_schriftlich(p: dict, ctx: Kontext) -> dict:
           "„stellen“ braucht die Stellenzahl jeder Zahl, z. B. [4, 3] (bei + bis zu vier).")
     ueber = _wahl(p, "uebertrag", None, (None, True, False))
     rest = _wahl(p, "rest", False, (True, False))
+    null = _wahl(p, "null_im_ergebnis", None, (None, True, False))
     _soll(ueber is None or op in "+-", "„uebertrag“ gilt nur für + und -.")
     lage = _wahl(p, "teilprodukte", None, (None, "multiplikator", "faktor", "einer", "null"))
     _soll(lage is None or (op == "·" and stellen[1] > 1),
           "„teilprodukte“ gilt nur für · mit mehrstelligem Multiplikator.")
     _soll(not rest or op == ":", "„rest“ gilt nur für die Operation „:“.")
+    _soll(null is None or op == ":", "„null_im_ergebnis“ gilt nur für die Operation „:“.")
     if op == "-":
         _soll(stellen[0] >= stellen[1], "Bei - braucht die erste Zahl mindestens so viele Stellen.")
     if op == "·":
@@ -606,6 +610,8 @@ def t_schriftlich(p: dict, ctx: Kontext) -> dict:
             a = q * d + r
             if not unten <= a <= oben:
                 continue
+            if null is not None and ("0" in str(q)[1:-1]) != null:
+                continue
             zahlen = [a, d]
         else:
             zahlen = [zahl(k) for k in stellen]
@@ -623,13 +629,13 @@ def t_schriftlich(p: dict, ctx: Kontext) -> dict:
                          **({"teilprodukte": lage} if lage else {})})
         if op == ":":
             q, r = divmod(z[0], z[1])
-            ergebnisse.append(f"{chr(97 + i % 26)}) {q}" + (f" Rest {r}" if r else ""))
+            ergebnisse.append(f"{chr(97 + i % 26)}) {fmt_int(q)}" + (f" Rest {r}" if r else ""))
             pruefung.append(f"{z[0]} = {q} * {z[1]} + {r}")
             if not rest:
                 zahlenliste.append(q)
         else:
             erg = sum(z) if op == "+" else z[0] - z[1] if op == "-" else z[0] * z[1]
-            ergebnisse.append(f"{chr(97 + i % 26)}) {erg}")
+            ergebnisse.append(f"{chr(97 + i % 26)}) {fmt_int(erg)}")
             sign = {"+": " + ", "-": " - ", "·": " * "}[op]
             pruefung.append(f"{sign.join(str(x) for x in z)} = {erg}")
             zahlenliste.append(erg)
@@ -809,15 +815,15 @@ def t_umwandeln(p: dict, ctx: Kontext) -> dict:
         if form in ("klein", "zusammen"):
             links = f"{a} {g}" + (f" {b} {k}" if b else "")
             frage.append(f"{links} = ________ {k}")
-            loesung.append(f"{links} = **{klein}** {k}")
+            loesung.append(f"{links} = **{fmt_int(klein)}** {k}")
             zahlen.append(klein)
         elif form == "gross":
-            frage.append(f"{klein} {k} = ________ {g}")
-            loesung.append(f"{klein} {k} = **{a}** {g}")
+            frage.append(f"{fmt_int(klein)} {k} = ________ {g}")
+            loesung.append(f"{fmt_int(klein)} {k} = **{a}** {g}")
             zahlen.append(a)
         else:
-            frage.append(f"{klein} {k} = ______ {g} ______ {k}")
-            loesung.append(f"{klein} {k} = **{a}** {g} **{b}** {k}")
+            frage.append(f"{fmt_int(klein)} {k} = ______ {g} ______ {k}")
+            loesung.append(f"{fmt_int(klein)} {k} = **{a}** {g} **{b}** {k}")
             zahlen += [a, b]
         pruefung.append(f"{a} · {faktor}" + (f" + {b}" if b else "") + f" = {klein}")
     return _ergebnis([_gitter(frage, spalten, ctx)], RASTER, auftrag="Wandle um.",
@@ -1133,7 +1139,8 @@ TYPEN = {
     "zahlenmauer": (t_zahlenmauer, "stufen bis anzahl schwierigkeit"),
     "rechendreieck": (t_rechendreieck, "bis anzahl schwierigkeit"),
     "zahlenfolge": (t_zahlenfolge, "anzahl bis schritte richtung"),
-    "schriftlich": (t_schriftlich, "operation stellen anzahl uebertrag rest teilprodukte spalten"),
+    "schriftlich": (t_schriftlich, "operation stellen anzahl uebertrag rest null_im_ergebnis "
+                    "teilprodukte spalten"),
     "uhr": (t_uhr, "genauigkeit anzahl modus"),
     "brueche": (t_brueche, "art nenner_bis anzahl spalten gleichnamig"),
     "umwandeln": (t_umwandeln, "groesse einheiten anzahl bis gemischt spalten"),
@@ -1182,7 +1189,7 @@ def _selbstkontrolle(zahlen: list, nummern: list, rng) -> list:
         {"type": "paragraph", "text": f"**Selbstkontrolle:** Hier stehen die Lösungen von Aufgabe "
          f"{namen}. Streiche jede Zahl durch, die du gerechnet hast. {len(decoys)} Zahlen "
          "bleiben übrig."},
-        {"type": "paragraph", "text": "\u2003 ".join(map(str, alle))}]}]
+        {"type": "paragraph", "text": "\u2003 ".join(map(fmt_int, alle))}]}]
 
 
 def _karten(p, woerter: dict | None, titel: str) -> dict:
@@ -1288,6 +1295,10 @@ def build(auftrag: dict, woerter: dict | None = None) -> dict:
                     ctx.paar = random.Random(f"{seed}|{i}|{u['typ']}")
             except AuftragFehler as exc:
                 raise AuftragFehler(f"Übung {i + 1} ({u['typ']}): {exc}") from exc
+            if r.get("ergebnis") == RASTER and not r["visual"]["blocks"][0]["nummeriert"]:
+                # the key promises the arrangement of the sheet, whatever the width of the answers
+                r["visual"]["blocks"][0]["spalten"] = next(
+                    b["spalten"] for b in r["blocks"] if b["type"] == "aufgabengitter")
             if v == 0:
                 erste[i] = (r["blocks"], r["auftrag"])
             frueher[i] = ctx.benutzt - vorher

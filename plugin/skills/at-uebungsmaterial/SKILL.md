@@ -78,7 +78,7 @@ ein eigenes Dokument mit Bildkarten und Wortkarten zum Ausschneiden (Memory, Zuo
 | `zahlenmauer` | `stufen` (3/4), `bis` (20), `anzahl` (6), `schwierigkeit` ("leicht": nur addieren; "mittel": auch Lücken unten; "schwer": mehrere Schritte zurückrechnen) |
 | `rechendreieck` | `bis` (20), `anzahl` (6), `schwierigkeit` ("mittel") |
 | `zahlenfolge` | `schritte` ([2,5,10]), `bis` (100), `anzahl` (6), `richtung` ("vorwaerts"/"rueckwaerts"/"gemischt") |
-| `schriftlich` | `operation` ("+"/"-"/"·"/":"), `stellen` (z. B. [4,3]), `anzahl` (6), `uebertrag` (true/false), `rest` (false), `teilprodukte` ("multiplikator"/"faktor"/"einer"/"null"), siehe unten |
+| `schriftlich` | `operation` ("+"/"-"/"·"/":"), `stellen` (z. B. [4,3]), `anzahl` (6), `uebertrag` (true/false), `rest` (false), `null_im_ergebnis` (nur ":"; true: Ergebnis mit Null in der Mitte, z. B. 1218 : 6 = 203; false: nie; sonst gemischt), `teilprodukte` ("multiplikator"/"faktor"/"einer"/"null"), siehe unten |
 | `uhr` | `genauigkeit` ("stunde"/"halbe"/"viertel"/"fuenf"/"minute"), `modus` ("ablesen"/"einzeichnen"), `anzahl` (8) |
 | `brueche` | `art` ("kuerzen"/"erweitern"/"vergleichen"/"addieren"), `nenner_bis` (12), `anzahl` (8), `gleichnamig` (true) |
 | `umwandeln` | `groesse` ("laenge"/"masse"/"zeit"/"hohlmass"/"geld"), `einheiten` (z. B. ["m","cm"], sonst alle), `anzahl` (8), `bis` (12: größte Zahl vor der größeren Einheit), `gemischt` (false; true: auch 3 m 5 cm), `spalten` (2) |
