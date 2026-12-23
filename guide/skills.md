@@ -69,8 +69,9 @@ in versions **A and B**. Every task carries points; the **answer key** says what
 opens with an overview: what each task shows, how demanding it is and how much it counts.
 
 A program works out numbers, answers and point totals, and refuses a test whose points do not add up.
-The skill **never proposes a grade or a grading key**, and it does not mark pupils' work. The rules on
-which tests are allowed, how often and how long are not part of the dataset: please check them yourself.
+The skill **never proposes a grade or a grading key**, and it does not mark pupils' work. It knows the
+main rules of the *Leistungsbeurteilungsverordnung* (as of 23 December 2026) and says so when a request does not
+fit them, for example a test longer than 15 minutes. That is a summary, not legal advice.
 
 > „Schularbeit Bruchzahlen, 2. Klasse Mittelschule, 50 Minuten, zwei Varianten."
 

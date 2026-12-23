@@ -52,7 +52,7 @@ def test_example_of_the_skill_builds_two_sheets_and_a_key():
 def test_points_are_spread_over_the_parts_that_are_printed(typ):
     n = TEILE[typ]
     u = {"typ": typ, **BEISPIELE[typ], "punkte": n / 2, "bereich": "x", "anforderung": "wissen"}
-    src = lf.build(order(grade="3. Schulstufe", fach="PRIM.M", varianten=1, uebungen=[u]), WOERTER)
+    src = lf.build(order(art="test", dauer=15, grade="3. Schulstufe", fach="PRIM.M", varianten=1, uebungen=[u]), WOERTER)
     assert f"({n} × 0,5)" in text(src["documents"][-1])
 
 
@@ -74,6 +74,9 @@ def test_every_type_can_be_scored():
     (lambda o: o.update(selbstkontrolle=True), "Unbekannte Felder"),
     (lambda o: o.update(art="lernstand"), "keine Punkte"),
     (lambda o: o.update(varianten=1), "variante_b"),
+    (lambda o: o.update(art="test", dauer=16), "höchstens 15 Minuten"),
+    (lambda o: o.update(art="lernzielkontrolle"), "höchstens 15 Minuten"),
+    (lambda o: o["uebungen"].pop(), "mindestens zwei"),
 ])
 def test_invalid_orders_are_refused(change, message):
     o = order()
@@ -83,7 +86,7 @@ def test_invalid_orders_are_refused(change, message):
 
 
 def test_ungraded_check_shows_no_points():
-    o = order(art="lernstand")
+    o = order(art="lernstand", hinweise=[])
     for u in o["uebungen"]:
         u.pop("punkte"), u.pop("bewertung", None)
     assert not re.search(r"\d Punkt|Punkte|Bewertung", text(lf.build(o)))
@@ -104,6 +107,22 @@ def test_same_content_on_a_and_b_is_reported():
     assert not lf.hinweise_zum_auftrag(o)
     del o["uebungen"][1]["variante_b"]
     assert "Aufgabe 2" in lf.hinweise_zum_auftrag(o)[0]
+
+
+@pytest.mark.parametrize("change, expected", [
+    ({"art": "test", "dauer": 15}, "§ 8 Abs. 13"),
+    ({"art": "test", "fach": "PRIM.D", "grade": "4. Schulstufe"}, "§ 8 Abs. 13"),
+    ({"art": "test", "fach": "PRIM.D", "grade": "3. Schulstufe"}, None),
+    ({"art": "test", "fach": "PRIM.SU", "grade": "4. Schulstufe"}, None),
+    ({"fach": "PRIM.M", "grade": "3. Schulstufe"}, "nur auf der 4. Schulstufe"),
+    ({"fach": "PRIM.SU", "grade": "4. Schulstufe"}, "nur auf der 4. Schulstufe"),
+    ({"fach": "PRIM.M", "grade": "4. Schulstufe"}, None),
+    ({"fach": "SEK1.D"}, "Wörterbücher"),
+    ({"fach": "SEK1.D", "hilfsmittel": "Österreichisches Wörterbuch"}, None),
+])
+def test_legal_notes_follow_school_and_subject(change, expected):
+    notes = lf.hinweise_zum_auftrag(order(**change))
+    assert (expected in notes[0]) if expected else not notes
 
 
 def test_practice_sheets_accept_a_version_b_too():

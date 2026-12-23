@@ -23,10 +23,12 @@ rechnet ein Programm.
   Nachfrage. Kurz sagen, dass die Beurteilung bei der Lehrkraft liegt.
 - **Keine Schülerarbeiten** auswerten, bepunkten oder vergleichen. Schickt die Lehrkraft welche, nichts
   daraus übernehmen und das sagen.
-- **Rechtliches nicht aus dem Gedächtnis behaupten:** Ob, wie oft und wie lange geprüft werden darf,
-  hängt von Schulart, Schulstufe und Fach ab. Die Regeln der Leistungsbeurteilungsverordnung liegen
-  diesem Plugin nicht bei. In der Antwort darauf hinweisen, dass die Lehrkraft Art, Dauer, Umfang und
-  Ankündigung selbst prüft, in der Volksschule besonders, ob die gewählte Form dort zulässig ist.
+- **Rechtliches nur aus `plugin/skills/at-leistungsfeststellung/references/recht.md`,** nie aus dem
+  Gedächtnis. Die Datei vor der Wahl der Art lesen. Die wichtigsten Regeln: Ein Test dauert höchstens
+  15 Minuten und ist in Fächern mit mehr als einer Schularbeit je Semester unzulässig, also meist in Deutsch
+  und Mathematik ab der 4. Schulstufe. Schularbeiten gibt es in der Volksschule nur auf der 4. Schulstufe
+  in Deutsch und Mathematik. Passt der Wunsch nicht dazu, das mit Fundstelle sagen und die zulässige Form
+  oder einen unbeurteilten `lernstand` anbieten.
 - Schulbuch- und Verlagsaufgaben nicht übernehmen, sondern eigene schreiben.
 
 ## 2. Klären
@@ -63,7 +65,7 @@ steht dann wörtlich im Überblick. Passt keine, weglassen. Nie eine ID raten.
 ```json
 {"art": "schularbeit", "dauer": 50, "hilfsmittel": "Geodreieck", "titel": "Bruchzahlen",
  "fach": "SEK1.M", "subject": "Mathematik", "grade": "2. Klasse", "varianten": 2, "seed": 1,
- "hinweise": ["Folgefehler: Wird mit einem falschen Zwischenergebnis richtig weitergerechnet, zählt der Rest."],
+ "hinweise": ["Nicht vollständig gekürzte Ergebnisse geben halbe Punkte."],
  "uebungen": [
   {"typ": "brueche", "art": "kuerzen", "anzahl": 6, "punkte": 6,
    "bereich": "Brüche kürzen", "anforderung": "wissen"},
@@ -82,7 +84,8 @@ steht dann wörtlich im Überblick. Passt keine, weglassen. Nie eine ID raten.
 - `art`: `schularbeit`, `test`, `lernzielkontrolle` oder `lernstand`. Ein `lernstand` wird nicht beurteilt
   und hat keine Punkte.
 - `dauer` in Minuten. `hilfsmittel` (erlaubte Hilfsmittel) steht auf dem Blatt, `hinweise` nur bei den
-  Lösungen, z. B. Folgefehler oder ob Rechtschreibung zählt. Beides mit der Lehrkraft abstimmen.
+  Lösungen, z. B. ob Rechtschreibung zählt. Dass Folgefehler nicht gewertet
+  werden, ergänzt das Programm. Beides mit der Lehrkraft abstimmen.
 - `typ` und seine Angaben: Tabelle in `plugin/skills/at-uebungsmaterial/SKILL.md`, Abschnitt 3. Wortgitter
   und Buchstabensalat sind Rätsel und gehören nicht in einen Test.
 - Je Aufgabe Pflicht: `punkte` (außer beim Lernstand), `bereich` (was sie zeigt) und `anforderung`
@@ -93,8 +96,8 @@ steht dann wörtlich im Überblick. Passt keine, weglassen. Nie eine ID raten.
 - `material`: Bausteine zur Aufgabe, z. B. `lesetext`, `figur`, `table`, `bilder`; Aufbau in
   `plugin/skills/at-unterrichtsplanung/references/materialdatei.md`. Ein Lesetext steht vor der Aufgabe, alles
   andere zwischen Aufgabe und Schreibplatz. Er gilt für A und B.
-- **Schreibaufgabe:** `frei` mit genügend `zeilen`; die `bewertung` nennt Inhalt, Aufbau und Sprache getrennt
-  und so, dass zwei Lehrkräfte auf dieselbe Punktezahl kämen.
+- **Schreibaufgabe:** `frei` mit genügend `zeilen`; die `bewertung` folgt den fachlichen Aspekten in
+  `recht.md` (Deutsch: Inhalt, Ausdruck, Sprachrichtigkeit, Schreibrichtigkeit) und so, dass zwei Lehrkräfte auf dieselbe Punktezahl kämen.
 
 ## 5. Erzeugen und prüfen
 
@@ -119,6 +122,7 @@ voraussetzt) und die fertigen Blätter ansehen (D). Zusätzlich:
 ## 6. Antwort an die Lehrkraft
 
 Kurz: welche Dateien, was geprüft wird und mit welchem Gewicht, was selbst festgelegt wurde (Art, Dauer,
-Punkte), was die Prüfung ergeben hat. Dann der Hinweis aus Abschnitt 1 zu den rechtlichen Vorgaben und dass
+Punkte), was die Prüfung ergeben hat. Dann, was die Lehrkraft rechtlich noch beachten muss (Ankündigungsfrist,
+kein neuer Stoff aus den letzten beiden Stunden, bei Tests die 30 Minuten je Semester), mit dem Stand der Regeln, und dass
 Punkte und Bewertung vor dem Einsatz zu prüfen sind. Ein Angebot genügt, z. B. ein Übungsblatt zur Vorbereitung
 mit anderen Zahlen. Nie behaupten, der Test sei fehlerfrei oder rechtskonform.

@@ -38,6 +38,7 @@ VORAN = ("lesetext", "source_card")
 MATERIAL = VORAN + ("paragraph", "table", "list", "figur", "number_line", "zahlenstrahl", "bruchstreifen",
                     "saeulendiagramm", "foto", "bilder", "bildszene", "bildwoerter")
 NAME_ZEILE = "Name: ______________________    Klasse: ________    Datum: ____________"
+FOLGEFEHLER = "Folgefehler werden nicht gewertet (§ 15 Abs. 3 Leistungsbeurteilungsverordnung)."
 KEINE_NOTE = "Die Beurteilung trifft die Lehrkraft. Ein Notenschlüssel ist absichtlich nicht enthalten."
 
 _ZAEHLBAR = {  # what one point-bearing part of a task is called
@@ -108,6 +109,9 @@ def build(auftrag: dict, woerter: dict | None = None) -> dict:
     _soll(not zuviel, f"Unbekannte Felder im Auftrag: {', '.join(zuviel)}.")
     art = _wahl(auftrag, "art", None, tuple(ARTEN))
     dauer = _zahl(auftrag, "dauer", None, 5, 200)
+    _soll(art not in ("test", "lernzielkontrolle") or dauer <= 15,
+          "Ein Test oder eine beurteilte Lernzielkontrolle darf höchstens 15 Minuten dauern (§ 8 Abs. 4 "
+          "Leistungsbeurteilungsverordnung). Kürzen oder „schularbeit“ bzw. „lernstand“ wählen.")
     hilfsmittel = auftrag.get("hilfsmittel", "")
     _soll(isinstance(hilfsmittel, str), "„hilfsmittel“ muss ein Text sein.")
     hinweise = auftrag.get("hinweise", [])
@@ -116,6 +120,9 @@ def build(auftrag: dict, woerter: dict | None = None) -> dict:
     aufgaben = auftrag.get("uebungen")
     _soll(isinstance(aufgaben, list) and aufgaben and all(isinstance(u, dict) for u in aufgaben),
           "„uebungen“ braucht 1 bis 10 Einträge.")
+    _soll(art != "schularbeit" or len(aufgaben) >= 2 or not str(auftrag.get("fach") or "PRIM.M").endswith(".M"),
+          "Eine Mathematik-Schularbeit braucht mindestens zwei voneinander unabhängige Aufgaben (§ 7 Abs. 4 "
+          "Leistungsbeurteilungsverordnung).")
     mit_punkten = art != "lernstand"
     for i, u in enumerate(aufgaben, 1):
         wo = f"Aufgabe {i}"
@@ -179,8 +186,9 @@ def build(auftrag: dict, woerter: dict | None = None) -> dict:
             zeile += [_de(p), f"{round(float(100 * p / gesamt))} %"]
         zeilen.append(["Summe", "", "", _de(gesamt), ""])
     ueberblick = [{"type": "table", "headers": spalten, "rows": zeilen}]
+    hinweise = ([FOLGEFEHLER] if mit_punkten else []) + [h.strip() for h in hinweise]
     if hinweise:
-        ueberblick.append({"type": "list", "label": "Hinweise", "items": [h.strip() for h in hinweise]})
+        ueberblick.append({"type": "list", "label": "Hinweise", "items": hinweise})
     ueberblick.append({"type": "paragraph", "text": KEINE_NOTE if mit_punkten else
                        "Dieser Lernstand dient nur der Information und wird nicht beurteilt."})
     # The competence, if any, was put before the first answer; it belongs to the overview.
@@ -196,7 +204,23 @@ def build(auftrag: dict, woerter: dict | None = None) -> dict:
 
 def hinweise_zum_auftrag(auftrag: dict) -> list[str]:
     """Not errors, but the teacher should hear about them."""
+    art, fach = auftrag["art"], str(auftrag.get("fach") or "PRIM.M")
+    prim, zweig = fach.startswith("PRIM"), fach.rsplit(".", 1)[-1]
+    vierte = int(re.search(r"\d+", auftrag["grade"]).group()) == 4
     aus = []
+    if art in ("test", "lernzielkontrolle") and zweig in ("D", "M", "E") and (vierte or not prim):
+        aus.append("Tests sind in Fächern mit mehr als einer Schularbeit je Semester unzulässig, an der AHS in "
+                   "allen Schularbeitsfächern (§ 8 Abs. 13 Leistungsbeurteilungsverordnung). Bitte prüfen.")
+    if art == "schularbeit" and prim and not (vierte and zweig in ("D", "M")):
+        aus.append("Der Lehrplan der Volksschule sieht Schularbeiten nur auf der 4. Schulstufe in Deutsch und "
+                   "Mathematik vor (Ausnahme: zweisprachig geführte Klassen).")
+    if art == "schularbeit" and len(auftrag["uebungen"]) < 2:
+        aus.append("Nur eine Aufgabe: Das braucht einen fachlichen Grund (§ 7 Abs. 4 "
+                   "Leistungsbeurteilungsverordnung).")
+    if art == "schularbeit" and not prim and zweig in ("D", "E") \
+            and "wörterb" not in auftrag.get("hilfsmittel", "").lower():
+        aus.append("Der Lehrplan verlangt, Wörterbücher zu ermöglichen (in der Fremdsprache nach Maßgabe der "
+                   "Aufgabenstellung); „hilfsmittel“ nennt keines.")
     if auftrag.get("varianten") == 2:
         gleich = [str(i) for i, u in enumerate(auftrag["uebungen"], 1)
                   if u["typ"] in ("frei", "lueckentext", "purzelsatz", "lagewoerter", "bilder",

@@ -1,14 +1,14 @@
 # Next steps
 
-State of 2026-12-22, branch `claude/teaching-skills-overview-gyimnr`. Decisions and their reasons are in
+State of 2026-12-23, branch `claude/teaching-skills-overview-gyimnr`. Decisions and their reasons are in
 [deviations.md](deviations.md); this file lists only what is open.
 
 ## Still to check
 
 - Open and print a generated sheet and an adapted sheet in real Word. So far: schema validation and
   LibreOffice only.
-- Rules of the Leistungsbeurteilungsverordnung (which tests, how often, how long, primary school): RIS was not
-  reachable. Until they are read there, `at-leistungsfeststellung` states none and refers the teacher to them.
+- `at-leistungsfeststellung/references/recht.md` summarises the rules on tests as of 2026-12-23. The AHS
+  curriculum was not read. Re-read it with every update of the dataset.
 - `at-leistungsfeststellung` has not been tried end to end by a fresh agent, as the other skills were.
 
 Settled: partial products in written multiplication (owner's choice, `teilprodukte: "faktor"`); the
