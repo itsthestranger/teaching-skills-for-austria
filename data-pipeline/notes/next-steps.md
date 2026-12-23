@@ -3,11 +3,19 @@
 State of 2026-12-23, branch `claude/teaching-skills-overview-gyimnr`. Decisions and their reasons are in
 [deviations.md](deviations.md); this file lists only what is open.
 
+## Suggested order (discussed with the owner, not yet decided)
+
+1. Make the app version easy to get: a GitHub release with the ZIP and a one-page guide in German, including the phone steps.
+2. Three to five teachers use it for about two weeks; short form: What did you ask for? What did you have to change?
+   Would you use it again? Open question to the owner: are there teachers who would try it, which school type and subjects?
+3. Fix what they find.
+4. Then one new thing at a time; year planning (*Jahresplanung*) first, unless testers ask for something else.
+
 ## Still to check
 
-- **App version** (`python3 scripts/build_app.py`, output in `dist/`, not committed): try it in the real Claude app. Open:
-  does the upload work, does Claude follow the set-up section, is `python-docx` available, does the marketplace
-  install from GitHub work in chat. Afterwards decide how teachers get the ZIP (e.g. a GitHub release).
+- **App version** (`python3 scripts/build_app.py`, output in `dist/`, not committed). Works in the real app, see below.
+  Not tried there: `at-differenzierung`, `at-arbeitsblatt-anpassen` (needs an uploaded file) and
+  `at-leistungsfeststellung`; iPhone; organisation accounts; installing from GitHub instead of a ZIP.
 - `at-leistungsfeststellung/references/recht.md` summarises the rules on tests as of 2026-12-23, now including the
   AHS lower secondary. Re-read it with every update of the dataset.
 - **By 1 September 2027:** a new AHS curriculum (BGBl. II Nr. 323/2026, NOR40281732) replaces the current one. The
@@ -17,7 +25,8 @@ State of 2026-12-23, branch `claude/teaching-skills-overview-gyimnr`. Decisions 
 - `at-elternbrief`: no parent or teacher has read a letter in simple German yet, and none was printed from Word. Left
   open from its trial run: both table columns are equally wide (the renderer has no setting for it).
 
-Settled: printing in real Word (generated and adapted sheet, checked by the owner 2026-12-23); partial products in written multiplication (owner's choice, `teilprodukte: "faktor"`); the
+Settled: the app version (owner, 2026-12-23: ZIP uploaded in the phone's browser, used in the Android app; practice sheet,
+letter to parents and lesson plan all loaded the right skill and gave the expected material); printing in real Word (generated and adapted sheet, checked by the owner 2026-12-23); partial products in written multiplication (owner's choice, `teilprodukte: "faktor"`); the
 self-drawn pictures (reviewed; six redrawn and blind-tested); tests carry points but never grades or a grading
 key (owner's choice).
 

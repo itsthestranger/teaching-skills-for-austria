@@ -53,7 +53,8 @@ second year on. Six subject×stage combinations: **primary** German, mathematics
 
 ## Getting started
 
-For ordinary Claude chat there is a separate ZIP version, new and not yet tried in the real app: see route C in
+For ordinary Claude chat there is a separate ZIP version, tried successfully in the
+Android app: see route C in
 [`guide/installation.md`](guide/installation.md). The established way needs a paid Claude subscription and Claude Code — also in the Claude desktop app under the **Code**
 tab, so no terminal required.
 

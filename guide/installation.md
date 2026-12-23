@@ -2,7 +2,7 @@
 
 There are two ways: in **Claude Code** (routes A and B; needs a paid subscription, and is also built into the Claude
 desktop app under the **Code** tab, so a terminal is not required), or in the ordinary **Claude chat** with a
-separate ZIP file (route C, new and not yet tried in the real app).
+separate ZIP file (route C).
 
 ## Where it runs
 
@@ -13,7 +13,7 @@ separate ZIP file (route C, new and not yet tried in the real app).
 | Claude Code over SSH | ✓ |
 | Claude Code in the browser (cloud session) | only if the plugin is registered in the project repository — not described here |
 | **Cowork** (`Customize → Plugins`) | ✓ per Anthropic's documentation; not tested for this plugin |
-| Claude chat (web, desktop, mobile) | with the app version, route C; per Anthropic's documentation on all plans; not tested yet |
+| Claude chat (web, desktop, mobile) | with the app version, route C; tried in the Android app on 23 December 2026 (practice sheet, letter to parents, lesson plan); on all plans per Anthropic's documentation |
 | WSL sessions on Windows | — plugins are not available there |
 
 ## A) Claude desktop app, no terminal
@@ -53,6 +53,9 @@ python3 scripts/build_app.py
 2. Open **Customize → Add → Upload plugin** and choose `dist/teaching-skills-austria-app.zip`.
    If only single skills can be uploaded, use the files in `dist/einzeln/`.
 3. Start a new chat and ask, for example: „Übungsblatt Einmaleins, 3er-Reihe, 3. Schulstufe".
+
+**On a phone:** install once in the browser at claude.ai (Chrome: **⋮ → Desktop site**), signed in with the same account.
+Afterwards the skills work in new chats in the Android app.
 
 Do not install both versions in the same place, or every skill appears twice. Menu names may differ. Word files need
 network access in Claude's settings if `python-docx` is not already there; otherwise you get HTML.
