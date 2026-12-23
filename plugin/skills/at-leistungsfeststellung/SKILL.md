@@ -45,11 +45,12 @@ Geprüft wird nur, was geübt wurde, auch in der Aufgabenform: Ein neues Format 
 Anweisung, nicht den Stoff. Die passende Kompetenz mit `finde_kompetenz` suchen
 (`plugin/skills/at-unterrichtsplanung/references/kompetenzdaten.md`) und als `kompetenz_id` angeben; sie
 steht dann wörtlich im Überblick. Prüft das Blatt mehrere Bereiche, eine Liste von IDs angeben. Passt
-keine, weglassen und der Lehrkraft sagen, welche Aufgaben keine haben. Nie eine ID raten. Suche:
+keine, weglassen und der Lehrkraft sagen, welche Aufgaben keine haben. Nie eine ID raten. Suche (Volksschule
+`SCH1` bis `SCH4`, Sekundarstufe I `K1` bis `K4`):
 
 ```bash
 python3 -c "import sys; sys.path.insert(0, 'plugin/scripts'); import kompetenz as k
-for x in k.finde_kompetenz('PRIM.M', 4): print(x['kompetenz_id'], k.voller_wortlaut(x))"
+for x in k.finde_kompetenz('PRIM.M', 'SCH4'): print(x['id'], k.voller_wortlaut(x))"
 ```
 
 ## 3. Ein guter Test

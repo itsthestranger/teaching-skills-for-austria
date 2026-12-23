@@ -173,3 +173,13 @@ def test_routing_between_the_skills():
 def test_paths_in_the_skill_exist():
     for path in re.findall(r"plugin/[\w/.-]+\.(?:py|md)", TEXT):
         assert (ROOT / path).is_file(), path
+
+
+def test_search_command_of_the_skill_works():
+    import subprocess
+    command = re.search(r"```bash\n(python3 -c .+?)```", TEXT, re.S).group(1)
+    for old, new in ((None, None), ("'PRIM.M', 'SCH4'", "'SEK1.D', 'K2'")):
+        cmd = command.replace(old, new) if old else command
+        run = subprocess.run(["bash", "-c", cmd], cwd=ROOT, capture_output=True, text=True)
+        assert run.returncode == 0 and run.stdout.startswith("AT.LP23."), run.stderr
+        assert (".K2." if old else ".SCH4.") in run.stdout
