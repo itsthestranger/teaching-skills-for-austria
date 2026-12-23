@@ -1111,6 +1111,9 @@ def _als_zahl(text: str) -> tuple[Fraction, str] | None:
 
 def vergleiche(erwartet: str, blind: str) -> str:
     a, b = _normal(erwartet), _normal(blind)
+    # "4 000 m" and "4000 m" are the same, also inside a longer answer.
+    a, b = (re.sub(r"(?<![\d/])(\d{1,3})((?: \d{3})+)(?![\d/]| */)",
+                   lambda m: m[1] + m[2].replace(" ", ""), t) for t in (a, b))
     # Punctuation between words never changes an answer ("Umfang: 20 cm, …").
     if re.sub(r"[:;,.](?=\s)", "", a) == re.sub(r"[:;,.](?=\s)", "", b):
         return GLEICH

@@ -769,6 +769,61 @@ def t_brueche(p: dict, ctx: Kontext) -> dict:
                      visual=_raster_loesung(loesung, spalten, ctx), pruefung=pruefung)
 
 
+#: size of each unit in the smallest one; "dag" is everyday Austrian
+EINHEITEN = {
+    "laenge": {"km": 1_000_000, "m": 1000, "dm": 100, "cm": 10, "mm": 1},
+    "masse": {"t": 1_000_000, "kg": 1000, "dag": 10, "g": 1},
+    "zeit": {"h": 3600, "min": 60, "s": 1},
+    "hohlmass": {"l": 1000, "dl": 100, "cl": 10, "ml": 1},
+    "geld": {"€": 100, "Cent": 1},
+}
+
+
+def t_umwandeln(p: dict, ctx: Kontext) -> dict:
+    groesse = _wahl(p, "groesse", "laenge", tuple(EINHEITEN))
+    werte = EINHEITEN[groesse]
+    einheiten = p.get("einheiten", list(werte))
+    _soll(isinstance(einheiten, list) and len(einheiten) >= 2 and len(set(map(str, einheiten))) == len(einheiten)
+          and all(e in werte for e in einheiten), f"„einheiten“: mindestens zwei aus {', '.join(werte)}.")
+    n = _zahl(p, "anzahl", 8, 1, 30)
+    bis = _zahl(p, "bis", 12, 2, 100)
+    spalten = _zahl(p, "spalten", 2, 1, 3)
+    gemischt = _wahl(p, "gemischt", False, (True, False))
+    paare = [(g, k, werte[g] // werte[k]) for g in werte for k in werte
+             if g in einheiten and k in einheiten and 1 < werte[g] // werte[k] <= 1000]
+    _soll(paare, "Zwischen diesen Einheiten ist der Schritt zu groß.")
+    formen = ["klein", "gross"] + (["zusammen", "zerlegen"] if gemischt else [])
+    # Unit pairs and directions are the same on A and B; only the numbers differ.
+    muster = []
+    while len(muster) < n:
+        runde = [(f, paar) for i, paar in enumerate(ctx.paar.sample(paare, len(paare)))
+                 for f in [formen[(len(muster) + i) % len(formen)]]]
+        muster += runde
+    muster = sorted(muster[:n], key=lambda m: formen.index(m[0]) // 2)
+    frage, loesung, pruefung, zahlen = [], [], [], []
+    for form, (g, k, faktor) in muster:
+        reste = [0] if form in ("klein", "gross") else \
+            [x for x in range(1, faktor) if faktor < 1000 or x < 100 or x % 50 == 0]
+        _, _, _, a, b = ctx.waehle([(form, g, k, a, b) for a in range(2, bis + 1) for b in reste], 1)[0]
+        klein = a * faktor + b
+        if form in ("klein", "zusammen"):
+            links = f"{a} {g}" + (f" {b} {k}" if b else "")
+            frage.append(f"{links} = ________ {k}")
+            loesung.append(f"{links} = **{klein}** {k}")
+            zahlen.append(klein)
+        elif form == "gross":
+            frage.append(f"{klein} {k} = ________ {g}")
+            loesung.append(f"{klein} {k} = **{a}** {g}")
+            zahlen.append(a)
+        else:
+            frage.append(f"{klein} {k} = ______ {g} ______ {k}")
+            loesung.append(f"{klein} {k} = **{a}** {g} **{b}** {k}")
+            zahlen += [a, b]
+        pruefung.append(f"{a} · {faktor}" + (f" + {b}" if b else "") + f" = {klein}")
+    return _ergebnis([_gitter(frage, spalten, ctx)], RASTER, auftrag="Wandle um.",
+                     visual=_raster_loesung(loesung, spalten, ctx), pruefung=pruefung, zahlen=zahlen)
+
+
 # ---- words and sentences -----------------------------------------------------------------
 
 #: Words that must not appear by chance in a letter grid, in any direction.
@@ -928,7 +983,14 @@ def t_lueckentext(p: dict, ctx: Kontext) -> dict:
     _soll(woerter and all(woerter), "Der Text braucht Lücken in doppelten Klammern: [[Wort]].")
     _soll("[[" not in luecke.sub("", text) and "]]" not in luecke.sub("", text),
           "Eine Lücke ist nicht richtig geklammert.")
-    absaetze = [a.strip() for a in re.split(r"\n\s*\n", luecke.sub("______________", text)) if a.strip()]
+    pruefung = p.get("pruefung", [])
+    _soll(isinstance(pruefung, list) and all(isinstance(x, str) for x in pruefung),
+          "„pruefung“ ist eine Liste von Rechnungen, z. B. [\"3 · 4 = 12\"].")
+    _soll(pruefung or not ctx.mathe or not any(re.search(r"\d", w) for w in woerter),
+          "Lücken mit Zahlen brauchen „pruefung“: die Rechnungen dazu, z. B. [\"3 · 4 = 12\"].")
+    # All gaps are as wide as the longest answer needs, so that the width gives nothing away.
+    strich = "_" * min(40, max(14, 3 * max(map(len, woerter)) // 2))
+    absaetze = [a.strip() for a in re.split(r"\n\s*\n", luecke.sub(strich, text)) if a.strip()]
     loesung = [a.strip() for a in re.split(r"\n\s*\n", luecke.sub(lambda m: f"**{m.group(1).strip()}**", text))
                if a.strip()]
     bloecke = []
@@ -943,7 +1005,8 @@ def t_lueckentext(p: dict, ctx: Kontext) -> dict:
         bloecke, ", ".join(woerter),
         auftrag="Setze die Wörter aus dem Kasten richtig ein." if kasten
         else "Welche Wörter fehlen? Schreib sie in die Lücken.",
-        visual={"type": "lesetext", "absaetze": loesung, "nummerieren": False})
+        visual={"type": "lesetext", "absaetze": loesung, "nummerieren": False, "zaehlen": False},
+        **({"pruefung": pruefung} if pruefung else {}))
 
 
 def _bild(ctx: Kontext, key: str) -> dict:
@@ -1073,10 +1136,11 @@ TYPEN = {
     "schriftlich": (t_schriftlich, "operation stellen anzahl uebertrag rest teilprodukte spalten"),
     "uhr": (t_uhr, "genauigkeit anzahl modus"),
     "brueche": (t_brueche, "art nenner_bis anzahl spalten gleichnamig"),
+    "umwandeln": (t_umwandeln, "groesse einheiten anzahl bis gemischt spalten"),
     "wortgitter": (t_wortgitter, "woerter groesse richtungen"),
     "buchstabensalat": (t_buchstabensalat, "woerter"),
     "purzelsatz": (t_purzelsatz, "saetze zeilen"),
-    "lueckentext": (t_lueckentext, "text wortkasten"),
+    "lueckentext": (t_lueckentext, "text wortkasten pruefung"),
     "bilder": (t_bilder, "bilder modus"),
     "lagewoerter": (t_lagewoerter, "teile hintergrund breite hoehe modus"),
     "menge": (t_menge, "bilder bis anzahl"),

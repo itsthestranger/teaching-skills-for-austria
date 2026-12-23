@@ -2,7 +2,7 @@
 name: at-uebungsmaterial
 description: >
   Erstellt schnell ein druckfertiges Übungsblatt mit Lösungsblatt für Volksschule und Sekundarstufe I
-  in Österreich: Kopfrechnen, Einmaleins, Zahlenmauern, Rechendreiecke, schriftliches Rechnen, Uhr,
+  in Österreich: Kopfrechnen, Einmaleins, Zahlenmauern, Rechendreiecke, schriftliches Rechnen, Uhr, Maße umwandeln,
   Brüche, Wortgitter, Lückentext, Purzelsätze, Bilder benennen und zählen, Bildkarten, auch in zwei
   Varianten A und B. Einsetzen, wenn eine Lehrkraft Übungsmaterial, ein Arbeitsblatt zum Üben,
   Wiederholen oder Festigen, ein Lernspiel aus Karten oder Bildmaterial zum Deutschlernen will. Diese
@@ -81,13 +81,14 @@ ein eigenes Dokument mit Bildkarten und Wortkarten zum Ausschneiden (Memory, Zuo
 | `schriftlich` | `operation` ("+"/"-"/"·"/":"), `stellen` (z. B. [4,3]), `anzahl` (6), `uebertrag` (true/false), `rest` (false), `teilprodukte` ("multiplikator"/"faktor"/"einer"/"null"), siehe unten |
 | `uhr` | `genauigkeit` ("stunde"/"halbe"/"viertel"/"fuenf"/"minute"), `modus` ("ablesen"/"einzeichnen"), `anzahl` (8) |
 | `brueche` | `art` ("kuerzen"/"erweitern"/"vergleichen"/"addieren"), `nenner_bis` (12), `anzahl` (8), `gleichnamig` (true) |
+| `umwandeln` | `groesse` ("laenge"/"masse"/"zeit"/"hohlmass"/"geld"), `einheiten` (z. B. ["m","cm"], sonst alle), `anzahl` (8), `bis` (12: größte Zahl vor der größeren Einheit), `gemischt` (false; true: auch 3 m 5 cm), `spalten` (2) |
 | `menge` | `bilder` (Pflicht), `bis` (10), `anzahl` (6): zählen und Zahl aufschreiben |
 | `bilder` | `bilder` (Pflicht), `modus` ("schreiben"/"artikel"/"einkreisen"/"mehrzahl"). "einkreisen": der, die oder das, ohne zu schreiben |
 | `lagewoerter` | `teile` (Pflicht) wie bei `bildszene` in `bilder.md`, mindestens zwei mit `wo` und `bezug`; `hintergrund`, `breite`, `hoehe`, `modus` ("einkreisen"/"schreiben"). Die Sätze entstehen aus dem Bild |
 | `wortgitter` | `woerter` (Pflicht), `groesse` (12), `richtungen` (["rechts","unten"], auch "diagonal") |
 | `buchstabensalat` | `woerter` (Pflicht) |
 | `purzelsatz` | `saetze` (Pflicht); `{"satz": "…", "klein": true}` schreibt das erste Wort klein, damit es sich nicht verrät |
-| `lueckentext` | `text` mit `[[Lücken]]`, `wortkasten` (true) |
+| `lueckentext` | `text` mit `[[Lücken]]`, `wortkasten` (true); in Mathematik mit Zahlen in den Lücken auch `pruefung`: die Rechnungen dazu |
 | `frei` | `student` (Aufgabe), `loesung` (Text), `zeilen`: für alles andere |
 
 - Bilder vorher suchen: `python3 plugin/scripts/bilder.py igel sessel`. Was es sonst mit Bildern gibt

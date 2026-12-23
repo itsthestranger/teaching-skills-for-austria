@@ -41,8 +41,8 @@ One or two pages to practise something already taught, with an **answer key**, i
 in versions **A and B** with different numbers of the same difficulty.
 
 A program, not the language model, chooses the numbers and works out the answers: mental arithmetic,
-times tables, number walls, arithmetic triangles, sequences, written arithmetic, clocks and
-fractions; word searches, jumbled letters and sentences, gap texts, pictures to name or count, position words
+times tables, number walls, arithmetic triangles, sequences, written arithmetic, clocks, unit
+conversions and fractions; word searches, jumbled letters and sentences, gap texts, pictures to name or count, position words
 based on a small scene, and picture and word cards to cut out.
 
 > „Übungsblatt Einmaleins 3er und 4er, zwei Varianten."

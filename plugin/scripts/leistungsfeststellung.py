@@ -36,19 +36,19 @@ EIGENE_JE_AUFGABE = ("punkte", "bewertung", "bereich", "anforderung", "material"
 #: material that stands before the task; everything else belongs between task and answer
 VORAN = ("lesetext", "source_card")
 MATERIAL = VORAN + ("paragraph", "table", "list", "figur", "number_line", "zahlenstrahl", "bruchstreifen",
-                    "saeulendiagramm", "foto", "bilder", "bildszene", "bildwoerter")
+                    "saeulendiagramm", "aufgabengitter", "foto", "bilder", "bildszene", "bildwoerter")
 NAME_ZEILE = "Name: ______________________    Klasse: ________    Datum: ____________"
 FOLGEFEHLER = "Folgefehler werden nicht gewertet (§ 15 Abs. 3 Leistungsbeurteilungsverordnung)."
 KEINE_NOTE = "Die Beurteilung trifft die Lehrkraft. Ein Notenschlüssel ist absichtlich nicht enthalten."
 
 _ZAEHLBAR = {  # what one point-bearing part of a task is called
-    "rechnen": "Rechnung", "einmaleins": "Rechnung", "brueche": "Rechnung", "schriftlich": "Rechnung",
+    "rechnen": "Rechnung", "einmaleins": "Rechnung", "brueche": "Rechnung", "umwandeln": "Umwandlung", "schriftlich": "Rechnung",
     "zahlenfolge": "Zahlenfolge", "zahlenmauer": "Mauer", "rechendreieck": "Rechendreieck",
     "uhr": "Uhr", "menge": "Anzahl", "bilder": "Antwort", "buchstabensalat": "Wort",
     "wortgitter": "Wort", "lueckentext": "Lücke", "purzelsatz": "Satz", "lagewoerter": "Satz"}
 _LISTEN = {"schriftlich": "aufgaben", "zahlenmauer": "mauern", "rechendreieck": "dreiecke",
            "uhr": "uhren", "menge": "mengen", "bilder": "bilder", "rechnen": "items",
-           "einmaleins": "items", "brueche": "items", "zahlenfolge": "items",
+           "einmaleins": "items", "brueche": "items", "umwandeln": "items", "zahlenfolge": "items",
            "buchstabensalat": "items", "lagewoerter": "items"}
 
 
@@ -111,7 +111,8 @@ def build(auftrag: dict, woerter: dict | None = None) -> dict:
     dauer = _zahl(auftrag, "dauer", None, 5, 200)
     _soll(art not in ("test", "lernzielkontrolle") or dauer <= 15,
           "Ein Test oder eine beurteilte Lernzielkontrolle darf höchstens 15 Minuten dauern (§ 8 Abs. 4 "
-          "Leistungsbeurteilungsverordnung). Kürzen oder „schularbeit“ bzw. „lernstand“ wählen.")
+          "Leistungsbeurteilungsverordnung). Zuerst prüfen, ob ein Test in diesem Fach zulässig ist (§ 8 "
+          "Abs. 13); sonst „lernstand“ oder „schularbeit“.")
     hilfsmittel = auftrag.get("hilfsmittel", "")
     _soll(isinstance(hilfsmittel, str), "„hilfsmittel“ muss ein Text sein.")
     hinweise = auftrag.get("hinweise", [])
@@ -134,15 +135,28 @@ def build(auftrag: dict, woerter: dict | None = None) -> dict:
         _soll(mit_punkten == ("punkte" in u) and (mit_punkten or "bewertung" not in u),
               f"{wo}: „punkte“ fehlt." if mit_punkten else
               f"{wo}: Ein Lernstand wird nicht beurteilt und hat keine Punkte.")
-        material = u.get("material", [])
-        _soll(isinstance(material, list) and all(
-            isinstance(b, dict) and b.get("type") in MATERIAL for b in material),
-            f"{wo}: „material“ ist eine Liste von Bausteinen: {', '.join(MATERIAL)}.")
+        anders = u.get("variante_b", {})
+        _soll(isinstance(anders, dict) and not set(anders) & (set(EIGENE_JE_AUFGABE) - {"material"}),
+              f"{wo}: Punkte, Bewertung, Bereich und Anforderung gelten für A und B gleich.")
+        for material in (u.get("material", []), anders.get("material", [])):
+            _soll(isinstance(material, list) and all(
+                isinstance(b, dict) and b.get("type") in MATERIAL for b in material),
+                f"{wo}: „material“ ist eine Liste von Bausteinen: {', '.join(MATERIAL)}.")
 
+    def ohne_eigene(u: dict) -> dict:
+        rein = {k: v for k, v in u.items() if k not in EIGENE_JE_AUFGABE}
+        if "variante_b" in rein:
+            rein["variante_b"] = ohne_eigene(rein["variante_b"])
+        return rein
+
+    kids = auftrag.get("kompetenz_id")
+    kids = kids if isinstance(kids, list) else [kids] if kids else []
+    _soll(all(isinstance(k, str) and k for k in kids) and len(set(kids)) == len(kids) <= 4,
+          "„kompetenz_id“ ist eine ID oder eine Liste von bis zu vier verschiedenen IDs.")
     quelle = uebungen.build(
         {**{k: v for k, v in auftrag.items() if k in FREMDE},
-         "uebungen": [{k: v for k, v in u.items() if k not in EIGENE_JE_AUFGABE} for u in aufgaben]},
-        woerter)
+         "kompetenz_id": kids[0] if kids else None,
+         "uebungen": [ohne_eigene(u) for u in aufgaben]}, woerter)
     shared, (*blaetter, loesungen) = quelle["shared"], quelle["documents"]
     kopf = f"{ARTEN[art]} · {shared['subject']}"
     alle_punkte = [_punkte(u["punkte"], f"Aufgabe {i}") for i, u in enumerate(aufgaben, 1)] \
@@ -170,7 +184,7 @@ def build(auftrag: dict, woerter: dict | None = None) -> dict:
                     teil = loesungen["sections"][v]["blocks"]
                     stelle = next(i for i, b in enumerate(teil) if b.get("key") == key)
                     teil[stelle] = {"type": "group", "blocks": [teil[stelle], bewertung]}
-                material = u.get("material", [])
+                material = {**u, **(u.get("variante_b", {}) if v else {})}.get("material", [])
                 neu += [b for b in material if b["type"] in VORAN]
                 eintrag["stimulus"] = [b for b in material if b["type"] not in VORAN] + eintrag["stimulus"]
                 nr += 1
@@ -194,11 +208,13 @@ def build(auftrag: dict, woerter: dict | None = None) -> dict:
     # The competence, if any, was put before the first answer; it belongs to the overview.
     erste = loesungen["sections"][0]["blocks"]
     if erste and erste[0].get("key") == "kompetenz":
-        ueberblick.insert(0, erste.pop(0))
+        weitere = {f"kompetenz_{i}": uebungen._kompetenz(k) for i, k in enumerate(kids[1:], 2)}
+        shared.update(weitere)
+        ueberblick[:0] = [erste.pop(0), *({"type": "from_shared", "key": k} for k in weitere)]
     loesungen.update(eyebrow=kopf, title=f"Lösungen und Punkte: {auftrag['titel'].strip()}"
                      if mit_punkten else loesungen["title"])
     loesungen["sections"].insert(0, {"heading": "Überblick", "blocks": ueberblick})
-    _pruefe(quelle, bool(auftrag.get("kompetenz_id")))
+    _pruefe(quelle, bool(kids))
     return quelle
 
 
@@ -214,6 +230,13 @@ def hinweise_zum_auftrag(auftrag: dict) -> list[str]:
     if art == "schularbeit" and prim and not (vierte and zweig in ("D", "M")):
         aus.append("Der Lehrplan der Volksschule sieht Schularbeiten nur auf der 4. Schulstufe in Deutsch und "
                    "Mathematik vor (Ausnahme: zweisprachig geführte Klassen).")
+    if art == "schularbeit" and not 45 <= auftrag["dauer"] <= 50:
+        aus.append("Eine Schularbeit dauert eine Unterrichtsstunde, wenn der Lehrplan nichts anderes bestimmt "
+                   "(§ 7 Abs. 1 Leistungsbeurteilungsverordnung). Dauer bitte prüfen.")
+    lang = [str(i) for i, u in enumerate(auftrag["uebungen"], 1) if u.get("zeilen", 0) > 18]
+    if lang:
+        aus.append(f"Aufgabe {', '.join(lang)}: Mehr als 18 Zeilen passen mit einer längeren Angabe nicht auf "
+                   "eine Seite; dann rutschen alle Zeilen auf die nächste. Seite ansehen.")
     if art == "schularbeit" and len(auftrag["uebungen"]) < 2:
         aus.append("Nur eine Aufgabe: Das braucht einen fachlichen Grund (§ 7 Abs. 4 "
                    "Leistungsbeurteilungsverordnung).")

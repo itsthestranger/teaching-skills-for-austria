@@ -27,8 +27,11 @@ rechnet ein Programm.
   Gedächtnis. Die Datei vor der Wahl der Art lesen. Die wichtigsten Regeln: Ein Test dauert höchstens
   15 Minuten und ist in Fächern mit mehr als einer Schularbeit je Semester unzulässig, also meist in Deutsch
   und Mathematik ab der 4. Schulstufe. Schularbeiten gibt es in der Volksschule nur auf der 4. Schulstufe
-  in Deutsch und Mathematik. Passt der Wunsch nicht dazu, das mit Fundstelle sagen und die zulässige Form
-  oder einen unbeurteilten `lernstand` anbieten.
+  in Deutsch und Mathematik. **Passt der Wunsch nicht dazu,** trotzdem gleich etwas
+  Brauchbares liefern: einen `lernstand` mit der gewünschten Dauer. In der Antwort zuerst sagen, was nicht
+  geht (mit Fundstelle), dann, dass dieses Blatt nicht beurteilt wird, und eine Schularbeit mit Punkten
+  anbieten, wo der Lehrplan sie vorsieht. Nicht von selbst eine Schularbeit daraus machen: Ihre Zahl und
+  ihre Termine sind festgelegt.
 - Schulbuch- und Verlagsaufgaben nicht übernehmen, sondern eigene schreiben.
 
 ## 2. Klären
@@ -41,14 +44,21 @@ nicht verrät.
 Geprüft wird nur, was geübt wurde, auch in der Aufgabenform: Ein neues Format prüft das Verstehen der
 Anweisung, nicht den Stoff. Die passende Kompetenz mit `finde_kompetenz` suchen
 (`plugin/skills/at-unterrichtsplanung/references/kompetenzdaten.md`) und als `kompetenz_id` angeben; sie
-steht dann wörtlich im Überblick. Passt keine, weglassen. Nie eine ID raten.
+steht dann wörtlich im Überblick. Prüft das Blatt mehrere Bereiche, eine Liste von IDs angeben. Passt
+keine, weglassen und der Lehrkraft sagen, welche Aufgaben keine haben. Nie eine ID raten. Suche:
+
+```bash
+python3 -c "import sys; sys.path.insert(0, 'plugin/scripts'); import kompetenz as k
+for x in k.finde_kompetenz('PRIM.M', 4): print(x['kompetenz_id'], k.voller_wortlaut(x))"
+```
 
 ## 3. Ein guter Test
 
 - **Leicht beginnen**, damit alle hineinfinden. Aufgaben sind voneinander unabhängig: Wer Aufgabe 1 nicht
   kann, muss Aufgabe 2 trotzdem lösen können.
 - **Mischung:** Der größere Teil der Punkte prüft Grundlegendes, mindestens eine Aufgabe verlangt
-  Anwenden oder Begründen. Jede Aufgabe zeigt etwas anderes; zweimal dasselbe kostet nur Zeit.
+  Anwenden oder Begründen. In Deutsch und Fremdsprachen darf eine Schreibaufgabe den größeren Teil
+  ausmachen. Jede Aufgabe zeigt etwas anderes; zweimal dasselbe kostet nur Zeit.
 - **Punkte nach Aufwand und Gewicht,** nicht nach Schwierigkeit allein. Ganze Punkte, höchstens halbe.
 - **Zeit:** Die Klasse braucht ein Mehrfaches der eigenen Lösungszeit. Zeit je Aufgabe schätzen,
   zusammenzählen und etwa ein Fünftel zum Durchlesen und Kontrollieren frei lassen.
@@ -95,8 +105,10 @@ steht dann wörtlich im Überblick. Passt keine, weglassen. Nie eine ID raten.
   Zwischenschritte zählen sollen. So formulieren, dass sie für A und B gilt.
 - `material`: Bausteine zur Aufgabe, z. B. `lesetext`, `figur`, `table`, `bilder`; Aufbau in
   `plugin/skills/at-unterrichtsplanung/references/materialdatei.md`. Ein Lesetext steht vor der Aufgabe, alles
-  andere zwischen Aufgabe und Schreibplatz. Er gilt für A und B.
-- **Schreibaufgabe:** `frei` mit genügend `zeilen`; die `bewertung` folgt den fachlichen Aspekten in
+  andere zwischen Aufgabe und Schreibplatz. Es gilt für A und B, außer `variante_b` enthält ein eigenes
+  `material`. Kurze Teilaufgaben als `aufgabengitter`; `table` druckt die erste Spalte fett.
+- **Schreibaufgabe:** `frei` mit genügend `zeilen`, höchstens etwa 18 bis 20 je Seite; Notizen oder Angaben
+  dazu gehören in `material`; die `bewertung` folgt den fachlichen Aspekten in
   `recht.md` (Deutsch: Inhalt, Ausdruck, Sprachrichtigkeit, Schreibrichtigkeit) und so, dass zwei Lehrkräfte auf dieselbe Punktezahl kämen.
 
 ## 5. Erzeugen und prüfen
@@ -116,13 +128,14 @@ Danach ist die Prüfung in `plugin/skills/at-unterrichtsplanung/references/quali
 voraussetzt) und die fertigen Blätter ansehen (D). Zusätzlich:
 
 1. Bekäme eine richtige, aber anders formulierte Antwort nach der `bewertung` die volle Punktezahl?
-2. Ist B wirklich gleich schwer wie A, Aufgabe für Aufgabe?
+2. Ist B wirklich gleich schwer wie A, Aufgabe für Aufgabe, und gleich viele Seiten lang?
 3. Passt die Summe der geschätzten Zeiten zur Dauer?
 
 ## 6. Antwort an die Lehrkraft
 
 Kurz: welche Dateien, was geprüft wird und mit welchem Gewicht, was selbst festgelegt wurde (Art, Dauer,
-Punkte), was die Prüfung ergeben hat. Dann, was die Lehrkraft rechtlich noch beachten muss (Ankündigungsfrist,
-kein neuer Stoff aus den letzten beiden Stunden, bei Tests die 30 Minuten je Semester), mit dem Stand der Regeln, und dass
-Punkte und Bewertung vor dem Einsatz zu prüfen sind. Ein Angebot genügt, z. B. ein Übungsblatt zur Vorbereitung
+Punkte), was die Prüfung ergeben hat. Dann, was die Lehrkraft rechtlich noch beachten muss,
+mit dem Stand der Regeln: bei einer Schularbeit Termin, Ankündigung des Stoffs (Ausnahme für Deutsch und
+Fremdsprachen in `recht.md`) und kein neuer Stoff aus den letzten beiden Stunden; bei einem Test Ankündigung und
+30 Minuten je Semester; bei einem Lernstand nichts davon. Dazu, dass Punkte und Bewertung vor dem Einsatz zu prüfen sind. Ein Angebot genügt, z. B. ein Übungsblatt zur Vorbereitung
 mit anderen Zahlen. Nie behaupten, der Test sei fehlerfrei oder rechtskonform.

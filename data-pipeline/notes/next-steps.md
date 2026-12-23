@@ -9,7 +9,9 @@ State of 2026-12-23, branch `claude/teaching-skills-overview-gyimnr`. Decisions 
   LibreOffice only.
 - `at-leistungsfeststellung/references/recht.md` summarises the rules on tests as of 2026-12-23. The AHS
   curriculum was not read. Re-read it with every update of the dataset.
-- `at-leistungsfeststellung` has not been tried end to end by a fresh agent, as the other skills were.
+- Small findings of the trial run of `at-leistungsfeststellung`, left open: the program does not see page breaks
+  (it only warns above 18 lines), written division cannot ask for a zero inside the quotient, and
+  generated numbers are printed without thousands spaces.
 
 Settled: partial products in written multiplication (owner's choice, `teilprodukte: "faktor"`); the
 self-drawn pictures (reviewed; six redrawn and blind-tested); tests carry points but never grades or a grading

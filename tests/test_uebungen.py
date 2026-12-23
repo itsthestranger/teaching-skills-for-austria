@@ -40,6 +40,7 @@ BEISPIELE = {
     "schriftlich": {"operation": "·", "stellen": [3, 2], "anzahl": 4},
     "uhr": {},
     "brueche": {"art": "addieren"},
+    "umwandeln": {"gemischt": True},
     "wortgitter": {"woerter": ["Igel", "Maus", "Fuß", "Bär"], "groesse": 9},
     "buchstabensalat": {"woerter": ["Igel", "Nest", "Laub"]},
     "purzelsatz": {"saetze": ["Der Igel schläft im Laub.", {"satz": "Im Herbst fällt Laub.", "klein": True}]},
@@ -578,3 +579,47 @@ def test_partial_product_layout_is_passed_on_and_limited():
     with pytest.raises(uebungen.AuftragFehler, match="mehrstelligem"):
         uebungen.build({"titel": "T", "fach": "PRIM.M", "grade": "3. Schulstufe", "uebungen": [
             {**basis, "stellen": [3, 1], "teilprodukte": "faktor"}]})
+
+
+# ---- found in the trial run of the test skill ----
+
+@pytest.mark.parametrize("groesse", sorted(uebungen.EINHEITEN))
+def test_unit_conversions_are_right_and_equally_hard_on_a_and_b(groesse):
+    faktor = {"km": 10**6, "m": 1000, "dm": 100, "cm": 10, "mm": 1, "t": 10**6, "kg": 1000, "dag": 10,
+              "g": 1, "h": 3600, "min": 60, "s": 1, "l": 1000, "dl": 100, "cl": 10, "ml": 1,
+              "€": 100, "Cent": 1}
+    src = uebungen.build(order({"typ": "umwandeln", "groesse": groesse, "gemischt": True, "anzahl": 10},
+                               varianten=2))
+
+    def wert(seite):
+        teile = re.findall(r"(\d+) (\S+)", seite.replace("*", ""))
+        return sum(int(z) * faktor[e] for z, e in teile)
+
+    formen = []
+    for key in ("u1a", "u1b"):
+        for frage, geloest in zip(items(src, key), solved(src, key), strict=True):
+            links, rechts = geloest.split(" = ")
+            assert wert(links) == wert(rechts) > 0
+            assert frage.split(" = ")[0] == links and "*" not in frage
+        formen.append([re.sub(r"\d+", "#", f) for f in items(src, key)])
+    assert formen[0] == formen[1] and items(src, "u1a") != items(src, "u1b")
+
+
+def test_gaps_are_wide_enough_and_equal():
+    text = str(sheet(build("lueckentext", text="Er [[aufgehört hatte]] und [[ging]]."))["stimulus"])
+    assert {len(g) for g in re.findall("_+", text)} == {22}
+
+
+def test_numbers_in_gaps_need_and_accept_a_calculation():
+    with pytest.raises(uebungen.AuftragFehler, match="pruefung"):
+        build("lueckentext", text="4 mal 3 ist [[12]].")
+    src = build("lueckentext", text="4 mal 3 ist [[12]].", pruefung=["4 · 3 = 12"])
+    assert sheet(src)["loesung"]["pruefung"] == ["4 · 3 = 12"]
+    with pytest.raises(uebungen.AuftragFehler):
+        build("lueckentext", text="4 mal 3 ist [[13]].", pruefung=["4 · 3 = 13"])
+
+
+def test_blind_comparison_ignores_thousands_spaces_inside_answers():
+    same = pruefe_aufgaben.vergleiche
+    assert same("a) 4 000 m, b) 700 cm", "a) 4000 m, b) 700 cm") == pruefe_aufgaben.GLEICH
+    assert same("a) 4 000 m, b) 700 cm", "a) 400 m, b) 700 cm") != pruefe_aufgaben.GLEICH

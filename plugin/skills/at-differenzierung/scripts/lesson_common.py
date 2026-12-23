@@ -1230,6 +1230,8 @@ def resolve_lesetext(blk: dict, theme: Theme) -> dict:
         woerter = len(re.findall(r"\w+(?:[-’'.,]\w+)*", " ".join(absaetze).replace("*", "")))
         fuss = (f"{woerter} Wörter · "
                 + (fuss or "Für diese Stunde verfasst: Sachangaben vor dem Einsatz prüfen."))
+        if blk.get("zaehlen") is False:  # a solved gap text, not a text to work with
+            fuss = f"Quelle: {quelle}" if quelle else ""
     return {"titel": str(blk.get("titel") or blk.get("title") or ""), "absaetze": absaetze,
             "nummern": lesetext_nummeriert(blk),
             "rand": blk.get("rand") is True and theme.student_doc,

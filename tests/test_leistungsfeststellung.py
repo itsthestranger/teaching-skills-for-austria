@@ -22,7 +22,7 @@ TEXT = (SKILLS / "at-leistungsfeststellung/SKILL.md").read_text(encoding="utf-8"
 ORDER = json.loads(re.search(r"```json\n(.+?)```", TEXT, re.S).group(1))
 #: scorable parts of each example in BEISPIELE, counted by hand
 TEILE = {"rechnen": 16, "einmaleins": 20, "zahlenmauer": 6, "rechendreieck": 6, "zahlenfolge": 6,
-         "schriftlich": 4, "uhr": 8, "brueche": 8, "wortgitter": 4, "buchstabensalat": 3,
+         "schriftlich": 4, "uhr": 8, "brueche": 8, "umwandeln": 8, "wortgitter": 4, "buchstabensalat": 3,
          "purzelsatz": 2, "lueckentext": 3, "bilder": 4, "lagewoerter": 2, "menge": 4}
 
 
@@ -100,6 +100,32 @@ def test_reading_text_comes_before_the_task_and_figures_after_it():
     blocks = src["documents"][0]["sections"][0]["blocks"]
     assert [b["type"] for b in blocks[-2:]] == ["lesetext", "group"]
     assert [b["type"] for b in src["shared"]["u2a"]["stimulus"]] == ["table", "answer_box"]
+
+
+def test_version_b_can_have_its_own_material():
+    o = order()
+    o["uebungen"][1]["material"] = [{"type": "paragraph", "text": "Notiz A"}]
+    o["uebungen"][1]["variante_b"]["material"] = [{"type": "paragraph", "text": "Notiz B"}]
+    shared = lf.build(o)["shared"]
+    assert "Notiz A" in text(shared["u2a"]) and "Notiz B" not in text(shared["u2a"])
+    assert "Notiz B" in text(shared["u2b"]) and "Notiz A" not in text(shared["u2b"])
+    o["uebungen"][1]["variante_b"]["punkte"] = 3
+    with pytest.raises(lf.AuftragFehler, match="für A und B gleich"):
+        lf.build(o)
+
+
+def test_several_competences_are_quoted_in_the_overview():
+    ids = ["AT.LP23.SEK1.M.ZAHLEN.K2.01", "AT.LP23.SEK1.M.ZAHLEN.K2.02"]
+    src = lf.build(order(kompetenz_id=ids))
+    keys = [b.get("key") for b in src["documents"][-1]["sections"][0]["blocks"][:2]]
+    assert [src["shared"][k]["kompetenz_id"] for k in keys] == ids
+
+
+def test_long_writing_space_and_short_schularbeit_are_reported():
+    o = order(dauer=30)
+    o["uebungen"][1]["zeilen"] = 22
+    notes = " ".join(lf.hinweise_zum_auftrag(o))
+    assert "eine Unterrichtsstunde" in notes and "Aufgabe 2: Mehr als 18" in notes
 
 
 def test_same_content_on_a_and_b_is_reported():
