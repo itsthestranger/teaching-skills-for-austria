@@ -109,8 +109,8 @@ The files above were originally verified byte-identical to the pinned upstream c
   New blocks in both renderers: `aufgabengitter`, `foto`.
 - `render_lesson_docx.py` sorts property elements into the order of the Word schema before saving.
 - `plugin/skills/at-uebungsmaterial` is new and has no renderer of its own: it uses the one of
-  `at-unterrichtsplanung`. The same holds for `plugin/skills/at-arbeitsblatt-anpassen` and
-  `plugin/skills/at-leistungsfeststellung`.
+  `at-unterrichtsplanung`. The same holds for `plugin/skills/at-arbeitsblatt-anpassen`,
+  `plugin/skills/at-leistungsfeststellung` and `plugin/skills/at-elternbrief`.
 - Word pages are A4 (upstream: US Letter), and writing space follows Austrian grades: "2. Klasse" of
   lower secondary counts as school year 6, not grade 2.
 - Document type ids: `lesson_plan` → `unterrichtsplanung`, `student_materials` →

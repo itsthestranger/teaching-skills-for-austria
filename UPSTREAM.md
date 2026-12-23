@@ -23,6 +23,7 @@ This project is derived from the upstream repository:
 | Skills | Added: `at-uebungsmaterial` | Quick practice sheets without a full lesson plan |
 | Skills | Added: `at-arbeitsblatt-anpassen` | Changes a teacher's own worksheet, in the original Word file where possible |
 | Skills | Added: `at-leistungsfeststellung` | Drafts tests with points and a scoring guide; no grades |
+| Skills | Added: `at-elternbrief` | Letters to parents in German and simple German; facts never guessed |
 | Render Blocks | Added: `niveau_spalte` | Tiered proficiency levels for differentiation |
 | Document Types | `lesson_plan` → `unterrichtsplanung`, `student_materials` → `schueler_material`, `observation_template` → `beobachtungsbogen`; **`hint_cards` dropped** | German terminology aligned with Lehrplan 2023; the Austrian document set is these three plus the answer key `loesungen` (added 2026-12), and tiered support material is served by the `niveau_spalte` block instead |
 | Dependencies | `python-docx` install kept as upstream's runtime `pip install` in `render_all.sh` | Vendoring is not viable: `python-docx` requires `lxml`, which ships 7 compiled C extensions bound to a specific CPython version, architecture and libc. Portable vendoring would mean shipping a ~12 MB binary wheel per OS × arch × Python-minor combination. Upstream's fallback already degrades safely to HTML-only when the install fails |

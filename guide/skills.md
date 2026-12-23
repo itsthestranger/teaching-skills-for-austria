@@ -1,4 +1,4 @@
-# The five skills
+# The six skills
 
 All skills are used in German, and everything they produce is in German.
 
@@ -74,6 +74,18 @@ main rules of the *Leistungsbeurteilungsverordnung* (as of 23 December 2026) and
 fit them, for example a test longer than 15 minutes. That is a summary, not legal advice.
 
 > „Schularbeit Bruchzahlen, 2. Klasse Mittelschule, 50 Minuten, zwei Varianten."
+
+## `at-elternbrief` — write to parents
+
+A one-page letter to all parents of a class: an excursion, a parents' evening, an announced *Schularbeit*, a new
+topic or something organisational. You get it twice, in **German** and in **simple German** for parents who are
+still learning the language, optionally with a slip to cut off and return.
+
+Dates, times and costs are entered once, so both versions agree. The program works out weekdays and refuses a letter
+that contradicts itself. **What you did not say stays a gap to fill in.** The skill writes no letters about an individual
+child, no consent forms for photos or data, and it does not translate into other languages.
+
+> „Elternbrief: Wandertag am 14. Mai, 3a, Treffpunkt 8 Uhr, Kosten 6 Euro, mit Abschnitt zum Zurückgeben."
 
 ## Subject coverage
 

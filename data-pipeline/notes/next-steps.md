@@ -5,23 +5,23 @@ State of 2026-12-23, branch `claude/teaching-skills-overview-gyimnr`. Decisions 
 
 ## Still to check
 
-- Open and print a generated sheet and an adapted sheet in real Word. So far: schema validation and
-  LibreOffice only.
 - `at-leistungsfeststellung/references/recht.md` summarises the rules on tests as of 2026-12-23, now including the
   AHS lower secondary. Re-read it with every update of the dataset.
 - **By 1 September 2027:** a new AHS curriculum (BGBl. II Nr. 323/2026, NOR40281732) replaces the current one. The
   coming Schularbeiten rules are already in `recht.md`; drop the old AHS source and the "ab 1. 9. 2027" wording then.
 - From the trial run of `at-leistungsfeststellung`, left open: the program does not see page breaks
   (it only warns above 18 lines).
+- `at-elternbrief` has not had a trial run by a fresh agent with real teacher requests, and no parent or teacher has
+  read a letter in simple German yet.
 
-Settled: partial products in written multiplication (owner's choice, `teilprodukte: "faktor"`); the
+Settled: printing in real Word (generated and adapted sheet, checked by the owner 2026-12-23); partial products in written multiplication (owner's choice, `teilprodukte: "faktor"`); the
 self-drawn pictures (reviewed; six redrawn and blind-tested); tests carry points but never grades or a grading
 key (owner's choice).
 
 ## Ideas, not started
 
-- Feedback for pupils (deferred by the owner; if built, from the teacher's notes, not from pupils' work),
-  parent letters
+- Feedback for pupils (deferred by the owner; if built, from the teacher's notes, not from pupils' work)
+- Parent letters in other languages (deferred by the owner: a teacher could not check them)
 - Year planning, AI-resilient tasks, more subjects, running in the normal Claude app
 
 ## Good to know
