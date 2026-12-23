@@ -11,8 +11,8 @@ State of 2026-12-23, branch `claude/teaching-skills-overview-gyimnr`. Decisions 
   coming Schularbeiten rules are already in `recht.md`; drop the old AHS source and the "ab 1. 9. 2027" wording then.
 - From the trial run of `at-leistungsfeststellung`, left open: the program does not see page breaks
   (it only warns above 18 lines).
-- `at-elternbrief` has not had a trial run by a fresh agent with real teacher requests, and no parent or teacher has
-  read a letter in simple German yet.
+- `at-elternbrief`: no parent or teacher has read a letter in simple German yet, and none was printed from Word. Left
+  open from its trial run: both table columns are equally wide (the renderer has no setting for it).
 
 Settled: printing in real Word (generated and adapted sheet, checked by the owner 2026-12-23); partial products in written multiplication (owner's choice, `teilprodukte: "faktor"`); the
 self-drawn pictures (reviewed; six redrawn and blind-tested); tests carry points but never grades or a grading

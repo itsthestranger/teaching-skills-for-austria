@@ -45,13 +45,13 @@ def test_both_versions_carry_the_same_facts():
 
 def test_missing_facts_are_gaps_and_the_only_note_on_the_example():
     a = eb.build(order())["documents"][0]
-    assert rows(a)["**Bitte mitgeben**"] == eb.LUECKE
+    assert rows(a)["**Bitte mitgeben**"] == eb.LISTE
     assert notes(order()) == "Als Lücke gedruckt, bitte ergänzen: Bitte mitgeben."
 
 
 def test_expected_facts_become_gaps_unless_they_do_not_apply():
     o = {"anlass": "ausflug", "betreff": "Ausflug", "klasse": "3a", "text": ["wir wandern."]}
-    assert list(rows(eb.build(o)["documents"][0]).values()) == [eb.LUECKE] * 6
+    assert list(rows(eb.build(o)["documents"][0]).values()) == [eb.LUECKE] * 5 + [eb.LISTE]
     for name in ("Datum des Briefes", "Schule", "Name der Lehrkraft", "Kosten"):
         assert name in notes(o)
     assert "**Kosten**" not in rows(eb.build({**o, "entfaellt": ["kosten"]})["documents"][0])
@@ -62,6 +62,10 @@ def test_expected_facts_become_gaps_unless_they_do_not_apply():
     ({"betreff": "Wandertag am Montag, 14. Mai"}, "Das ist ein Freitag"),
     ({"text": ["am 31. April wandern wir."]}, "kein gültiges Datum"),
     ({"angaben": {"ende": "07:00"}}, "„ende“ muss nach"),
+    ({"angaben": {"treffzeit": "08:15"}}, "„beginn“ muss nach „treffzeit“"),
+    ({"angaben": {"datum": "Donnerstag, 2027-05-14"}}, "ist ein Freitag, kein Donnerstag"),
+    ({"abschnitt": {"bis": "Dienstag, 2027-05-10", "text": "Gelesen."}}, "ist ein Montag, kein Dienstag"),
+    ({"angaben": {"bezahlung": "Anzahlung bis Donnerstag, 30. April 2027"}}, "Das ist ein Freitag"),
     ({"angaben": {"datum": "2027-02-30"}}, "gültiges Datum"),
     ({"angaben": {"datum": "2027-05-01"}}, "vor dem Datum des Briefes"),
     ({"angaben": {"datum_bis": "2027-05-13"}}, "„datum_bis“"),
@@ -96,6 +100,7 @@ def test_date_without_year_is_the_nearest_one():
      "mehr als 12 Wörtern"),
     ({"text_einfach": [], "schluss_einfach": []}, "Keine Fassung in einfacher Sprache"),
     ({"schluss": ["Bitte geben Sie die Einwilligung für Fotos."]}, "Formular der Schule"),
+    ({"schluss": ["Beim Fest machen wir Fotos. Bitte stimmen Sie dem zu."]}, "Formular der Schule"),
     ({"anlass": "schularbeit", "angaben": {"datum": "2027-05-07"}, "abschnitt": None}, "§ 7 Abs. 5"),
 ])
 def test_doubtful_letters_are_reported(change, expected):
@@ -106,6 +111,26 @@ def test_doubtful_letters_are_reported(change, expected):
                                   "der Ausflug kostet 6 €.", "der Ausflug kostet 6,00 Euro."])
 def test_facts_repeated_correctly_are_not_reported(text):
     assert "steht im Text" not in notes(order(text=[text]))
+
+
+def test_no_needless_notes():
+    """All three came up in the trial run."""
+    assert "nur in einer" not in notes(order(text=["die 3a wandert."], text_einfach=["wir wandern."]))
+    maths = "Das sind Rechnungen wie 3 mal 4. 3 mal 4 heißt: 4 und 4 und 4."
+    assert "Wörtern" not in notes(order(text_einfach=[maths]))
+    paid = order({"bezahlung": "100 Euro bis 30. April"}, text=["bitte zahlen Sie bis 30. April."])
+    assert "steht im Text" not in notes(paid)
+
+
+def test_several_days_and_meeting_time():
+    o = order({"datum": "2027-06-07", "datum_bis": "2027-06-11", "treffzeit": "07:30", "ende": None},
+              betreff="Projektwoche", text=["wir fahren weg."], text_einfach=["wir fahren weg."])
+    del o["angaben"]["beginn"]
+    a, b = map(rows, eb.build(o)["documents"])
+    assert a["**Datum**"] == "Montag, 7. Juni 2027 bis Freitag, 11. Juni 2027"
+    assert a["**Treffzeit**"] == b["**Wann treffen wir uns?**"] == "7:30 Uhr"
+    assert "**Ende am letzten Tag**" in a and "**Ende am letzten Tag**" in b
+    assert not any("Beginn" in k for k in a)
 
 
 def test_slip_offers_choices_and_stays_together():

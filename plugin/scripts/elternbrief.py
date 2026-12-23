@@ -25,17 +25,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from uebungen import AuftragFehler, _soll  # noqa: E402
 
 LUECKE = "____________________"
+LISTE = "\n".join(["_" * 32] * 3)  # room to write down what to bring
 TAGE = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
 MONATE = ("Jänner", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September",
           "Oktober", "November", "Dezember")
 #: facts in printing order: label in the letter, label in simple German
 ANGABEN = {
-    "datum": ("Datum", "Wann?"), "beginn": ("Beginn", "Beginn"), "ende": ("Ende", "Ende"),
+    "datum": ("Datum", "Wann?"), "treffzeit": ("Treffzeit", "Wann treffen wir uns?"),
+    "beginn": ("Beginn", "Beginn"), "ende": ("Ende", "Ende"),
     "treffpunkt": ("Treffpunkt", "Wo treffen wir uns?"), "ort": ("Ort", "Wo?"),
     "ziel": ("Ziel", "Wohin?"), "fach": ("Fach", "Fach"), "stoff": ("Stoff", "Was kommt vor?"),
     "kosten": ("Kosten", "Was kostet es?"), "bezahlung": ("Bezahlung", "Wie bezahlen Sie?"),
     "mitnehmen": ("Bitte mitgeben", "Was braucht Ihr Kind?")}
 #: facts parents need for each occasion; a missing one is printed as a gap
+MEHRTAEGIG = {"beginn": "Beginn am ersten Tag", "ende": "Ende am letzten Tag"}
 ERWARTET = {
     "ausflug": ("datum", "beginn", "ende", "treffpunkt", "kosten", "mitnehmen"),
     "veranstaltung": ("datum", "beginn", "ort"),
@@ -52,11 +55,16 @@ _DATUM = re.compile(rf"(?:({'|'.join(TAGE)}),? (?:den |dem )?)?(?<!\d)(\d{{1,2}}
 
 
 def _datum(wert, wo: str) -> date:
+    """2027-05-14, or "Freitag, 2027-05-14" when the teacher named the weekday: then it must be right."""
+    m = re.fullmatch(rf"(?:({'|'.join(TAGE)}),? )?(\d{{4}}-\d\d-\d\d)", wert) if isinstance(wert, str) else None
     try:
-        _soll(isinstance(wert, str) and re.fullmatch(r"\d{4}-\d\d-\d\d", wert), "")
-        return date.fromisoformat(wert)
+        d = date.fromisoformat(m[2]) if m else None
     except ValueError:
-        raise AuftragFehler(f"„{wo}“ muss ein gültiges Datum der Form 2027-05-14 sein.") from None
+        d = None
+    _soll(d, f"„{wo}“ muss ein gültiges Datum der Form 2027-05-14 oder „Freitag, 2027-05-14“ sein.")
+    _soll(not m[1] or m[1] == TAGE[d.weekday()],
+          f"„{wo}“: Der {d.day}. {MONATE[d.month - 1]} {d.year} ist ein {TAGE[d.weekday()]}, kein {m[1]}.")
+    return d
 
 
 def _tag(d: date) -> str:
@@ -107,20 +115,26 @@ def _fakten(auftrag: dict) -> tuple[list[tuple[str, str, str, str]], list[str]]:
     tag = _datum(angaben["datum"], "datum") if angaben.get("datum") else None
     bis = _datum(angaben["datum_bis"], "datum_bis") if angaben.get("datum_bis") else None
     _soll(not bis or (tag and bis > tag), "„datum_bis“ muss nach „datum“ liegen.")
-    zeiten = [_uhrzeit(angaben[f], f) if angaben.get(f) else None for f in ("beginn", "ende")]
-    _soll(bis or None in zeiten or zeiten[0] < zeiten[1], "„ende“ muss nach „beginn“ liegen.")
+    zeiten = {f: _uhrzeit(angaben[f], f) for f in ("treffzeit", "beginn", "ende") if angaben.get(f)}
+    for frueher, spaeter in (("treffzeit", "beginn"), ("treffzeit", "ende"), ("beginn", "ende")):
+        if {frueher, spaeter} <= zeiten.keys() and not (bis and spaeter == "ende"):
+            _soll(zeiten[frueher] < zeiten[spaeter] or (spaeter == "beginn" and zeiten[frueher] == zeiten[spaeter]),
+                  f"„{spaeter}“ muss nach „{frueher}“ liegen.")
 
     zeilen, fehlt = [], []
     for feld, (label, einfach) in ANGABEN.items():
-        if feld in entfaellt or (feld not in angaben and feld not in ERWARTET[auftrag["anlass"]]):
+        if feld in entfaellt or (feld not in angaben and (
+                feld not in ERWARTET[auftrag["anlass"]] or (feld == "beginn" and "treffzeit" in angaben))):
             continue
+        if bis and feld in MEHRTAEGIG:
+            label = einfach = MEHRTAEGIG[feld]
         wert = angaben.get(feld)
         if wert is None:
             fehlt.append(label)
-            paar = (LUECKE, LUECKE)
+            paar = (LISTE if feld == "mitnehmen" else LUECKE,) * 2
         elif feld == "datum":
             paar = (_tag(tag) + (f" bis {_tag(bis)}" if bis else ""),) * 2
-        elif feld in ("beginn", "ende"):
+        elif feld in ("treffzeit", "beginn", "ende"):
             h, m = _uhrzeit(wert, feld)
             paar = (f"{h}:{m:02d} Uhr",) * 2
         elif feld == "kosten" and not isinstance(wert, (str, dict)):
@@ -191,7 +205,8 @@ def build(auftrag: dict) -> dict:
     _soll(not (brief and tag) or brief <= tag, "Der Termin liegt vor dem Datum des Briefes.")
     _soll(not (brief and frist) or brief < frist, "Die Rückgabefrist liegt nicht nach dem Datum des Briefes.")
     _soll(not (frist and tag) or frist <= tag, "Die Rückgabefrist liegt nach dem Termin.")
-    for d, stelle in _daten_im_text(auftrag, tag or brief):
+    tabelle = [w for z in zeilen for w in (z[1], z[3])]
+    for d, stelle in _daten_im_text(auftrag, tag or brief, tabelle):
         genannt = next(t for t in TAGE if stelle.startswith(t)) if stelle.startswith(TAGE) else None
         _soll(not genannt or not d or TAGE[d.weekday()] == genannt,
               f"„{stelle}“ stimmt nicht: Das ist ein {TAGE[d.weekday()] if d else ''}.")
@@ -230,10 +245,10 @@ def _alle_texte(auftrag: dict, endung: str = "") -> list[str]:
             *_absaetze(auftrag, "schluss" + endung), *slip]
 
 
-def _daten_im_text(auftrag: dict, bezug: date | None) -> list[tuple[date | None, str]]:
-    """Every date written in the free text; without a year it is the one nearest to the event."""
+def _daten_im_text(auftrag: dict, bezug: date | None, tabelle: list[str] | None = None) -> list[tuple[date | None, str]]:
+    """Every date written in the free text (or in `tabelle` too); without a year it is the one nearest to the event."""
     aus = []
-    for t in _alle_texte(auftrag) + _alle_texte(auftrag, "_einfach"):
+    for t in _alle_texte(auftrag) + _alle_texte(auftrag, "_einfach") + (tabelle or []):
         for m in _DATUM.finditer(t):
             _, tag, name, zahl, jahr = m.groups()
             monat = int(zahl) if zahl else 1 if name == "Januar" else MONATE.index(name) + 1
@@ -274,12 +289,16 @@ def hinweise_zum_auftrag(auftrag: dict) -> list[str]:
         aus.append("Weniger als eine Woche bis zur Schularbeit: Der Stoff ist mindestens eine Woche vorher "
                    "bekannt zu geben (§ 7 Abs. 5 Leistungsbeurteilungsverordnung, Ausnahmen in Deutsch und "
                    "Fremdsprachen).")
-    for d, stelle in _daten_im_text(auftrag, termine.get("Termin") or termine.get("Briefdatum")):
-        if d not in termine.values():
+    bezug = termine.get("Termin") or termine.get("Briefdatum")
+    im_text = _daten_im_text(auftrag, bezug)
+    alle = _daten_im_text(auftrag, bezug, [w for z in zeilen for w in (z[1], z[3])])
+    bekannte_tage = {*termine.values(), *(d for d, _ in alle[len(im_text):])}
+    for d, stelle in im_text:
+        if d not in bekannte_tage:
             aus.append(f"„{stelle}“ steht im Text, aber nicht bei den Angaben. Bitte prüfen.")
 
     bekannt = " ".join(z[1] for z in zeilen)
-    zahlen = lambda ts: set(re.findall(r"\d+(?:[:,.]\d+)?", " ".join(ts)))  # noqa: E731
+    zahlen = lambda ts: set(re.findall(r"\d+(?:[:,.]\d+)?(?![\da-z])", " ".join(ts)))  # noqa: E731
     for m in dict.fromkeys(re.findall(r"\d+(?:[:.]\d\d)? Uhr|\d+(?:,\d\d)? ?(?:Euro|€)",
                                       " ".join(_alle_texte(auftrag) + _alle_texte(auftrag, "_einfach")))):
         kern = m.replace("€", "Euro").replace(".", ":").replace(",00", "")
@@ -293,12 +312,12 @@ def hinweise_zum_auftrag(auftrag: dict) -> list[str]:
         if nur:
             aus.append(f"Zahl nur in einer der beiden Fassungen: {', '.join(sorted(nur))}.")
         for t in _alle_texte(auftrag, "_einfach"):
-            for satz in re.split(r"(?<=[.!?:])\s+(?=[A-ZÄÖÜ„])", t):
+            for satz in re.split(rf"(?<=[.!?:])\s+(?=[A-ZÄÖÜ„\d])(?!(?:{_MONAT}))", t):
                 if len(satz.split()) > MAX_WOERTER:
                     aus.append(f"Einfache Fassung, Satz mit mehr als {MAX_WOERTER} Wörtern: „{satz}“")
     else:
         aus.append("Keine Fassung in einfacher Sprache („text_einfach“ fehlt).")
-    if re.search(r"einwilligung|einverständnis|einverstanden|dsgvo|datenschutz", json.dumps(
+    if re.search(r"einwillig|einverständnis|einverstanden|dsgvo|datenschutz|zustimm|stimmen sie\b[^.?!]*\bzu\b", json.dumps(
             auftrag, ensure_ascii=False), re.I):
         aus.append("Der Brief holt eine Zustimmung ein. Für Fotos, Daten und Gesundheit das Formular der "
                    "Schule verwenden; dieser Abschnitt ersetzt es nicht.")
