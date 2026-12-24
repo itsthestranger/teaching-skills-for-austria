@@ -1,6 +1,20 @@
-# The six skills
+# The seven skills
 
 All skills are used in German, and everything they produce is in German.
+
+## `at-jahresplanung` — plan the year
+
+A year plan (*Jahresplanung*) for **one subject and one class**, as an editable Word table in landscape: topic blocks of
+about one to four weeks with dates and number of lessons, the official competences they work on, contents and
+*Schularbeiten*. A second table lists **every official competence** and where it is planned, so gaps show. It can follow
+the chapters of your textbook, and it can start in the middle of a school year.
+
+The topics, their order and their length are **suggestions**; the curriculum prescribes no order within a year. A program
+works out weeks, holidays and lessons and inserts the official wording. Holidays are calculated from the law for each
+federal state. Decrees and days off set by your school can differ, so **compare the dates with your school's calendar**.
+"Planned" does not mean taught or learned.
+
+> „Jahresplanung Mathematik, 2. Klasse Mittelschule, Wien, 4 Wochenstunden."
 
 ## `at-unterrichtsplanung` — plan a new unit
 

@@ -31,7 +31,7 @@ from lesson_common import (  # noqa: E402
     render_with_abbildungen, footer_text, ki_anzeige, resolve_lesetext, resolve_aufgabengitter,
     resolve_foto,
     LESETEXT_MARKER, LESETEXT_NUMMER, LESETEXT_RAND,
-    split_fractions, lineatur_kind,
+    split_fractions, lineatur_kind, is_quer, table_shares,
 )
 from visuals import (  # noqa: E402
     VISUAL_TYPES, INK, build_drawing, lineatur_drawing, error_marker, clean,
@@ -41,6 +41,7 @@ try:
     from docx import Document
     from docx.shared import Pt, RGBColor, Inches, Mm
     from docx.enum.text import WD_TAB_ALIGNMENT, WD_BREAK
+    from docx.enum.section import WD_ORIENT
     from docx.enum.table import WD_ROW_HEIGHT_RULE
     from docx.oxml.ns import qn
     from docx.oxml import OxmlElement, parse_xml
@@ -265,12 +266,13 @@ def _set_borders(tbl, color="CBD2D8", sides=("top", "bottom", "left", "right",
         borders.append(el)
 
 
-def _set_cell_margins(tbl):
+def _set_cell_margins(tbl, vertical=100, horizontal=120):
     """Internal cell padding (twips; 100 twips = 5pt). Word's default top/bottom is 0,
     which makes cell text sit flush against the top border in most viewers."""
     pr = tbl._tbl.tblPr
     mar = OxmlElement("w:tblCellMar")
-    for side, val in (("top", 100), ("bottom", 100), ("left", 120), ("right", 120)):
+    for side, val in (("top", vertical), ("bottom", vertical),
+                      ("left", horizontal), ("right", horizontal)):
         el = OxmlElement(f"w:{side}")
         el.set(qn("w:w"), str(val))
         el.set(qn("w:type"), "dxa")
@@ -760,13 +762,53 @@ def _emit_page_break(doc, blk, theme):
     doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
 
+_KOMPAKT_PT = 8.5
+
+
+def _fix_columns(tbl, shares):
+    """Fixed column widths. Word follows the cell widths and LibreOffice the grid, so set both."""
+    grid = tbl._tbl.tblGrid.findall(qn("w:gridCol"))
+    total = sum(int(g.get(qn("w:w"))) for g in grid)
+    widths = [round(total * s) for s in shares]
+    widths[-1] += total - sum(widths)
+    tbl.autofit = False
+    width = tbl._tbl.tblPr.find(qn("w:tblW"))
+    if width is None:
+        width = OxmlElement("w:tblW")
+        tbl._tbl.tblPr.append(width)
+    width.set(qn("w:type"), "dxa")
+    width.set(qn("w:w"), str(total))
+    for g, w in zip(grid, widths):
+        g.set(qn("w:w"), str(w))
+    for row in tbl._tbl.tr_lst:
+        for tc, w in zip(row.tc_lst, widths):
+            cell_width = tc.get_or_add_tcPr().get_or_add_tcW()
+            cell_width.set(qn("w:type"), "dxa")
+            cell_width.set(qn("w:w"), str(w))
+
+
+def _shrink_text(tbl):
+    """Type size and spacing of a dense table (`kompakt`)."""
+    for p in tbl._tbl.iter(qn("w:p")):
+        para = Paragraph(p, None)
+        para.paragraph_format.space_after = Pt(0)
+        para.paragraph_format.line_spacing = 1.0
+        for run in para.runs:
+            run.font.size = Pt(_KOMPAKT_PT)
+        for math_run in p.iter(f"{{{_M_NS}}}r"):
+            size = OxmlElement("w:sz")
+            size.set(qn("w:val"), str(round(_KOMPAKT_PT * 2)))
+            math_run.find(qn("w:rPr")).append(size)
+
+
 def _emit_table(doc, blk, theme):
     headers = coerce_headers(blk.get("headers"))
     rows = coerce_rows(blk.get("rows"))
     ncols = max(len(headers), max((len(r) for r in rows), default=1), 1)
     tbl = doc.add_table(rows=0, cols=ncols)
     _set_borders(tbl, color=theme.safe("border").lstrip("#"))
-    _set_cell_margins(tbl)
+    kompakt = bool(blk.get("kompakt"))
+    _set_cell_margins(tbl, *((40, 70) if kompakt else ()))
     if headers:
         hr = tbl.add_row()
         hr._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
@@ -794,9 +836,16 @@ def _emit_table(doc, blk, theme):
                     size = OxmlElement("w:sz")
                     size.set(qn("w:val"), "36")
                     math_run.find(qn("w:rPr")).append(size)
-        if any(not c.strip() for c in cells):
+        # An empty cell of a dense table is no writing space, unless a height is asked for.
+        if any(not c.strip() for c in cells) and not (
+                kompakt and not (blk.get("empty_row_height_pt") or blk.get("row_height_pt"))):
             tr.height = Pt(table_row_height(blk, theme, full_blank=full_blank))
             tr.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
+    shares = table_shares(blk, ncols)
+    if shares:
+        _fix_columns(tbl, shares)
+    if kompakt:
+        _shrink_text(tbl)
     _cant_split(tbl)
     doc.add_paragraph(style="LC Spacer")
 
@@ -1108,6 +1157,9 @@ def render(data: dict, out_path: str) -> int:
     doc = Document()
     for s in doc.sections:
         s.page_width, s.page_height = Mm(210), Mm(297)  # A4; python-docx defaults to US Letter
+        if is_quer(data):
+            s.orientation = WD_ORIENT.LANDSCAPE
+            s.page_width, s.page_height = s.page_height, s.page_width
         s.left_margin = s.right_margin = Inches(0.7)
         s.top_margin = s.bottom_margin = Inches(0.6)
     theme.content_width = _content_width(doc)

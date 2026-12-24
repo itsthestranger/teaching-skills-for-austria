@@ -176,3 +176,13 @@ table.display-large td{font-size:18pt;font-weight:600;text-align:center;padding:
 .vis{margin:6pt 0 12pt;page-break-inside:avoid}
 .vis-label{font-weight:700;margin-bottom:4pt}
 .vis-error{font-weight:700;color:#B23A3A}
+
+/* === Querformat === */
+.page{max-width:10.3in}
+@page{size:A4 landscape;margin:15mm 18mm}
+
+/* === Tabellen mit Spaltenbreiten === */
+table.spalten{table-layout:fixed;overflow:visible}
+table.spalten th,table.spalten td{overflow-wrap:break-word;hyphens:auto}
+table.kompakt{font-size:8.5pt;line-height:1.3}
+table.kompakt th,table.kompakt td{padding:3pt 5pt}

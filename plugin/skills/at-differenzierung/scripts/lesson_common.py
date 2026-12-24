@@ -1002,6 +1002,28 @@ def coerce_headers(headers) -> list:
     return [s]
 
 
+def is_quer(data: dict) -> bool:
+    """True for a document in landscape (`"format": "quer"`); anything else is portrait."""
+    return str(data.get("format") or "").strip().lower() == "quer"
+
+
+def table_shares(blk: dict, ncols: int) -> list[float] | None:
+    """Column widths of a table as shares of 1, or None for the default layout. `breiten` must
+    hold one positive number per column; otherwise the columns are equal, with a warning, so
+    that a wrong list never costs the reader the table."""
+    raw = blk.get("breiten")
+    if not raw and not blk.get("kompakt"):
+        return None
+    values = [v for v in raw if isinstance(v, (int, float)) and not isinstance(v, bool)
+              and 0 < v < float("inf")] if isinstance(raw, list) else []
+    if raw and (len(values) != len(raw) or len(raw) != ncols):
+        print(f"warning: table: `breiten` needs {ncols} positive numbers, got {raw!r}; "
+              "using equal columns", file=sys.stderr)
+        values = []
+    values = values or [1] * ncols
+    return [v / sum(values) for v in values]
+
+
 def table_row_height(blk: dict, theme: Theme, *, full_blank: bool) -> float:
     """Minimum height (pt) for a table row containing empty writing-space cells.
     An explicit empty_row_height_pt / row_height_pt wins (floored at the 40pt
