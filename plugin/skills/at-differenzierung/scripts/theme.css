@@ -40,6 +40,7 @@ ul.check{list-style:none;padding-left:4pt}ul.check li:before{content:"\2610  "}
 .co.tnote{border-color:#E8C98A}
 .co.snote{border-color:#E8C98A}
 .co.kompetenz{border-color:#7A8CC4;background:#F5F6FB}
+.co.kompetenz>.co-label{flex-wrap:wrap}
 .kb-id{color:var(--muted);font-weight:400;font-size:9pt}
 .kb-quote{font-style:italic;margin:2pt 0 6pt}
 .kb-cite{color:var(--muted);font-size:8pt;margin:0}
@@ -80,7 +81,7 @@ img.abb{height:1.214em;width:auto;vertical-align:baseline;display:inline-block;m
 
 /* --- differentiation tiers (niveau_spalte: unter/auf/über side by side) - */
 .niveau-row{display:flex;gap:14pt;margin:6pt 0 14pt}
-.niveau-row .niveau{flex:1;min-width:0}
+.niveau-row .niveau{flex:1;min-width:0;overflow-wrap:break-word}
 .niveau{border:0.8pt solid var(--border);border-left:3pt solid var(--border);
         border-radius:6pt;padding:9pt 11pt;page-break-inside:avoid}
 .niveau-unter{border-left-color:#E8C98A}
@@ -156,7 +157,7 @@ table.headless td:first-child{font-weight:600}
 .lesetext td.lt-rand{border-left:0.8pt solid #9AA2A9;padding-left:8pt;color:var(--muted);font-size:9pt;line-height:1.4}
 
 /* --- misc -------------------------------------------------------------- */
-.pagebreak{page-break-after:always;border:none;margin:0;height:0}
+.pagebreak{page-break-before:always;border:none;margin:0;height:0}
 .footer{color:var(--muted);font-size:8pt;margin-top:20pt}
 
 @page{size:A4;margin:15mm 18mm}

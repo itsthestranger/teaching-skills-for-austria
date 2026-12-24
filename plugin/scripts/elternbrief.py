@@ -220,7 +220,8 @@ def build(auftrag: dict) -> dict:
         bloecke = [absatz((auftrag.get("anrede") or ANREDE).strip()),
                    *map(absatz, _absaetze(auftrag, "text" + endung))]
         if zeilen:
-            bloecke.append({"type": "table", "headers": [],
+            # the longest label, „Was braucht Ihr Kind?“ in 12 pt bold, needs 27 % to fit on one line
+            bloecke.append({"type": "table", "headers": [], "breiten": [3, 7],
                             "rows": [[f"**{z[2 * einfach]}**", z[2 * einfach + 1]] for z in zeilen]})
         bloecke += [*map(absatz, _absaetze(auftrag, "schluss" + endung)),
                     absatz("Mit freundlichen Grüßen\n\n\n" + (auftrag.get("absender") or LUECKE).strip()),

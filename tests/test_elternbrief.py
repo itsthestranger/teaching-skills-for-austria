@@ -152,6 +152,13 @@ def test_letter_renders_as_word_file(tmp_path):
     assert "Maria Muster" in page and "Mit KI erstellt" not in page and "RIS" not in page
 
 
+def test_facts_get_more_room_than_their_labels():
+    for doc in eb.build(order())["documents"]:
+        table = next(b for b in doc["sections"][0]["blocks"] if b["type"] == "table")
+        label, fact = table["breiten"]
+        assert 0.28 <= label / (label + fact) <= 0.35  # „Was braucht Ihr Kind?“ needs 0.27
+
+
 def test_bad_order_exits_with_reason(tmp_path, capsys):
     (tmp_path / "a.json").write_text("{", encoding="utf-8")
     assert eb.main([str(tmp_path / "a.json")]) == 2

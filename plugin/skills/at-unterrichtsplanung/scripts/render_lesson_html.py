@@ -58,6 +58,11 @@ _CSS_QUER = "/* === Querformat === */"
 _CSS_DICHT = "/* === Tabellen mit Spaltenbreiten === */"
 
 
+# A competence ID has no spaces: <wbr> lets a narrow column break it after a dot, and unlike an
+# invisible character it is not copied with the text.
+_KOMPETENZ_ID = re.compile(r"\bAT\.LP\d+(?:\.[A-Z0-9]+)+")
+
+
 def _fraction_html(m) -> str:
     whole, num, den = m.groups()
     label = f"{num or '☐'}/{den or '☐'}"
@@ -74,6 +79,7 @@ def md(text) -> str:
     # Preserve line structure: text fields use \n for meaningful line breaks (sub-parts,
     # multi-paragraph callouts). Collapsing them produced unreadable prose blobs.
     t = re.sub(r"[ \t]*\n[ \t]*", "<br>", t)
+    t = _KOMPETENZ_ID.sub(lambda m: m[0].replace(".", ".<wbr>"), t)
     return _MIXED_FRACTION.sub(_fraction_html, t)
 
 

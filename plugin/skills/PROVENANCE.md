@@ -114,6 +114,9 @@ The files above were originally verified byte-identical to the pinned upstream c
 - Landscape and dense tables (2026-12): `"format": "quer"` on a document, `breiten` (relative column widths, fixed layout)
   and `kompakt` on a `table`, `zwischenzeilen` (full-width heading rows), `unterzeile` (line below) and lists as cells;
   landscape pages carry title and page number. Their CSS is embedded only where used, so other documents are unchanged.
+- Layout (2026-12): a `page_break` belongs to the paragraph after it (Word: `w:pageBreakBefore`, HTML: `page-break-before`), so
+  a full page is not followed by a blank one; a break with nothing after it is dropped. Tables inside a cell are only as wide
+  as its text area, and in HTML a competence ID may wrap after a dot (`<wbr>`, not copied).
 - Word pages are A4 (upstream: US Letter), and writing space follows Austrian grades: "2. Klasse" of
   lower secondary counts as school year 6, not grade 2.
 - Document type ids: `lesson_plan` → `unterrichtsplanung`, `student_materials` →

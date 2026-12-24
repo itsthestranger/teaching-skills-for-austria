@@ -570,6 +570,26 @@ def _strip_heading_echo(section: dict) -> dict:
     return {**section, "blocks": [new_first] + blocks[1:]}
 
 
+def _drop_idle_page_breaks(sections: list[dict]) -> list[dict]:
+    """Without a page break that nothing follows (the end, or the next break): it would only
+    print a blank page, or the footer note on a page of its own."""
+    out = []
+    follows = False
+    for s in reversed(sections):
+        blocks = []
+        for b in reversed(s.get("blocks") or []):
+            if btype(b) != "page_break":
+                follows = True
+            elif follows:
+                follows = False
+            else:
+                continue
+            blocks.append(b)
+        follows = follows or bool(s.get("heading"))
+        out.append({**s, "blocks": blocks[::-1]})
+    return out[::-1]
+
+
 def expand_document(data: dict, audience: str = "teacher") -> dict:
     """Return a copy of a document dict with all from_shared blocks expanded."""
     shared = data.get("shared", {})
@@ -591,7 +611,7 @@ def expand_document(data: dict, audience: str = "teacher") -> dict:
              for rb in _repair_inline_bullets(tb)])}
         for s in doc["sections"]
     ]
-    doc["sections"] = [_strip_heading_echo(s) for s in doc["sections"]]
+    doc["sections"] = _drop_idle_page_breaks([_strip_heading_echo(s) for s in doc["sections"]])
     text = _doc_text(doc["sections"])
     if UNKNOWN_SYMBOL in text and not _UNKNOWN_DEFINED.search(text):
         for s in doc["sections"]:

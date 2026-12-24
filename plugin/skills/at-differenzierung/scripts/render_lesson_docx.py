@@ -357,7 +357,7 @@ def _keep_with_next(para):
 
 def _box(doc, theme: Theme):
     """A 1x1 bordered table used for callouts."""
-    t = doc.add_table(rows=1, cols=1)
+    t = _add_table(doc, 1, 1, theme)
     t.autofit = True
     _set_borders(t, color=theme.safe("border").lstrip("#"),
                  sides=("top", "bottom", "left", "right"))
@@ -366,6 +366,18 @@ def _box(doc, theme: Theme):
     cell = t.rows[0].cells[0]
     cell.paragraphs[0].text = ""
     return cell
+
+
+def _add_table(doc, rows, cols, theme: Theme):
+    """A table as wide as the text around it. python-docx makes a table inside a cell as wide as
+    that cell with its padding, so its right edge, and the text there, was cut off."""
+    tbl = doc.add_table(rows=rows, cols=cols)
+    if hasattr(doc, "_tc"):
+        for col in tbl.columns:
+            col.width = Pt(theme.avail / cols)
+            for cell in col.cells:
+                cell.width = Pt(theme.avail / cols)
+    return tbl
 
 
 def _content_width(doc) -> float:
@@ -620,7 +632,7 @@ def _emit_cards(doc, blk, theme):
     items = blk.get("items", [])
     if not items:
         return
-    tbl = doc.add_table(rows=1, cols=len(items))
+    tbl = _add_table(doc, 1, len(items), theme)
     _set_borders(tbl, color=theme.safe("border").lstrip("#"))
     _set_cell_margins(tbl)
     _cant_split(tbl)
@@ -741,7 +753,7 @@ def _emit_workspace(doc, blk, theme, *, labeled=False):
         # adjacent identically-bordered paragraphs merge into one box.
         gap = float(theme.answer_gap)
         n = max(2, int(round(h / gap)))
-        tbl = doc.add_table(rows=n, cols=1)
+        tbl = _add_table(doc, n, 1, theme)
         tbl.autofit = False
         _cant_split(tbl)
         for row in tbl.rows:
@@ -752,7 +764,7 @@ def _emit_workspace(doc, blk, theme, *, labeled=False):
             for row in tbl.rows[:-1]:
                 _keep_with_next(row.cells[0].paragraphs[0])
     else:
-        tbl = doc.add_table(rows=1, cols=1)
+        tbl = _add_table(doc, 1, 1, theme)
         tbl.rows[0].height = Pt(h)
         tbl.rows[0].height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
         _set_borders(tbl, color="FFFFFF")
@@ -760,7 +772,29 @@ def _emit_workspace(doc, blk, theme, *, labeled=False):
 
 
 def _emit_page_break(doc, blk, theme):
-    doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+    if hasattr(doc, "_tc"):
+        doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+        return
+    # Only a marker: _place_page_breaks() hands the break on to what follows.
+    doc.add_paragraph(style="LC Spacer").paragraph_format.page_break_before = True
+
+
+def _place_page_breaks(doc):
+    """Attach every page break to the paragraph after it. In a paragraph of its own it no longer
+    fits on a full page, moves to the next one and leaves that page blank. Before a table the tiny
+    marker stays: a table cannot carry a break itself."""
+    for p in doc.paragraphs:
+        marker = p._p
+        if marker.style != "LCSpacer" or not p.paragraph_format.page_break_before:
+            continue
+        before, after = marker.getprevious(), marker.getnext()
+        if after.tag in (qn("w:p"), qn("w:tbl")) and before.tag == qn("w:p") \
+                and before.style == "LCSpacer":
+            before.getparent().remove(before)  # the spacer below a table has the same problem
+        if after.tag == qn("w:p"):
+            Paragraph(after, None).paragraph_format.page_break_before = True
+        if after.tag != qn("w:tbl"):
+            marker.getparent().remove(marker)
 
 
 _KOMPAKT_PT = 8.5
@@ -847,7 +881,7 @@ def _emit_table(doc, blk, theme):
     headers = coerce_headers(blk.get("headers"))
     rows = coerce_rows(blk.get("rows"))
     ncols = max(len(headers), max((len(r) for r in rows), default=1), 1)
-    tbl = doc.add_table(rows=0, cols=ncols)
+    tbl = _add_table(doc, 0, ncols, theme)
     _set_borders(tbl, color=theme.safe("border").lstrip("#"))
     kompakt = bool(blk.get("kompakt"))
     _set_cell_margins(tbl, *((40, 70) if kompakt else ()))
@@ -911,7 +945,7 @@ def _emit_table(doc, blk, theme):
 
 
 def _emit_columns(doc, blk, theme):
-    tbl = doc.add_table(rows=1, cols=2)
+    tbl = _add_table(doc, 1, 2, theme)
     _set_borders(tbl, color="FFFFFF")
     # A side-by-side comparison is one visual unit — never let Word split the row
     # across a page boundary (a number line half on each page is unreadable).
@@ -933,7 +967,7 @@ def _emit_niveau_spalte(doc, blk, theme):
     niveaus = blk.get("niveaus") or []
     if not niveaus:
         return
-    tbl = doc.add_table(rows=1, cols=len(niveaus))
+    tbl = _add_table(doc, 1, len(niveaus), theme)
     _set_borders(tbl, color=theme.safe("border").lstrip("#"))
     _set_cell_margins(tbl)
     # The row may split: three full tiers rarely fit the rest of a page, and an unsplittable
@@ -1017,7 +1051,7 @@ def _emit_aufgabengitter(doc, blk, theme):
     items, cols, size, row_h = resolve_aufgabengitter(blk, theme)
     if not items:
         return
-    tbl = doc.add_table(rows=-(-len(items) // cols), cols=cols)
+    tbl = _add_table(doc, -(-len(items) // cols), cols, theme)
     tbl.autofit = False
     _cant_split(tbl)
     for i, item in enumerate(items):
@@ -1272,6 +1306,7 @@ def render(data: dict, out_path: str) -> int:
             _page_footer(doc, str(data.get("title") or ""), theme)
         add_rich(doc.add_paragraph(style="LC Muted"), footer_text(data))
 
+    _place_page_breaks(doc)
     _schema_order(doc)
     doc.save(out_path)
     # Post-expansion count, so multi-document sources report accurately.
