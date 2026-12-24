@@ -4,14 +4,14 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import yaml
+from test_skill_routing import parse_frontmatter  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 TEXT = (ROOT / "plugin/skills/at-jahresplanung/SKILL.md").read_text(encoding="utf-8")
 
 
 def test_routing():
-    fm = yaml.safe_load(TEXT.split("---")[1])
+    fm = parse_frontmatter(TEXT)
     assert fm["name"] == "at-jahresplanung" and len(fm["description"]) <= 1024
     claims, excluded = fm["description"].split("NICHT", 1)
     assert "Jahresplanung" in claims and "Schularbeiten" in claims
