@@ -70,7 +70,15 @@ BINDEND, OPTIONAL = "Verbindliche Anwendungsbereiche", "Optionale Erweiterung (a
     ("ja", P.LABEL_TEILWEISE, P.REGEL_VERBINDLICH_ALS_OPTIONAL),
     ("teilweise", BINDEND, None),
     ("teilweise", OPTIONAL, P.REGEL_VERBINDLICH_ALS_OPTIONAL),
-    ("teilweise", P.LABEL_TEILWEISE, None),
+    ("teilweise", P.LABEL_TEILWEISE, P.REGEL_KERN_FEHLT),
+    ("teilweise", f"{BINDEND} {P.ZUSATZ_VERBINDLICH}", None),
+    ("ja", f"{BINDEND} {P.ZUSATZ_VERBINDLICH}", None),
+    ("nein", f"{BINDEND} {P.ZUSATZ_VERBINDLICH}", P.REGEL_OPTIONAL_ALS_VERBINDLICH),
+    ("ja", "Nicht verbindlich", P.REGEL_VERBINDLICH_ALS_OPTIONAL),
+    ("teilweise", "Unverbindliche Erweiterung", P.REGEL_VERBINDLICH_ALS_OPTIONAL),
+    ("nein", "Nicht verbindlich", None),
+    ("nein", "Zum Teil optional", P.REGEL_OPTIONAL_ALS_VERBINDLICH),
+    ("ja", "Teilweise verbindlich", P.REGEL_VERBINDLICH_ALS_OPTIONAL),
     ("nein", BINDEND, P.REGEL_OPTIONAL_ALS_VERBINDLICH),
     ("nein", OPTIONAL, None),
     ("nein", P.LABEL_TEILWEISE, P.REGEL_OPTIONAL_ALS_VERBINDLICH),
@@ -79,6 +87,21 @@ def test_checker_on_every_kind_under_every_label(wert, label, regel):
     for kid, item in ALLE:
         if item["verbindlichkeit"] == wert:
             assert _rules(kid, label, item["text"]) == ([regel] if regel else []), item["id"]
+
+
+def test_partly_optional_item_may_stand_in_both_lists():
+    kid, item = next((k, i) for k, i in ALLE if i["id"] == A + "ZAHLEN.K2.01")
+    k = K.kompetenz_nach_id(kid)
+    anchor = {"type": "kompetenzbezug", "kompetenz_id": kid, "text": K.voller_wortlaut(k), "quelle": k["provenienz"]}
+    blocks = [{"type": "list", "label": lb, "items": [item["text"]]} for lb in (P.LABEL_TEILWEISE, BINDEND)]
+    assert P.pruefe_daten([anchor, *blocks]) == []
+    assert [v.regel for v in P.pruefe_daten([anchor, blocks[0]])] == [P.REGEL_KERN_FEHLT]
+
+
+def test_a_label_claiming_both_is_still_refused():
+    assert P._labelart("Verbindliche und optionale Inhalte") == "vermischt"
+    assert P._labelart("Verbindlich und nicht verbindlich") == "vermischt"
+    assert P._labelart("Ablauf der Stunde") is None
 
 
 def test_checker_still_wants_the_whole_text():
@@ -92,6 +115,8 @@ def test_skills_name_the_label_the_checker_knows():
     for name in ("at-unterrichtsplanung/SKILL.md", "at-differenzierung/SKILL.md",
                  "at-differenzierung/references/mathematik.md"):
         assert P.LABEL_TEILWEISE in (ROOT / "plugin/skills" / name).read_text(encoding="utf-8"), name
+    for name in ("at-unterrichtsplanung/SKILL.md", "at-differenzierung/SKILL.md"):
+        assert P.ZUSATZ_VERBINDLICH in (ROOT / "plugin/skills" / name).read_text(encoding="utf-8"), name
     for name in ("at-unterrichtsplanung", "at-differenzierung"):
         text = (ROOT / "plugin/skills" / name / "references/example_lesson.json").read_text(encoding="utf-8")
         assert P.pruefe_daten(json.loads(text)) == []

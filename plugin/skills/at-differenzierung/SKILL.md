@@ -259,7 +259,8 @@ Bestätigungsrunde ausführen:
    in `shared` und wird von jedem Dokument, das sie zeigt, per `from_shared` referenziert — nie in
    einem zweiten Dokument erneut abgetippt.
 2. Verbindliche und `allenfalls`-Inhalte in getrennten, eindeutig beschrifteten Blöcken ausgeben,
-   genau wie in Schritt 2/3 ermittelt, jedes Item mit ganzem Wortlaut. Items mit `teilweise` stehen bei den verbindlichen; als
+   genau wie in Schritt 2/3 ermittelt, jedes Item mit ganzem Wortlaut. Items mit `teilweise` stehen bei den verbindlichen, unter
+   „Verbindliche Anwendungsbereiche (der Teil mit „allenfalls“ ist nicht verbindlich)“; als
    Erweiterung zusätzlich in einem eigenen Block mit dem Label „Teilweise optional (nur der Teil mit „allenfalls“)“, nie unter
    einem Label, das das ganze Item optional nennt.
 3. **Verankerung prüfen, bevor der Turn als fertig gilt:**

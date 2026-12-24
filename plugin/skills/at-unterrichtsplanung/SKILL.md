@@ -131,7 +131,8 @@ Für eine reguläre, kompetenztragende Stunde ist diese Abfragefolge Pflicht:
    Primfaktorzerlegungen“). Eine leere zweite Liste ist kein Anlass, optionale Inhalte zu erfinden.
 4. `finde_lehrstoff(id)` aufrufen und den Rückgabewert mit seiner `quelle` dokumentieren. Bei
    `eigen_ausgewiesen` ist die vollständige Kompetenz selbst der Lehrstoff; bei
-   `aus_anwendungsbereichen` nur die zurückgegebenen Präzisierungen verwenden.
+   `aus_anwendungsbereichen` nur die zurückgegebenen Präzisierungen verwenden. Diese Liste enthält auch optionale Items: Was
+   verbindlich ist, sagt allein Punkt 3.
 5. `finde_bildungsstandard_bezug(id)` und `finde_uebergreifende_themen(kompetenz_id=id)`
    aufrufen. Hat die Kompetenz keine eigenen Themenmarkierungen, darf ergänzend nur aus
    `finde_uebergreifende_themen(fach=fach)` ein tatsächlich in die Stunde eingebundenes Thema
@@ -233,7 +234,9 @@ Bestätigungsrunde ausführen:
    und die unveränderte `provenienz` als `quelle`. Übergreifende Themen als
    `uebergreifende_themen_tag` ausgeben, sobald mindestens eines vorliegt.
 3. Verbindliche Präzisierungen und die optionale `allenfalls`-Erweiterung in getrennten,
-   eindeutig beschrifteten Blöcken ausgeben, jedes Item mit ganzem Wortlaut. Items mit `teilweise` gehören zu den verbindlichen;
+   eindeutig beschrifteten Blöcken ausgeben, jedes Item mit ganzem Wortlaut. Items mit `teilweise` gehören zu den verbindlichen.
+   Die Überschrift der Liste heißt dann, auch im Beobachtungsbogen,
+   „Verbindliche Anwendungsbereiche (der Teil mit „allenfalls“ ist nicht verbindlich)“, sonst wirkt der Text widersprüchlich;
    wird ihr optionaler Teil als Erweiterung genutzt, zusätzlich in einem eigenen Block mit dem Label
    „Teilweise optional (nur der Teil mit „allenfalls“)“. Ohne optionale Treffer steht dort ausdrücklich,
    dass für diese Kompetenz keine verknüpfte optionale Präzisierung vorliegt.
