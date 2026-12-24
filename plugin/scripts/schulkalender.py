@@ -53,6 +53,9 @@ LAENDER: dict[str, dict] = {
 }
 SCHULARTEN = {"vs": "Volksschule", "ms": "Mittelschule", "ahs": "AHS-Unterstufe"}
 #: Decrees moving the semester break (AHS): (first year, state) -> (Monday in February, source)
+#: Checked in the RIS on the date in STAND: none for 2027/28 yet. For the AHS it must be issued before the calendar year
+#: preceding the break (SchZG § 2 (2a)). For Volksschule and Mittelschule the Bildungsdirektion decides and publishes in a
+#: gazette of its own (BD-EG § 34), which is not in the RIS.
 VERLEGT = {(2026, "S"): (3, "BGBl. II Nr. 343/2025"),
            (2026, "T"): (3, "BGBl. II Nr. 322/2025"),
            (2026, "V"): (3, "BGBl. II Nr. 297/2025")}
