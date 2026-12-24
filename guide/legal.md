@@ -21,7 +21,7 @@ generated document. Legally, the warranty disclaimer of the **Apache-2.0** licen
 
 ## A pre-release
 
-The version number says the same: **0.9.x**. The dataset and the skills are complete and tested, but
+The version number says the same: it starts with **0**. The dataset and the skills are complete and tested, but
 the combination has not been tried in day-to-day school use. Feedback is expressly welcome.
 
 ## What the plugin does not do
@@ -60,7 +60,7 @@ Fußzeile jedes Dokuments für die Lehrkraft. Arbeitsblätter tragen stattdessen
 KI erstellt.“, außer sie zitieren amtlichen Text. Rechtlich gilt der Gewährleistungsausschluss der
 **Apache-2.0**-Lizenz ([`LICENSE`](../LICENSE), Abschnitte 7 und 8).
 
-**Vorab-Release.** Die Versionsnummer sagt dasselbe: **0.9.x**. Datensatz und Skills sind vollständig
+**Vorab-Release.** Die Versionsnummer sagt dasselbe: Sie beginnt mit **0**. Datensatz und Skills sind vollständig
 und getestet, das Zusammenspiel aber nicht im Schulalltag erprobt. Rückmeldungen sind ausdrücklich
 willkommen.
 

@@ -23,7 +23,8 @@ From a topic, it produces a **lesson plan** (*Unterrichtsplanung*) and an **obse
 class and an **answer key** (*Lösungen*) that goes with it.
 
 The plan is bound to one specific official competence, with binding and `allenfalls`
-("where appropriate") application areas listed separately, with a look back at the previous year
+("where appropriate") application areas listed separately (where only part of an item is marked `allenfalls`, the rest counts as
+binding), with a look back at the previous year
 (spiral curriculum), and tagged with the cross-cutting themes the curriculum names for that subject.
 
 > „Plane eine Einheit zu Bruchrechnen für die 2. Klasse Mathematik."

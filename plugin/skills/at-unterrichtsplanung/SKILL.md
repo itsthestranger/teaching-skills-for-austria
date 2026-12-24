@@ -124,9 +124,11 @@ Für eine reguläre, kompetenztragende Stunde ist diese Abfragefolge Pflicht:
    Vorläuferkompetenzen sind die Grundlage für die Aktivierung im Einstieg.
 3. `finde_anwendungsbereiche(id, nur_verbindlich=True)` und
    `finde_anwendungsbereiche(id, nur_verbindlich=False)` **getrennt** aufrufen. Die erste Liste
-   ist Kernstoff. Die zweite enthält nur `allenfalls`-Inhalte und darf ausschließlich als klar
-   beschriftete, nicht verpflichtende Erweiterung erscheinen. Eine leere zweite Liste ist kein
-   Anlass, optionale Inhalte zu erfinden.
+   ist Kernstoff, die zweite die Quelle für eine klar beschriftete, nicht verpflichtende Erweiterung. Das Feld
+   `verbindlichkeit` sagt, wie viel davon optional ist: `nein` heißt das ganze Item; `teilweise` heißt **nur der Teil, den
+   „allenfalls“ kennzeichnet**. Solche Items stehen in beiden Listen, ihr übriger Teil ist Kernstoff und darf nicht als
+   Zugabe dargestellt werden (z. B. „Begriffe Vielfaches, Teiler, Teilbarkeit, Primzahl; allenfalls Durchführen von
+   Primfaktorzerlegungen“). Eine leere zweite Liste ist kein Anlass, optionale Inhalte zu erfinden.
 4. `finde_lehrstoff(id)` aufrufen und den Rückgabewert mit seiner `quelle` dokumentieren. Bei
    `eigen_ausgewiesen` ist die vollständige Kompetenz selbst der Lehrstoff; bei
    `aus_anwendungsbereichen` nur die zurückgegebenen Präzisierungen verwenden.
@@ -231,7 +233,9 @@ Bestätigungsrunde ausführen:
    und die unveränderte `provenienz` als `quelle`. Übergreifende Themen als
    `uebergreifende_themen_tag` ausgeben, sobald mindestens eines vorliegt.
 3. Verbindliche Präzisierungen und die optionale `allenfalls`-Erweiterung in getrennten,
-   eindeutig beschrifteten Blöcken ausgeben. Ohne optionale Treffer steht dort ausdrücklich,
+   eindeutig beschrifteten Blöcken ausgeben, jedes Item mit ganzem Wortlaut. Items mit `teilweise` gehören zu den verbindlichen;
+   wird ihr optionaler Teil als Erweiterung genutzt, zusätzlich in einem eigenen Block mit dem Label
+   „Teilweise optional (nur der Teil mit „allenfalls“)“. Ohne optionale Treffer steht dort ausdrücklich,
    dass für diese Kompetenz keine verknüpfte optionale Präzisierung vorliegt.
 4. Den Spiralverlauf einschließlich Vorläufer, Aktivierung, Erarbeitung, Sicherung und Exit in
    den Blöcken konkret abbilden. Die aus der Abfrage ermittelte Bildungsstandard-Antwort als

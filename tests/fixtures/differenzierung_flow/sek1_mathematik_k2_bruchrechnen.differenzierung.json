@@ -23,6 +23,7 @@
         "Deuten des Dividierens durch eine Bruchzahl zB als Messen, als Umkehren des Multiplizierens;",
         "schriftliches Durchführen der vier Grundrechenoperationen mit Bruchzahlen, in einfachen Fällen auch im Kopf;",
         "Beschreiben und Anwenden der Rechenregeln für Bruchzahlen; Interpretieren dieser Rechenregeln durch geometrische Deutungen und in Sachsituationen;",
+        "Erkennen, wie sich Änderungen eines Operanden (Summand, Faktor, ...) auf das Ergebnis auswirken, allenfalls im Zusammenhang mit Variablen (zB ⟦ABB:hauptdokument.img13is.png⟧wird doppelt so groß, wenn ⟦ABB:hauptdokument.img14is.png⟧ gleich bleibt und ⟦ABB:hauptdokument.img15is.png⟧ halbiert wird);",
         "Wissen, dass für Bruchzahlen die gleichen Rechengesetze sowie Klammer- und Vorrangregeln wie für natürliche Zahlen und nichtnegative Dezimalzahlen gelten; Anwenden dieser Gesetze und Regeln auf Rechnungen mit Bruchzahlen;",
         "Erkennen von Vorteilen und Nachteilen der Bruch- bzw. Dezimaldarstellung beim Durchführen von Rechenoperationen;",
         "Deuten und Darstellen von Additionen und Subtraktionen der Form ⟦ABB:hauptdokument.img16is.png⟧ und ⟦ABB:hauptdokument.img17is.png⟧ mit ⟦ABB:hauptdokument.img18is.png⟧ und ⟦ABB:hauptdokument.img19is.png⟧ als Bewegungen auf der Zahlengeraden; Verwenden dieser Deutung, um entsprechende Rechenaufgaben zu lösen."
@@ -42,6 +43,21 @@
           "token": "⟦ABB:hauptdokument.img12is.png⟧",
           "datei": "hauptdokument.img12is.png",
           "pfad": "data/abbildungen/NOR40271471/hauptdokument.img12is.png"
+        },
+        {
+          "token": "⟦ABB:hauptdokument.img13is.png⟧",
+          "datei": "hauptdokument.img13is.png",
+          "pfad": "data/abbildungen/NOR40271471/hauptdokument.img13is.png"
+        },
+        {
+          "token": "⟦ABB:hauptdokument.img14is.png⟧",
+          "datei": "hauptdokument.img14is.png",
+          "pfad": "data/abbildungen/NOR40271471/hauptdokument.img14is.png"
+        },
+        {
+          "token": "⟦ABB:hauptdokument.img15is.png⟧",
+          "datei": "hauptdokument.img15is.png",
+          "pfad": "data/abbildungen/NOR40271471/hauptdokument.img15is.png"
         },
         {
           "token": "⟦ABB:hauptdokument.img16is.png⟧",
@@ -67,7 +83,7 @@
     },
     "allenfalls_item": {
       "type": "list",
-      "label": "Optionale Erweiterung (allenfalls, nicht verpflichtend)",
+      "label": "Teilweise optional (nur der Teil mit „allenfalls“)",
       "items": [
         "Erkennen, wie sich Änderungen eines Operanden (Summand, Faktor, ...) auf das Ergebnis auswirken, allenfalls im Zusammenhang mit Variablen (zB ⟦ABB:hauptdokument.img13is.png⟧wird doppelt so groß, wenn ⟦ABB:hauptdokument.img14is.png⟧ gleich bleibt und ⟦ABB:hauptdokument.img15is.png⟧ halbiert wird);"
       ],
@@ -173,7 +189,7 @@
                   "blocks": [
                     {
                       "type": "paragraph",
-                      "text": "Bindende Kompetenz (volltext) plus alle 8 verbindlichen Anwendungsbereiche — siehe eigenes Arbeitsblatt 'arbeitsblatt_auf'."
+                      "text": "Bindende Kompetenz (volltext) plus alle 9 Anwendungsbereiche mit verbindlichem Inhalt — siehe eigenes Arbeitsblatt 'arbeitsblatt_auf'."
                     }
                   ]
                 },
@@ -183,7 +199,7 @@
                   "blocks": [
                     {
                       "type": "paragraph",
-                      "text": "Das amtliche 'allenfalls'-Item AB.ZAHLEN.K2.17 (nicht verpflichtend) plus skill-eigene, an stammsatz+text rückgebundene Vertiefung — siehe eigenes Arbeitsblatt 'arbeitsblatt_ueber'."
+                      "text": "Der mit 'allenfalls' gekennzeichnete, nicht verpflichtende Teil von AB.ZAHLEN.K2.17 (Zusammenhang mit Variablen; der übrige Teil ist Kernstoff aller Stufen) plus skill-eigene, an stammsatz+text rückgebundene Vertiefung — siehe eigenes Arbeitsblatt 'arbeitsblatt_ueber'."
                     }
                   ]
                 }
@@ -454,7 +470,7 @@
           ]
         },
         {
-          "heading": "Optionale Erweiterung (allenfalls, amtlich, nicht verpflichtend)",
+          "heading": "Erweiterung aus dem Lehrplan (teilweise optional)",
           "blocks": [
             {
               "type": "herkunftsblock",
@@ -475,7 +491,7 @@
                 },
                 {
                   "type": "paragraph",
-                  "text": "Dieses Item ist ein amtliches 'allenfalls'-Item aus demselben Lehrplanabschnitt wie die verbindlichen Anwendungsbereiche — real, aber ausdrücklich nicht verpflichtend. Es ist kein 'Standard-AHS'-Item; eine solche Kennzeichnung pro Item existiert im Datensatz nicht."
+                  "text": "Nur der Teil ab 'allenfalls' (Zusammenhang mit Variablen) ist nicht verpflichtend und wird hier vertieft. Der erste Teil ist verbindlicher Kernstoff und steht auch auf der Auf-Stufe. Es ist kein 'Standard-AHS'-Item; eine solche Kennzeichnung pro Item existiert im Datensatz nicht."
                 }
               ]
             }

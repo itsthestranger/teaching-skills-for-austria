@@ -384,6 +384,7 @@ def test_stichwort_abdeckung_nur_lehrstofftreffer():
             "text": "allenfalls Vertiefen mit Zusatzaufgaben.",
             "stufe": "K1",
             "verbindlich": False,
+            "verbindlichkeit": "nein",
             "kompetenz_id": "AT.LP23.SEK1.M.ALPHA.K1.01",
         }
     ]

@@ -162,7 +162,7 @@ def test_auf_stufe_binding_items_are_real_and_complete() -> None:
     real_optional = {
         item["text"] for item in kompetenz.finde_anwendungsbereiche(KOMPETENZ_ID, nur_verbindlich=False)
     }
-    assert len(real_binding) == 8
+    assert len(real_binding) == 9
     assert len(real_optional) == 1
 
     source = _source()
@@ -174,7 +174,8 @@ def test_auf_stufe_binding_items_are_real_and_complete() -> None:
     assert fixture_binding == real_binding, (
         f"missing: {real_binding - fixture_binding!r}, extra: {fixture_binding - real_binding!r}"
     )
-    assert fixture_binding.isdisjoint(real_optional)
+    # K2.17 is only partly optional: core content, and a source of enrichment at the same time.
+    assert fixture_binding & real_optional == real_optional
 
     doc_ids = [doc["id"] for doc in source["documents"]]
     for doc_id in ("differenzierungsplan", "arbeitsblatt_auf"):
@@ -195,7 +196,7 @@ def test_auf_stufe_binding_items_carry_abbildungen_for_every_embedded_token() ->
     tokens_in_texts: set[str] = set()
     for item in real_binding:
         tokens_in_texts.update(re.findall(r"⟦ABB:[^⟧]+⟧", item["text"]))
-    assert len(tokens_in_texts) == 7, (
+    assert len(tokens_in_texts) == 10, (
         "ground truth changed: re-measure which binding items for this competence carry "
         "inline formula images before trusting this test"
     )
@@ -212,7 +213,7 @@ def test_auf_stufe_binding_items_carry_abbildungen_for_every_embedded_token() ->
 
 
 # ---------------------------------------------------------------------------
-# Über-Stufe: the single allenfalls item, labelled non-compulsory.
+# Über-Stufe: the single, partly optional item, labelled as such.
 # ---------------------------------------------------------------------------
 
 
@@ -222,14 +223,12 @@ def test_ueber_stufe_allenfalls_item_present_and_labelled_non_compulsory() -> No
     real_enrichment = diff["enrichment_items"]
     assert len(real_enrichment) == 1
     assert real_enrichment[0]["id"] == "AT.LP23.SEK1.M.AB.ZAHLEN.K2.17"
-    assert real_enrichment[0]["verbindlich"] is False
+    assert real_enrichment[0]["verbindlichkeit"] == "teilweise"
 
     source = _source()
     allenfalls_block = source["shared"]["allenfalls_item"]
     assert allenfalls_block["items"] == [real_enrichment[0]["text"]]
-    label = allenfalls_block["label"].lower()
-    assert "optional" in label or "allenfalls" in label
-    assert "verpflichtend" in label or "nicht verpflichtend" in label
+    assert allenfalls_block["label"] == pruefe_verankerung.LABEL_TEILWEISE
 
     ueber = next(doc for doc in source["documents"] if doc["id"] == "arbeitsblatt_ueber")
     ueber_blocks = _blocks(ueber)

@@ -236,13 +236,10 @@ class Lehrstoff:
         return [(t["slug"], t["name"]) for t in K._kompetenzbereich_dateien(index)]
 
     def _verbindlich(self, item: dict) -> str:
-        """„ja“, „teils“ or „nein“. Only what „allenfalls“ refers to is optional, so an item with the
-        word in the middle still has a binding part, although the dataset marks the whole item."""
+        """`kompetenz.verbindlichkeit`, or „offen“ where the curriculum does not say that all items are required."""
         if not self.luecke_zaehlt:
             return "offen"
-        if item.get("verbindlich"):
-            return "ja"
-        return "nein" if item["text"].lower().startswith("allenfalls") else "teils"
+        return K.verbindlichkeit(item)
 
     def finde(self, wert, art: str, wo: str) -> str:
         name = {"K": "Kompetenz", "A": "Anwendungsbereich"}[art]
@@ -595,7 +592,7 @@ def _aufzaehlung(teile: list[str]) -> str:
 def _luecken(g: dict, bloecke: list[dict]) -> tuple[list[dict], list[dict]]:
     """Competences and binding application items that no topic or strand contains."""
     drin = g["erledigt"] | {i for t in bloecke for f in ("kompetenzen", "anwendungsbereiche") for i in t[f]}
-    offen = [e for i, e in g["stoff"].eintraege.items() if i not in drin and e["pflicht"] in ("ja", "teils")]
+    offen = [e for i, e in g["stoff"].eintraege.items() if i not in drin and e["pflicht"] in ("ja", "teilweise")]
     return [e for e in offen if e["art"] == "K"], [e for e in offen if e["art"] == "A"]
 
 
@@ -881,7 +878,7 @@ def _bilder(eintraege) -> list[dict]:
 def _anhang(g: dict, themen: list[dict], straenge: list[dict]) -> dict:
     """Every official entry with its full wording and where it is planned."""
     stoff, zeilen, kopfzeilen = g["stoff"], [], []
-    offen = {"ja": "**nicht eingeplant**", "teils": "**nicht eingeplant** („allenfalls“ gilt nur für einen Teil)",
+    offen = {"ja": "**nicht eingeplant**", "teilweise": "**nicht eingeplant** („allenfalls“ gilt nur für einen Teil)",
              "nein": "nicht eingeplant (nicht verbindlich)", "offen": "nicht eingeplant",
              "gz": "nur, wenn Geometrisches Zeichnen integriert unterrichtet wird",
              "gz_fach": "Geometrisches Zeichnen ist ein eigenes Fach (laut Angabe)"}
@@ -1028,7 +1025,7 @@ def geruest(auftrag: dict) -> str:
     """What there is to plan: wording with IDs, lessons, calendar. Topics in the order are ignored."""
     g = _lies(auftrag)
     kalender, stoff = g["kalender"], g["stoff"]
-    status = {"ja": "", "teils": " [Teil mit „allenfalls“ nicht verbindlich]", "nein": " [nicht verbindlich]",
+    status = {"ja": "", "teilweise": " [Teil mit „allenfalls“ nicht verbindlich]", "nein": " [nicht verbindlich]",
               "offen": "", "gz": " [nur bei integriertem Geometrischem Zeichnen]", "gz_fach": " [eigenes Fach, hier nicht nötig]"}
     je = {n: sum(s.woche["semester"] == n for s in g["stunden"]) for n in (1, 2)}
     aus = [f"{FAECHER[g['fach']]}, {g['klasse']}. Klasse, {SCHULARTEN[g['art']]}, {kalender['land_name']}, "

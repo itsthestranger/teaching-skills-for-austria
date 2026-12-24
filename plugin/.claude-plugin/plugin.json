@@ -1,6 +1,6 @@
 {
   "name": "teaching-skills-austria",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Skills und Kompetenzdaten für kompetenzorientierten Unterricht nach dem österreichischen Lehrplan 2023 (Primarstufe und Sekundarstufe I).",
   "author": { "name": "Phillip Stranger" },
   "license": "Apache-2.0"

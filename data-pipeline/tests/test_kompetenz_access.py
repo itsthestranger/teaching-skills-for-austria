@@ -29,6 +29,11 @@ sys.path.insert(0, str(_REPO_ROOT / "plugin" / "scripts"))
 
 import kompetenz as K  # noqa: E402
 
+
+def _roh(items: list[dict]) -> list[dict]:
+    """Items as shipped, without the one field the access layer adds."""
+    return [{k: v for k, v in i.items() if k != "verbindlichkeit"} for i in items]
+
 #: All six shipped shards, plus their expected ``anwendungsbereiche_bindung``
 #: (restated here, not imported, so a registry change makes this file's own
 #: expectation visibly wrong -- same convention as test_bindung_contracts.py).
@@ -224,6 +229,7 @@ def test_stichwort_abdeckung_ohne_indexkandidat_behauptet_keine_lehrplan_abwesen
                 "text": "allenfalls Umformen von Bruchtermen und Angeben von Bedingungen, die Variablen dabei erfüllen müssen.",
                 "stufe": "K4",
                 "verbindlich": False,
+                "verbindlichkeit": "nein",
                 "kompetenz_id": "AT.LP23.SEK1.M.VARIABLEN.K4.01",
             },
         ),
@@ -234,6 +240,7 @@ def test_stichwort_abdeckung_ohne_indexkandidat_behauptet_keine_lehrplan_abwesen
                 "text": "Aufstellen von Formeln im Zusammenhang mit Zinsen bzw. Zinseszinsen;",
                 "stufe": "K3",
                 "verbindlich": True,
+                "verbindlichkeit": "ja",
                 "kompetenz_id": "AT.LP23.SEK1.M.VARIABLEN.K3.04",
             },
         ),
@@ -416,7 +423,8 @@ def test_finde_anwendungsbereiche_non_empty_axes_have_at_least_one_item_somewher
 
 
 def test_finde_anwendungsbereiche_nur_verbindlich_split_ist_sek1_m_only():
-    """Measured: 32 of 237 SEK1.M items carry allenfalls (verbindlich=False);
+    """Measured: 32 of 237 SEK1.M items carry allenfalls (verbindlich=False),
+    21 of them only for a part, which are returned for both flags;
     every other shard is all-verbindlich, so nur_verbindlich=False must
     legitimately return [] there -- never an error, never silently implying
     a split that doesn't exist (V-42/V-60)."""
@@ -432,7 +440,8 @@ def test_finde_anwendungsbereiche_nur_verbindlich_split_ist_sek1_m_only():
     # finde_anwendungsbereiche(kompetenz_id) -- which is always scoped to
     # one competence -- correctly never surfaces them; the reachable total
     # here is 198, not 237.
-    assert verbindlich + nicht_verbindlich == 198
+    assert verbindlich == 166 + 21
+    assert verbindlich + nicht_verbindlich - 21 == 198
 
     for fach, bindung in SHARDS:
         if fach == "SEK1.M":
@@ -497,16 +506,16 @@ def test_finde_anwendungsbereiche_bereich_koordinaten_erreichen_strukturelle_spr
             stufe=stufe,
             bereich="Sprachbewusstsein und Sprachreflexion",
         )
-        assert ergebnis == block["items"]
+        assert _roh(ergebnis) == block["items"]
         assert len(ergebnis) == 3
         assert all(item["kompetenz_id"] is None for item in ergebnis)
         assert all(item["verbindlich"] is True for item in ergebnis)
-        assert K.finde_anwendungsbereiche(
+        assert _roh(K.finde_anwendungsbereiche(
             fach="SEK1.D",
             stufe=stufe,
             bereich="Sprachbewusstsein und Sprachreflexion",
             nur_verbindlich=True,
-        ) == block["items"]
+        )) == block["items"]
         assert K.finde_anwendungsbereiche(
             fach="SEK1.D",
             stufe=stufe,
@@ -517,9 +526,9 @@ def test_finde_anwendungsbereiche_bereich_koordinaten_erreichen_strukturelle_spr
 
     # The frozen slug is an equally valid coordinate, and all 12 official
     # structural items are now reachable without an invented competence ID.
-    assert K.finde_anwendungsbereiche(
+    assert _roh(K.finde_anwendungsbereiche(
         fach="SEK1.D", stufe="K1", bereich="SPRACHREFLEXION"
-    ) == bloecke["SPRACHREFLEXION.K1"]["items"]
+    )) == bloecke["SPRACHREFLEXION.K1"]["items"]
     assert len(alle_ids) == len(set(alle_ids)) == 12
 
 
@@ -537,7 +546,7 @@ def test_finde_anwendungsbereiche_bereich_koordinaten_erreichen_alle_54_quellite
             ergebnis = K.finde_anwendungsbereiche(
                 fach="SEK1.D", stufe=stufe, bereich=slug
             )
-            assert ergebnis == block["items"]
+            assert _roh(ergebnis) == block["items"]
             assert all(item["kompetenz_id"] is None for item in ergebnis)
             alle_ids.update(item["id"] for item in ergebnis)
             block_anzahl += 1
@@ -570,7 +579,7 @@ def test_finde_anwendungsbereiche_stufe_koordinaten_gibt_den_ganzen_jahresblock(
         stufe
     ]
     ergebnis = K.finde_anwendungsbereiche(fach=fach, stufe=stufe)
-    assert ergebnis == block["items"]
+    assert _roh(ergebnis) == block["items"]
     assert len(ergebnis) == erwartete_anzahl
     assert block["bindung"] == "stufe"
     assert all(item["kompetenz_id"] is None and item["verbindlich"] is True for item in ergebnis)
@@ -625,7 +634,7 @@ def test_finde_anwendungsbereiche_legacy_kompetenz_id_ist_exakt_der_rohblock(
     fach = parsed["fach_schluessel"]
     doc = K._teil_laden(K._shard_verzeichnis(fach), datei)
     erwartet = doc["meta"]["anwendungsbereiche_bloecke"][block_schluessel]["items"]
-    assert K.finde_anwendungsbereiche(kompetenz_id) == erwartet
+    assert _roh(K.finde_anwendungsbereiche(kompetenz_id)) == erwartet
 
 
 def test_finde_anwendungsbereiche_legacy_sek1_m_ist_exakt_das_verschachtelte_rohfeld():
@@ -637,7 +646,7 @@ def test_finde_anwendungsbereiche_legacy_sek1_m_ist_exakt_das_verschachtelte_roh
         for k in bereich["kompetenzen"]
         if k["id"] == kompetenz_id
     )
-    assert K.finde_anwendungsbereiche(kompetenz_id) == kompetenz["anwendungsbereiche"]
+    assert _roh(K.finde_anwendungsbereiche(kompetenz_id)) == kompetenz["anwendungsbereiche"]
 
 
 # ---------------------------------------------------------------------------
@@ -978,7 +987,7 @@ def test_finde_differenzierung_enrichment_nur_sek1_m():
     for k in K.finde_kompetenz("SEK1.M"):
         enrichment = K.finde_differenzierung(k["id"])["enrichment_items"]
         assert enrichment == K.finde_anwendungsbereiche(k["id"], nur_verbindlich=False)
-        assert all(item["verbindlich"] is False for item in enrichment)
+        assert all(item["verbindlichkeit"] in ("teilweise", "nein") for item in enrichment)
         # The shipped items expose no invented Standard-AHS/niveau marker.
         assert all("niveau" not in item and "standard_ahs" not in item for item in enrichment)
         anzahl += len(enrichment)
