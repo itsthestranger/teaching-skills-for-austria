@@ -1240,7 +1240,7 @@ def build(auftrag: dict, woerter: dict | None = None) -> dict:
           "„uebungen“ braucht 1 bis 10 Einträge.")
 
     jahr = int(re.search(r"\d+", grade).group())
-    sek1 = fach.startswith("SEK1") or ".SEK1." in str(kid or "")
+    sek1 = fach.startswith(("SEK1", "AHS27")) or ".SEK1." in str(kid or "")
     if sek1 and "stufe" not in grade.lower():
         jahr += 4
         if not kid:  # nothing else tells the renderers that "1. Klasse" is school year 5

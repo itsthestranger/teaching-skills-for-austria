@@ -31,6 +31,9 @@ Violation classes, none of which requires anything to be non-empty:
 - ``verbindlich-optional-vermischt`` / ``erfundenes-verbindliches-item`` /
   ``erfundenes-optionales-item`` / ``optionales-item-als-verbindlich...`` /
   ``verbindliches-item-als-optional...`` -- see :func:`_pruefe_anwendungsblock`.
+- ``lehrplaene-vermischt`` -- the document names IDs or the source of the Mittelschule
+  (``AT.LP23.SEK1.``) and those of the AHS curriculum from 2027 (``AT.AHS27.``). A
+  class has one curriculum; the two word the same competences differently.
 - ``ki-einsatz-ungueltig`` -- a ``ki_einsatz`` block (per-task AI-use rule,
   KI-Strategie Perspektive 6) whose ``regel`` is not one of ``nicht`` /
   ``unterstuetzend`` / ``arbeitsschritte``, or that says ``arbeitsschritte``
@@ -100,6 +103,7 @@ REGEL_ERFUNDENES_OPTIONALES_ITEM = "erfundenes-optionales-item"
 REGEL_OPTIONAL_ALS_VERBINDLICH = "optionales-item-als-verbindlich-ausgegeben"
 REGEL_VERBINDLICH_ALS_OPTIONAL = "verbindliches-item-als-optional-ausgegeben"
 REGEL_KERN_FEHLT = "verbindlicher-teil-fehlt"
+REGEL_LEHRPLAENE_VERMISCHT = "lehrplaene-vermischt"
 REGEL_KI_EINSATZ_UNGUELTIG = "ki-einsatz-ungueltig"
 
 #: The three AI-use rules the KI-Strategie names ("nicht, unterstützend oder für
@@ -437,6 +441,19 @@ def pruefe_daten(daten: Any) -> list[Verletzung]:
     for block_pfad, block in bloecke:
         if block.get("type") == "ki_einsatz":
             verletzungen.extend(_pruefe_ki_einsatz(block_pfad, block))
+
+    # by the IDs and, for blocks that carry only a source, by its document number
+    text = json.dumps(daten, ensure_ascii=False)
+    lehrplaene = {band for band, praefix in (("SEK1", "AT.LP23.SEK1."), ("AHS27", "AT.AHS27."))
+                  if praefix in text or K.finde_kompetenz(f"{band}.M", stufe="K1")[0]["provenienz"]["nor"] in text}
+    if len(lehrplaene) > 1:
+        verletzungen.append(
+            Verletzung(
+                REGEL_LEHRPLAENE_VERMISCHT,
+                "Das Dokument verwendet Kennungen oder Quellen der Mittelschule (AT.LP23.SEK1) und der AHS ab 2027 "
+                "(AT.AHS27). Ein Dokument zitiert nur einen Lehrplan",
+            )
+        )
 
     if not anker_gefunden:
         verletzungen.insert(

@@ -80,13 +80,14 @@ BINDUNG = {
                 "deshalb nur zur Information aufgelistet.", False),
     "PRIM.M": ("Anwendungsbereiche nennt der Lehrplan für dieses Fach nicht.", False),
     "SEK1.E": ("Die Anwendungsbereiche stehen im Lehrplan als Fließtext und sind hier nicht aufgelistet.", False)}
+# The AHS curriculum from 1 September 2027 says the same in the same words.
+BINDUNG |= {f"AHS27.{f}": BINDUNG[f"SEK1.{f}"] for f in ("M", "D", "E")}
 
 AHS_WORTLAUT = ("Der amtliche Wortlaut stammt aus dem Lehrplan der Mittelschulen. Dieselben Kompetenzen stehen im "
                 "Lehrplan der AHS, der bis 31. 8. 2027 gilt (NOR40264238; verglichen am 24. 12. 2026).")
-AHS_NEU = ("**Neuer AHS-Lehrplan:** Ab 1. 9. 2027 gilt an der AHS ein neuer Lehrplan (BGBl. II Nr. 323/2026, "
-           "NOR40281732). Er ist hier noch nicht erfasst; der Wortlaut in dieser Planung stammt aus dem Lehrplan der "
-           "Mittelschulen. In Deutsch und Englisch sind einzelne Kompetenzen neu formuliert, Neues kann fehlen. "
-           "Bitte vor dem Verwenden vergleichen.")
+#: 4th class in 2027/28: only the annexes A/m2 and A/sp change a year later (Art. 3 § 2 Abs. 33 Z 2, NOR40281735).
+AHS_SONDERFORMEN = ("**Realgymnasium mit musischem oder sportlichem Schwerpunkt** (Anlagen A/m2 und A/sp): Dort gilt der hier "
+                    "zitierte Lehrplan in der 4. Klasse erst ab 1. 9. 2028.")
 REIHENFOLGE = ("Themen, Reihenfolge und Stunden sind Vorschläge, kein amtlicher Text. Der Lehrplan legt innerhalb der "
                "Schulstufe keine Reihenfolge fest. „Eingeplant“ heißt nur, dass etwas in dieser Planung vorkommt.")
 
@@ -127,7 +128,7 @@ class Stunde:
         self.woche, self.tag, self.nr = woche, tag, 0
 
 
-def _wochenplan(auftrag: dict, neuer_ahs_lehrplan: bool) -> tuple[int, dict | None, str]:
+def _wochenplan(auftrag: dict) -> tuple[int, dict | None, str]:
     """Lessons per week, timetable by weekday number, and a note if the number is assumed."""
     art, fach, klasse = auftrag["schulart"], auftrag["fach"], auftrag["klasse"]
     form = auftrag.get("ahs_form")
@@ -150,8 +151,7 @@ def _wochenplan(auftrag: dict, neuer_ahs_lehrplan: bool) -> tuple[int, dict | No
           f"{FAECHER[fach]} hat in der {klasse}. Klasse je nach AHS-Form verschieden viele Wochenstunden "
           f"({' oder '.join(map(str, sorted(tafel)))}). Bitte „wochenstunden“ oder „ahs_form“ angeben.")
     n = tafel.pop()
-    tafel = "des Lehrplans" if not neuer_ahs_lehrplan else "des neuen AHS-Lehrplans (NOR40281732), gleich wie bisher"
-    return n, None, (f"**Wochenstunden:** {n} ist die Zahl aus der Stundentafel {tafel}. Die Schule kann davon "
+    return n, None, (f"**Wochenstunden:** {n} ist die Zahl aus der Stundentafel des Lehrplans. Die Schule kann davon "
                      "abweichen; bitte bestätigen oder ändern.")
 
 
@@ -377,11 +377,11 @@ def _lies(auftrag: dict) -> dict:
     voll = schulkalender.kalender(auftrag["land"], auftrag["schuljahr"], art, **rahmen)
     kalender = schulkalender.kalender(auftrag["land"], auftrag["schuljahr"], art, **rahmen, ab=auftrag.get("ab"),
                                       bis=auftrag.get("bis"))
-    neu = art == "ahs" and kalender["beginn"] >= "2027-09-01"
-    wochenstunden, plan, annahme = _wochenplan(auftrag, neu)
+    band = K.lehrplan_fuer(art, kalender["beginn"])["band"]
+    wochenstunden, plan, annahme = _wochenplan(auftrag)
     stunden = _stunden(kalender, wochenstunden, plan)
     _soll(stunden, "In diesem Zeitraum gibt es keine Unterrichtsstunden.")
-    stoff = Lehrstoff(*(("PRIM." + fach, f"SCH{klasse}") if art == "vs" else ("SEK1." + fach, f"K{klasse}")))
+    stoff = Lehrstoff(f"{band}.{fach}", f"SCH{klasse}" if art == "vs" else f"K{klasse}")
     if art == "ms":   # the table of the curriculum integrates it unless the school teaches it separately
         for e in stoff.eintraege.values():
             if e["pflicht"] == "gz":
@@ -397,7 +397,8 @@ def _lies(auftrag: dict) -> dict:
             "frei": {date.fromisoformat(f["datum"]): f["name"] for w in voll["wochen"] for f in w["frei"]},
             "ferien": [{**f, "von": date.fromisoformat(f["von"]), "bis": date.fromisoformat(f["bis"])}
                        for f in voll["ferien"]],
-            "neuer_ahs_lehrplan": neu}
+            "neuer_ahs_lehrplan": band == "AHS27", "sonderformen": band == "AHS27" and klasse == 4
+            and kalender["schuljahr"] == "2027/28" and auftrag.get("ahs_form") in (None, "realgymnasium")}
 
 
 # --- laying the topics onto the lessons ------------------------------------------------------------------------
@@ -600,8 +601,6 @@ def _hinweise(g: dict, themen: list[dict], straenge: list[dict], verteilt: list,
               arbeiten: list[dict]) -> tuple[list[str], list[str]]:
     """(urgent hints for the first page, all others)."""
     eilig, aus, kalender = [], [], g["kalender"]
-    if g["neuer_ahs_lehrplan"]:
-        eilig.append(AHS_NEU)
     kompetenzen, inhalte = _luecken(g, themen + straenge)
     ende = _tag(date.fromisoformat(kalender["ende"]))
     luecken = eilig if not g["bis"] else aus
@@ -689,6 +688,8 @@ def _hinweise(g: dict, themen: list[dict], straenge: list[dict], verteilt: list,
                    "Hat die Schule einen anderen Termin, ändert sich auch das Ende.")
     if g["art"] == "ahs" and not g["neuer_ahs_lehrplan"]:
         aus.append(AHS_WORTLAUT)
+    if g["sonderformen"]:
+        aus.append(AHS_SONDERFORMEN)
     return eilig, aus
 
 
@@ -784,7 +785,8 @@ def _kompetenzen(block: dict, orte: dict[str, dict], stoff: Lehrstoff) -> str:
 
 def _ohne_satzanfang(volltext: str) -> str:
     """The official wording without exactly the opening words; conditions and levels stay."""
-    return volltext[len(SATZANFANG):].lstrip(" ,") if volltext.startswith(SATZANFANG) else volltext
+    # four stems of the AHS curriculum end in a full stop ("… können."), which is no part of what follows
+    return volltext[len(SATZANFANG):].lstrip(" ,.") if volltext.startswith(SATZANFANG) else volltext
 
 
 def _inhalte(block: dict, stoff: Lehrstoff) -> list[str]:
@@ -792,7 +794,7 @@ def _inhalte(block: dict, stoff: Lehrstoff) -> list[str]:
     if not items:
         return block["inhalte"]
     # short items in full, the others by number: a cut in the middle of a phrase helps nobody
-    ganz = [e for e in items if stoff.shard != "SEK1.M" and len(e["text"]) <= KURZTEXT]
+    ganz = [e for e in items if stoff.shard not in ("SEK1.M", "AHS27.M") and len(e["text"]) <= KURZTEXT]
     rest = [e for e in items if e not in ganz]
     return (block["inhalte"] + [f"**{e['nr']}** {e['text'].rstrip(' ;.,')}" for e in ganz]
             + ([f"{'Anwendungsbereich' if len(rest) == 1 else 'Anwendungsbereiche'} {_nummern(rest)}"] if rest else []))
@@ -841,7 +843,7 @@ def _uebersicht(g: dict, themen: list[dict], straenge: list[dict], verteilt: lis
     zeilen.sort(key=lambda z: (z[0], not z[2]))
 
     letzte = "Schularbeit, Notizen" if arbeiten else "Notizen"
-    amtlich = "Kompetenzen (amtlich)" if not g["neuer_ahs_lehrplan"] else "Kompetenzen (Wortlaut Mittelschule)"
+    amtlich = "Kompetenzen (amtlich)"
     aus = []
     if straenge:
         aus.append({"heading": "Das ganze Jahr" if not (g["ab"] or g["bis"]) else "Den ganzen Zeitraum", "blocks": [
@@ -901,18 +903,15 @@ def _anhang(g: dict, themen: list[dict], straenge: list[dict]) -> dict:
             zeilen.append([f"**{e['nr']}**" if e["art"] == "K" else e["nr"], e["volltext"],
                            "; ".join(stand) or offen[e["pflicht"]]])
     q = stoff.quelle
-    bilder, neu = _bilder(stoff.eintraege.values()), g["neuer_ahs_lehrplan"]
-    satz = stoff.satz if not neu else stoff.satz.replace("laut Lehrplan", "laut Lehrplan der Mittelschulen")
-    return {"heading": f"Anhang: {'Wortlaut aus dem Lehrplan der Mittelschulen' if neu else 'amtlicher Wortlaut'} und wo er "
-                       "eingeplant ist", "blocks": [
-        {"type": "paragraph", "text": f"K = Kompetenz, A = Anwendungsbereich. {satz} Wortlaut und Zeichensetzung wie im "
+    bilder = _bilder(stoff.eintraege.values())
+    return {"heading": "Anhang: amtlicher Wortlaut und wo er eingeplant ist", "blocks": [
+        {"type": "paragraph", "text": f"K = Kompetenz, A = Anwendungsbereich. {stoff.satz} Wortlaut und Zeichensetzung wie im "
                                       "RIS." + (" Formeln sind Bilder aus dem RIS und dort teils am Rand abgeschnitten."
                                                 if bilder else "")},
-        {"type": "table", "headers": ["Nr.", "Wortlaut (Mittelschule)" if neu else "Amtlicher Wortlaut", "Eingeplant in"], "rows": zeilen, "kompakt": True,
+        {"type": "table", "headers": ["Nr.", "Amtlicher Wortlaut", "Eingeplant in"], "rows": zeilen, "kompakt": True,
          "zwischenzeilen": kopfzeilen, "breiten": [6, 72, 22], "abbildungen": bilder,
          "unterzeile": f"Quelle: {q['kurztitel']}, {q['teil']}, {q['kundmachung']} (NOR: {q['nor']}; Stand: "
-                       f"{_tag(date.fromisoformat(q['stand']), True)})" + (
-                           ". Nicht der neue Lehrplan der AHS (NOR40281732)." if neu else "")}]}
+                       f"{_tag(date.fromisoformat(q['stand']), True)})"}]}
 
 
 def _freie_tage(kalender: dict) -> list[list[str]]:
@@ -955,7 +954,7 @@ def _dokument(auftrag: dict, g: dict, themen: list, straenge: list, verteilt: li
     if eilig:
         blick.append({"type": "list", "label": "Zuerst prüfen", "items": eilig})
     blick.append({"type": "paragraph", "text":
-                  f"**K** = Kompetenz, {'Wortlaut der Mittelschule' if g['neuer_ahs_lehrplan'] else 'amtlich'}, hier ohne „Die "
+                  "**K** = Kompetenz, amtlich, hier ohne „Die "
                   "Schülerinnen und Schüler können“" + (
                       "; **A** = Anwendungsbereich" if any(e["art"] == "A" for e in g["stoff"].eintraege.values()) else "")
                   + " (voller Wortlaut im Anhang). Alles andere ist ein Vorschlag."})
@@ -1050,7 +1049,8 @@ def geruest(auftrag: dict) -> str:
         aus.append(f"SW {w['nr']}: {_schultage(w)}, {n}, gesamt {summe}")
     aus += ["", "## Frei"] + [f"{name}: {tage}" + (f" ({grund})" if grund != GRUNDLAGEN["gesetz"] else "")
                              for name, tage, grund in _freie_tage(kalender)]
-    hinweise = ([AHS_NEU] if g["neuer_ahs_lehrplan"] else [AHS_WORTLAUT] if g["art"] == "ahs" else []) \
+    hinweise = ([AHS_WORTLAUT] if g["art"] == "ahs" and not g["neuer_ahs_lehrplan"] else []) \
+        + ([AHS_SONDERFORMEN] if g["sonderformen"] else []) \
         + ([g["annahme"]] if g["annahme"] else []) + list(kalender["hinweise"])
     return "\n".join(aus + (["", "## Hinweise"] + [f"- {h}" for h in hinweise] if hinweise else [])).replace("\u00a0", " ")
 
