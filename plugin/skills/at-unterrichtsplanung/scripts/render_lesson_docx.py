@@ -32,9 +32,10 @@ from lesson_common import (  # noqa: E402
     resolve_foto,
     LESETEXT_MARKER, LESETEXT_NUMMER, LESETEXT_RAND,
     split_fractions, lineatur_kind, is_quer, table_shares,
+    cell_items, cell_blank, table_zwischenzeilen,
 )
 from visuals import (  # noqa: E402
-    VISUAL_TYPES, INK, build_drawing, lineatur_drawing, error_marker, clean,
+    VISUAL_TYPES, INK, build_drawing, lineatur_drawing, error_marker, clean, plain,
 )
 
 try:
@@ -795,10 +796,51 @@ def _shrink_text(tbl):
         para.paragraph_format.line_spacing = 1.0
         for run in para.runs:
             run.font.size = Pt(_KOMPAKT_PT)
+        if p.style == "ListBullet":  # the bullet follows the paragraph mark
+            mark = OxmlElement("w:rPr")
+            size = OxmlElement("w:sz")
+            size.set(qn("w:val"), str(round(_KOMPAKT_PT * 2)))
+            mark.append(size)
+            p.pPr.append(mark)
         for math_run in p.iter(f"{{{_M_NS}}}r"):
             size = OxmlElement("w:sz")
             size.set(qn("w:val"), str(round(_KOMPAKT_PT * 2)))
             math_run.find(qn("w:rPr")).append(size)
+
+
+def _list_cell(cell, items, blk, theme):
+    """Real bullets in a table cell, so that Enter in Word starts the next one."""
+    for n, item in enumerate(items):
+        p = cell.paragraphs[0] if n == 0 else cell.add_paragraph()
+        p.style = cell.part.document.styles["List Bullet"]
+        p.paragraph_format.left_indent = Pt(9)
+        p.paragraph_format.first_line_indent = Pt(-9)
+        p.paragraph_format.space_after = Pt(2)
+        add_md_abb(p, item, blk.get("abbildungen"), theme)
+
+
+def _span_row(tr, ncols):
+    """Turn a row into one shaded cell over all columns."""
+    first, *others = tr._tr.tc_lst
+    widths = [tc.tcPr.find(qn("w:tcW")) for tc in tr._tr.tc_lst]
+    total = sum(int(w.get(qn("w:w"))) for w in widths)
+    for tc in others:
+        tr._tr.remove(tc)
+    widths[0].set(qn("w:w"), str(total))
+    if ncols > 1:
+        first.get_or_add_tcPr().get_or_add_gridSpan().val = ncols
+    _shade_cell(tr.cells[0], "E9EEF1")
+
+
+def _keep_rows(tbl, zwischen, n_head):
+    """The rows that must not end a page: a Zwischenzeile, and the header with the first row, so
+    that a heading before the table keeps two rows with it."""
+    trs = tbl._tbl.tr_lst
+    keep = {n_head + i for i in zwischen} | set(range(n_head + 1))
+    for i in keep:
+        if i < len(trs) - 1:
+            for p in trs[i].iter(qn("w:p")):
+                Paragraph(p, None).paragraph_format.keep_with_next = True
 
 
 def _emit_table(doc, blk, theme):
@@ -816,13 +858,23 @@ def _emit_table(doc, blk, theme):
             _shade_cell(hr.cells[i])
             add_md(hr.cells[i].paragraphs[0], str(h).rstrip(": "), bold=True)
     large = blk.get("display") == "large"
-    for r in rows:
+    zwischen = table_zwischenzeilen(blk, rows)
+    for n, r in enumerate(rows):
         tr = tbl.add_row()
+        if n in zwischen:
+            add_md_abb(tr.cells[0].paragraphs[0], str(r[0]) if r else "", blk.get("abbildungen"), theme)
+            continue
+        lists = {i: cell_items(c) for i, c in enumerate(r) if isinstance(c, list)}
+        for i, items in lists.items():
+            _list_cell(tr.cells[i], items, blk, theme)
+        r = ["•" if lists.get(i) else "" if i in lists else c for i, c in enumerate(r)]
         cells = [str(r[i]) if i < len(r) else "" for i in range(ncols)]
         # Underscore runs are write-in blanks, not text.
         cells = ["" if c.strip().strip("_") == "" and "_" in c else c for c in cells]
         full_blank = not any(c.strip() for c in cells)
         for i, v in enumerate(cells):
+            if lists.get(i):
+                continue
             p = tr.cells[i].paragraphs[0]
             add_md_abb(p, v, blk.get("abbildungen"), theme,
                        bold=(large and v.strip() != "")
@@ -844,9 +896,17 @@ def _emit_table(doc, blk, theme):
     shares = table_shares(blk, ncols)
     if shares:
         _fix_columns(tbl, shares)
+    for i in zwischen:
+        _span_row(tbl.rows[i + bool(headers)], ncols)
     if kompakt:
         _shrink_text(tbl)
+    if shares or zwischen:
+        _keep_rows(tbl, zwischen, int(bool(headers)))
     _cant_split(tbl)
+    if blk.get("unterzeile"):
+        p = doc.add_paragraph(style="LC Muted")
+        for run in add_rich(p, str(blk["unterzeile"]), size=Pt(8)):
+            run.font.size = Pt(8)
     doc.add_paragraph(style="LC Spacer")
 
 
@@ -1196,9 +1256,14 @@ def render(data: dict, out_path: str) -> int:
         for blk in section.get("blocks", []):
             emit_block(doc, blk, theme)
 
+    if is_quer(data):  # a table over several pages: name and page number on each of them
+        doc.core_properties.title = plain(str(data.get("title") or "")).replace("**", "")
+        doc.core_properties.author = ""
     if theme.student_doc:
         _page_footer(doc, footer_text(data), theme)
     else:
+        if is_quer(data):
+            _page_footer(doc, str(data.get("title") or ""), theme)
         add_rich(doc.add_paragraph(style="LC Muted"), footer_text(data))
 
     _schema_order(doc)

@@ -22,7 +22,12 @@ Dienstrecht, Sonderformen und schulautonome Regelungen.
 - **Wiederholung** ist verlangt, aber ohne Stundenzahl. In Mathematik (Mittelschule, AHS) heißt es: „Die aufbauende Struktur
   der Mathematik erfordert das Wiederholen und Festigen des Vorwissens“. Pufferzeit kommt nicht vor; sie ist ein Rat, keine
   Vorschrift.
-- **Schularbeiten:** Anzahl und Termine stehen in `plugin/skills/at-leistungsfeststellung/references/recht.md`.
+- **Schularbeiten:** Die Anzahl steht in `plugin/skills/at-leistungsfeststellung/references/recht.md`.
+- **Gesperrte Termine:** Die Schulleitung muss einen Termin ablehnen, der direkt auf mindestens drei schulfreie Tage
+  hintereinander (das Wochenende zählt mit) oder auf eine mehrtägige Schulveranstaltung folgt; aus besonderen Gründen kann sie
+  zustimmen. An allgemeinbildenden Schulen sind außerdem höchstens eine Schularbeit am Tag und zwei in der Woche erlaubt und keine ab der
+  fünften Unterrichtsstunde (Leistungsbeurteilungsverordnung § 7 Abs. 7 lit. a und b, gelesen am 24. 12. 2026). Den ersten Punkt
+  prüft das Programm, den zweiten kann es nicht prüfen, weil es die anderen Fächer nicht kennt.
 
 ## Wie verbindlich sind die Anwendungsbereiche?
 
@@ -34,6 +39,11 @@ Dienstrecht, Sonderformen und schulautonome Regelungen.
 | Deutsch VS | „werden schulstufenspezifisch und schülerinnen- und schülerorientiert ausgewählt“ |
 | Sachunterricht VS | keine Aussage gefunden |
 | Mathematik VS | gibt es nicht, nur Kompetenzbeschreibungen |
+
+**Geometrisches Zeichnen** in der 3. und 4. Klasse Mathematik: In der **Mittelschule** gehört die Kompetenz dazu. Es „ist im
+Pflichtgegenstand Mathematik zu integrieren“, außer die Schule führt es als eigenen Pflichtgegenstand (Lehrplan MS, 6. Teil,
+Fußnoten zu den Stundentafeln). Im Auftrag heißt das `"gz_eigenes_fach": true`. An der **AHS** gilt sie nur, wenn die Schule Geometrisches
+Zeichnen integriert unterrichtet.
 
 ## Wochenstunden (Stundentafeln, je 6. Teil)
 

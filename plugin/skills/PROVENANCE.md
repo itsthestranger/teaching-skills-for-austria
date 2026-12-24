@@ -112,7 +112,8 @@ The files above were originally verified byte-identical to the pinned upstream c
   `at-unterrichtsplanung`. The same holds for `plugin/skills/at-arbeitsblatt-anpassen`,
   `plugin/skills/at-leistungsfeststellung`, `plugin/skills/at-elternbrief` and `plugin/skills/at-jahresplanung`.
 - Landscape and dense tables (2026-12): `"format": "quer"` on a document, `breiten` (relative column widths, fixed layout)
-  and `kompakt` on a `table`. Their CSS is embedded only where used, so other documents are unchanged.
+  and `kompakt` on a `table`, `zwischenzeilen` (full-width heading rows), `unterzeile` (line below) and lists as cells;
+  landscape pages carry title and page number. Their CSS is embedded only where used, so other documents are unchanged.
 - Word pages are A4 (upstream: US Letter), and writing space follows Austrian grades: "2. Klasse" of
   lower secondary counts as school year 6, not grade 2.
 - Document type ids: `lesson_plan` → `unterrichtsplanung`, `student_materials` →

@@ -35,7 +35,7 @@ Gilt für alle Skills (`lesson.json`, `differenzierung.json`, …). Ein vollstä
   `teacher`.
 - `label` bei `from_shared` nummeriert die Aufgabe. Hat sie einen `teacher`-Hinweis, steht die Nummer
   im Plan vor diesem Hinweis. Der Hinweis soll also so formuliert sein, dass er nach „2.“ passt.
-- `"format": "quer"` bei einem Dokument druckt es im Querformat (A4), z. B. für breite Tabellen.
+- `"format": "quer"` bei einem Dokument druckt es im Querformat (A4) mit Titel und Seitenzahl auf jeder Seite, z. B. für breite Tabellen.
 - `group` hält Aufgabe, Abbildung und Schreibplatz auf einer Seite zusammen.
 
 ## Bausteine
@@ -46,7 +46,7 @@ Gilt für alle Skills (`lesson.json`, `differenzierung.json`, …). Ein vollstä
 | `labeled` | `label`, `text` |
 | `list`, `checklist` | `items`, optional `label`; `"ordered": true` nummeriert |
 | `callout` | `kind` (`student-task`, `student-note`, `teacher-note`, `special`), `label`, `text` |
-| `table` | `headers`, `rows` (Liste von Zeilen); optional `"breiten": [3, 1, 4]` (Verhältnis der Spaltenbreiten, eine positive Zahl je Spalte, sonst gleich breit) und `"kompakt": true` (kleine Schrift, wenig Abstand, für dichte Tabellen der Lehrkraft) |
+| `table` | `headers`, `rows` (Liste von Zeilen); optional `"breiten": [3, 1, 4]` (Verhältnis der Spaltenbreiten, eine positive Zahl je Spalte, sonst gleich breit) und `"kompakt": true` (kleine Schrift, wenig Abstand, für dichte Tabellen der Lehrkraft), `"zwischenzeilen": [0, 4]` (Zeilen, ab 0 gezählt, deren erste Zelle als graue Überschrift über alle Spalten geht und bei der nächsten Zeile bleibt), `unterzeile` (kleiner Text darunter, z. B. die Quelle). Eine Zelle, die eine Liste von Texten ist, wird eine Aufzählung |
 | `fill_table` | `headers`, `blank_rows` oder `rows` (eine leere Liste ist eine leere Zeile), `row_height_pt` |
 | `cards` | `items`: Liste aus `title` und `text`, z. B. für das Einordnen des Exit-Tickets |
 | `phase_header` | `name`, `minutes` |

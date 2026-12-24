@@ -89,7 +89,7 @@
               "id": "AT.LP23.SEK1.M.AB.VARIABLEN.K1.01",
               "stufe": "K1",
               "ordinal": 0,
-              "text": "Aufstellen einfacher Terme bzw. Gleichungen zu vorgegebenen Texten; Formulieren von Textenzu vorgegebenen einfachen Termen bzw. Gleichungen;",
+              "text": "Aufstellen einfacher Terme bzw. Gleichungen zu vorgegebenen Texten; Formulieren von Texten zu vorgegebenen einfachen Termen bzw. Gleichungen;",
               "text_roh": "Aufstellen einfacher Terme bzw. Gleichungen zu vorgegebenen Texten; Formulieren von Texten10 zu vorgegebenen einfachen Termen bzw. Gleichungen;",
               "uebergreifende_themen": [
                 "Sprachliche Bildung und Lesen"
@@ -107,7 +107,7 @@
               "id": "AT.LP23.SEK1.M.AB.VARIABLEN.K1.02",
               "stufe": "K1",
               "ordinal": 1,
-              "text": "Aufstellen einfacher Formeln in der Geometrie und in verschiedenen Sachsituationen(zB Zusammenhang Preis – Warenmenge).",
+              "text": "Aufstellen einfacher Formeln in der Geometrie und in verschiedenen Sachsituationen (zB Zusammenhang Preis – Warenmenge).",
               "verbindlich": true,
               "art": "praezisierung",
               "kompetenz_id": "AT.LP23.SEK1.M.VARIABLEN.K1.01",
@@ -737,7 +737,7 @@
               "id": "AT.LP23.SEK1.M.AB.VARIABLEN.K3.20",
               "stufe": "K3",
               "ordinal": 2,
-              "text": "vertiefendes Bearbeiten von Aufgaben zur Prozentrechnung in ein- und mehrstufigen Situationen, insbesondere unter Verwendung von Änderungsfaktoren(zB Erhöhen von ⟦ABB:hauptdokument.img43is.png⟧ um 20 % und Verringern des neuen Wertes um 5 % ergibt ⟦ABB:hauptdokument.img44is.png⟧);",
+              "text": "vertiefendes Bearbeiten von Aufgaben zur Prozentrechnung in ein- und mehrstufigen Situationen, insbesondere unter Verwendung von Änderungsfaktoren (zB Erhöhen von ⟦ABB:hauptdokument.img43is.png⟧ um 20 % und Verringern des neuen Wertes um 5 % ergibt ⟦ABB:hauptdokument.img44is.png⟧);",
               "verbindlich": true,
               "art": "praezisierung",
               "kompetenz_id": "AT.LP23.SEK1.M.VARIABLEN.K3.04",

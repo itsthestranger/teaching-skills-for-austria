@@ -21,7 +21,10 @@ Regelungen und die Sonderformen der AHS sind hier nicht erfasst.
 | AHS-Unterstufe **ab 1. 9. 2027** (BGBl. II Nr. 323/2026): gleiche Anzahl in Deutsch, Mathematik und Erster Lebender Fremdsprache (Zweite: zwei bis vier), aber feste Dauer von 50 Minuten je Schularbeit; nur in Deutsch in der 4. Klasse 50 bis 100 Minuten, höchstens eine davon mit 100 | Lehrplan AHS idF ab 1. 9. 2027 (NOR40281732), 5. Teil, Z 4 lit. a |
 | Mindestens zwei Aufgaben mit voneinander unabhängigen Lösungen; Ausnahme aus wichtigen fachlichen Gründen, vor allem in Deutsch und in Fremdsprachen nach dem Anfangsunterricht | § 7 Abs. 4 |
 | Stoffgebiete mindestens eine Woche vorher bekannt geben (in Deutsch und Fremdsprachen nur, wenn besondere Arbeitsformen oder Stoffkenntnisse nötig sind); neuer Stoff aus den letzten beiden Stunden davor ist ausgeschlossen | § 7 Abs. 5 |
-| Termine legt die Lehrkraft früh im Semester mit Zustimmung der Schulleitung fest | § 7 Abs. 6, 7 |
+| Termine legt die Lehrkraft mit Zustimmung der Schulleitung fest: im 1. Semester bis vier, im 2. Semester bis zwei Wochen nach Semesterbeginn | § 7 Abs. 6 |
+| **Nicht am ersten Tag nach** mindestens drei schulfreien Tagen hintereinander (auch nach einem verlängerten Wochenende) oder nach einer mehrtägigen Schulveranstaltung oder schulbezogenen Veranstaltung; Ausnahme nur aus besonderen Gründen durch die Schulleitung | § 7 Abs. 7 lit. a |
+| Für die Klasse höchstens **eine Schularbeit am Tag und zwei in der Woche**, keine ab der 5. Unterrichtsstunde | § 7 Abs. 7 lit. b |
+| Korrigiert und beurteilt innerhalb einer Woche zurückgeben | § 7 Abs. 10 |
 | Mittelschule und AHS-Unterstufe: Wörterbücher sind in Deutsch zu ermöglichen, in der Fremdsprache nach Maßgabe der Aufgabenstellung | Lehrplan MS und Lehrplan AHS, je 8. Teil |
 
 ## Test (schriftliche Überprüfung)
@@ -34,6 +37,8 @@ Eine beurteilte „Lernzielkontrolle“ ist keine eigene Form; für sie gilt das
 | Ein in sich abgeschlossenes, kleineres Stoffgebiet | § 8 Abs. 1 |
 | **Unzulässig** in Fächern mit mehr als einer Schularbeit je Semester; an der AHS in allen Schularbeitsfächern | § 8 Abs. 13 |
 | Spätestens zwei Unterrichtstage vorher bekannt geben; nicht am selben Tag wie eine Schularbeit oder ein anderer Test | § 8 Abs. 2, 7 |
+| Nicht am ersten Tag nach mindestens drei schulfreien Tagen hintereinander oder nach einer mehrtägigen Schulveranstaltung | § 8 Abs. 6 |
+| Korrigiert und beurteilt innerhalb einer Woche zurückgeben | § 8 Abs. 10 |
 
 Folge: In Deutsch und Mathematik ab der 4. Schulstufe ist ein Test meist unzulässig. Möglich sind dort die
 Schularbeit und der unbeurteilte Lernstand. An der AHS gilt das ausnahmslos und auch für die Lebende Fremdsprache.

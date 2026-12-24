@@ -160,17 +160,18 @@ def _autonome_tage(code: str, jahr: int, art: str, angegeben: bool) -> str:
             "Bildungsdirektion festlegen.")
 
 
-def kalender(land, schuljahr, schulart, *, semesterferien=None, frei=(), ab=None) -> dict:
+def kalender(land, schuljahr, schulart, *, semesterferien=None, frei=(), ab=None, bis=None) -> dict:
     """Calendar of one school year. All dates in the result are ISO strings.
 
     `semesterferien`: Monday on which the break starts, if the teacher knows it. `frei`: list of
-    {"von", "bis" (optional), "name"}. `ab`: the plan starts on this day; earlier days are dropped.
+    {"von", "bis" (optional), "name"}. `ab`, `bis`: the plan starts or ends on this day; days outside, and
+    hints that only concern them, are dropped.
 
     `beginn` is always the start of the school year, `ende` the last school day, `ab` the first
     school day in `wochen`. `nr` counts the weeks that have school days, from the start of the
     school year, also when `ab` is given. `ferien` ends with the summer holidays.
     """
-    code, jahr = land_code(land), _erstes_jahr(schuljahr)
+    code, jahr, planende = land_code(land), _erstes_jahr(schuljahr), bis
     art = {"volksschule": "vs", "mittelschule": "ms", "ahs-unterstufe": "ahs"}.get(
         str(schulart).strip().lower(), str(schulart).strip().lower())
     _soll(art in SCHULARTEN, f"Unbekannte Schulart „{schulart}“. Möglich sind: vs, ms, ahs.")
@@ -179,7 +180,9 @@ def kalender(land, schuljahr, schulart, *, semesterferien=None, frei=(), ab=None
     beginn = _montag(jahr, 9, 1 if l["frueh"] else 2)
     sommer = _samstag_ab(date(jahr + 1, 6, 28) if l["frueh"] else date(jahr + 1, 7, 5))
     sommer_ende = _montag(jahr + 1, 9, 1 if l["frueh"] else 2) - TAG
-    sem, sem_name, sem_grund, hinweise = _semesterferien(code, jahr, art, semesterferien)
+    sem, sem_name, sem_grund, sem_hinweise = _semesterferien(code, jahr, art, semesterferien)
+    # (last day the hint is about, or None if it always applies; text)
+    hinweise: list[tuple[date | None, str]] = [(sem, h) for h in sem_hinweise]
     ostern = ostersonntag(jahr + 1)
 
     # free days; the first name given to a day stays
@@ -218,27 +221,29 @@ def kalender(land, schuljahr, schulart, *, semesterferien=None, frei=(), ab=None
     landestage = [(date(jahr if m > 8 else jahr + 1, m, t), name) for m, t, name in l["tage"]]
     offen = [_d(t) for t, _ in landestage if t.weekday() < 5 and t not in freie]
     if art == "ahs" and offen:
-        hinweise.append(f"{' und '.join(offen)}: Hier wie an den Pflichtschulen in {l['name']} als frei gezählt. Das "
-                        "Schulzeitgesetz nennt für die AHS den Festtag des Landespatrons, aber kein Datum. Bitte prüfen.")
+        hinweise.append((max(t for t, _ in landestage), f"{' und '.join(offen)}: Hier wie an den Pflichtschulen in {l['name']} als frei gezählt. Das "
+                        "Schulzeitgesetz nennt für die AHS den Festtag des Landespatrons, aber kein Datum. Bitte prüfen."))
     for t, name in landestage:
         frei_am(name, t)
     if pflichtschule and code == "St":
         bruecken = (himmelfahrt + TAG, fronleichnam + TAG)
         frei_am("Freitag nach Christi Himmelfahrt", bruecken[0])
         frei_am("Freitag nach Fronleichnam", bruecken[1])
-        hinweise.append(f"Die Freitage {_d(bruecken[0], False)} und {_d(bruecken[1])} sind nach dem Landesgesetz frei; "
-                        "die Bildungsdirektion kann stattdessen zwei andere Tage festlegen.")
+        hinweise.append((bruecken[1], f"Die Freitage {_d(bruecken[0], False)} und {_d(bruecken[1])} sind nach dem Landesgesetz frei; "
+                        "die Bildungsdirektion kann stattdessen zwei andere Tage festlegen."))
     if montag_23 and weihnacht_von.day == 24:
-        hinweise.append(f"Montag, {_d(date(jahr, 12, 23))}: in Oberösterreich nur frei, wenn die Bildungsdirektion das "
-                        "verordnet. Hier als Schultag gezählt.")
+        hinweise.append((date(jahr, 12, 23), f"Montag, {_d(date(jahr, 12, 23))}: in Oberösterreich nur frei, wenn die Bildungsdirektion das "
+                        "verordnet. Hier als Schultag gezählt."))
     if freitag_7 and weihnacht_bis.day == 6:
-        hinweise.append(f"Freitag, {_d(date(jahr + 1, 1, 7))}: Er kann für einzelne Schulen frei sein. Hier als Schultag "
-                        "gezählt.")
+        hinweise.append((date(jahr + 1, 1, 7), f"Freitag, {_d(date(jahr + 1, 1, 7))}: Er kann für einzelne Schulen frei sein. Hier als Schultag "
+                        "gezählt."))
 
     _soll(isinstance(frei, (list, tuple)), "„frei“ muss eine Liste sein.")
     ende_schuljahr = sommer - TAG
     for e in frei:
         _soll(isinstance(e, dict) and "von" in e, "Jeder Eintrag in „frei“ braucht „von“, „name“ und bei Bedarf „bis“.")
+        fremd = sorted(set(map(str, e)) - {"von", "bis", "name"})
+        _soll(not fremd, f"„frei“ kennt nur „von“, „bis“ und „name“, nicht: {', '.join(fremd)}.")
         name = str(e.get("name") or "Schulfrei").strip()
         von = _iso(e["von"], name)
         bis = _iso(e["bis"], name) if e.get("bis") else von
@@ -247,7 +252,7 @@ def kalender(land, schuljahr, schulart, *, semesterferien=None, frei=(), ab=None
               f"{name}: {_d(von)}" + (f" bis {_d(bis)}" if bis != von else "") + " liegt nicht im Unterrichtsjahr "
               f"({_d(beginn)} bis {_d(ende_schuljahr)}).")
         if all(t in freie or t.weekday() > 4 for t in _tage(von, bis)):
-            hinweise.append(f"{name} ({_d(von)}) fällt auf ohnehin schulfreie Tage und ändert nichts.")
+            hinweise.append((None, f"{name} ({_d(von)}) fällt auf ohnehin schulfreie Tage und ändert nichts."))
         frei_am(name, *_tage(von, bis))
         ferien.append((name, von, bis, "lehrkraft"))
 
@@ -256,25 +261,30 @@ def kalender(land, schuljahr, schulart, *, semesterferien=None, frei=(), ab=None
         start = _iso(ab, "Beginn der Planung")
         _soll(beginn <= start <= ende_schuljahr, f"Beginn der Planung: Der {_d(start)} liegt nicht im Unterrichtsjahr "
                                                  f"({_d(beginn)} bis {_d(ende_schuljahr)}).")
+    schluss = ende_schuljahr
+    if planende is not None:
+        schluss = _iso(planende, "Ende der Planung")
+        _soll(start <= schluss <= ende_schuljahr, f"Ende der Planung: Der {_d(schluss)} liegt nicht zwischen dem {_d(start)} "
+                                                  f"und dem {_d(ende_schuljahr)}.")
     wochen, nr, montag = [], 0, beginn
     while montag < sommer:
         werktage = [montag + i * TAG for i in range(5)]
         if any(t not in freie for t in werktage):
             nr += 1
-            schultage = [t.isoformat() for t in werktage if t not in freie and t >= start]
+            schultage = [t.isoformat() for t in werktage if t not in freie and start <= t <= schluss]
             if schultage:
                 wochen.append({"nr": nr, "montag": montag.isoformat(), "schultage": schultage,
                                "frei": [{"datum": t.isoformat(), "name": freie[t]} for t in werktage
-                                        if t in freie and t >= start],
+                                        if t in freie and start <= t <= schluss],
                                "semester": 1 if montag < sem else 2})
         montag += 7 * TAG
     _soll(wochen, "In diesem Zeitraum gibt es keinen Schultag.")
 
     if jahr > 2027:
-        hinweise.append("Das Schulzeitgesetz kann sich bis zu diesem Schuljahr noch ändern.")
-    hinweise.append(_autonome_tage(code, jahr, art, bool(frei)))
-    hinweise.append(f"Aus dem Gesetz berechnet (Stand {_d(date.fromisoformat(STAND))}). Bitte alle Termine mit dem Kalender "
-                    "der Schule vergleichen.")
+        hinweise.append((None, "Das Schulzeitgesetz kann sich bis zu diesem Schuljahr noch ändern."))
+    hinweise.append((None, _autonome_tage(code, jahr, art, bool(frei))))
+    hinweise.append((None, f"Aus dem Gesetz berechnet (Stand {_d(date.fromisoformat(STAND))}). Bitte alle Termine mit dem Kalender "
+                    "der Schule vergleichen."))
     ferien.append(("Hauptferien", sommer, sommer_ende, "gesetz"))
     ferien.sort(key=lambda f: (f[1], f[2]))
     return {
@@ -282,8 +292,8 @@ def kalender(land, schuljahr, schulart, *, semesterferien=None, frei=(), ab=None
         "beginn": beginn.isoformat(), "ab": wochen[0]["schultage"][0], "ende": wochen[-1]["schultage"][-1],
         "semester2": (sem + 7 * TAG).isoformat(), "wochen": wochen,
         "ferien": [{"name": n, "von": v.isoformat(), "bis": b.isoformat(), "grundlage": g}
-                   for n, v, b, g in ferien if b >= start],
-        "hinweise": hinweise, "stand": STAND,
+                   for n, v, b, g in ferien if b >= start and (planende is None or v <= schluss)],
+        "hinweise": [h for d, h in hinweise if d is None or start <= d <= schluss], "stand": STAND,
     }
 
 
@@ -320,6 +330,7 @@ def main(argv=None) -> int:
     ap.add_argument("--frei", nargs=2, action="append", default=[], metavar=("TAG", "NAME"),
                     help="ein Tag oder VON..BIS, mehrfach möglich")
     ap.add_argument("--ab", help="Planung beginnt an diesem Tag")
+    ap.add_argument("--bis", help="Planung endet an diesem Tag")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     frei = []
@@ -327,7 +338,7 @@ def main(argv=None) -> int:
         von, _, bis = tag.partition("..")
         frei.append({"von": von, "name": name, **({"bis": bis} if bis else {})})
     try:
-        k = kalender(a.land, a.schuljahr, a.schulart, semesterferien=a.semesterferien, frei=frei, ab=a.ab)
+        k = kalender(a.land, a.schuljahr, a.schulart, semesterferien=a.semesterferien, frei=frei, ab=a.ab, bis=a.bis)
     except AuftragFehler as e:
         print(f"Fehler: {e}", file=sys.stderr)
         return 2

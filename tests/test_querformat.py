@@ -117,3 +117,73 @@ def test_format_is_set_per_document(tmp_path):
         found.append('w:orient="landscape"' in
                      zipfile.ZipFile(path).read("word/document.xml").decode())
     assert found == [True, False]
+
+
+# --- lists in cells, heading rows, page numbers -------------------------------
+
+LISTS = [["**Zahlen**"], ["7. 9.", ["Teiler", "Brüche ⟦3/4⟧"], "x"], ["**Figuren**"], ["9. 11.", "4", []]]
+
+
+def texts(tr):
+    return ["".join(t.text or "" for t in p.iter(qn("w:t"))) for p in tr.iter(qn("w:p"))]
+
+
+def kept(tr):
+    return all(p.pPr is not None and p.pPr.find(qn("w:keepNext")) is not None
+               for p in tr.iter(qn("w:p")))
+
+
+def test_list_cells_are_word_bullets(tmp_path):
+    cell = docx(tmp_path, source(rows=LISTS, kompakt=True, zwischenzeilen=[0, 2])).tables[0].rows[2].cells[1]
+    assert [p.style.name for p in cell.paragraphs] == ["List Bullet"] * 2
+    assert cell.paragraphs[0].text == "Teiler" and "•" not in "".join(texts(cell._tc))
+    html = H.render(source(rows=LISTS, kompakt=True, zwischenzeilen=[0, 2]))
+    assert "<ul class=\"zelle\"><li>Teiler</li><li>Brüche" in html and "<td></td>" in html
+
+
+def test_heading_rows_span_the_table_and_stay_with_the_next_row(tmp_path):
+    for extra in ({}, {"breiten": [3, 1, 4], "kompakt": True}):
+        data = source(rows=LISTS, zwischenzeilen=[0, 2], **extra)
+        table = docx(tmp_path, data).tables[0]
+        trs = table._tbl.tr_lst
+        grid, rows = widths(table)
+        for i in (1, 3):
+            assert len(trs[i].tc_lst) == 1 and trs[i].tc_lst[0].tcPr.gridSpan.val == 3
+            assert rows[i] == [sum(grid)] and kept(trs[i])
+        assert kept(trs[0]) and not kept(trs[2]) and not kept(trs[4])
+        assert H.render(data).count('<tr class="zwischen"><td colspan="3"><strong>') == 2 or \
+            H.render(data).count('<tr class="zwischen"><td colspan="3"><b>') == 2
+
+
+@pytest.mark.parametrize("bad", [[9], ["a"], 7, [True], [[1]]])
+def test_wrong_heading_rows_are_ignored_with_a_warning(tmp_path, capsys, bad):
+    table = docx(tmp_path, source(zwischenzeilen=bad)).tables[0]
+    assert all(len(tr.tc_lst) == 3 for tr in table._tbl.tr_lst)
+    assert "`zwischenzeilen`" in capsys.readouterr().err
+
+
+def test_text_lost_in_a_heading_row_is_reported(tmp_path, capsys):
+    docx(tmp_path, source(zwischenzeilen=[0]))
+    assert "only its first cell is printed" in capsys.readouterr().err
+
+
+def test_heading_keeps_the_header_and_two_rows(tmp_path):
+    trs = docx(tmp_path, source(breiten=[3, 1, 4])).tables[0]._tbl.tr_lst
+    assert [kept(tr) for tr in trs] == [True, True, False]
+
+
+def test_landscape_pages_are_numbered_and_the_file_has_its_title(tmp_path):
+    doc = docx(tmp_path, source("quer"))
+    footer = doc.sections[0].footer._element
+    assert [f.get(qn("w:instr")) for f in footer.iter(qn("w:fldSimple"))] == ["PAGE", "NUMPAGES"]
+    assert doc.core_properties.title == "Jahresplanung" and doc.core_properties.author == ""
+    assert "KI-generierter Entwurf" in doc.paragraphs[-1].text
+    assert "counter(pages)" in H.render(source("quer"))
+    assert docx(tmp_path, source()).sections[0].footer.is_linked_to_previous
+
+
+def test_line_below_a_table(tmp_path):
+    doc = docx(tmp_path, source(unterzeile="Quelle: RIS"))
+    line = next(p for p in doc.paragraphs if p.text == "Quelle: RIS")
+    assert line.runs[0].font.size.pt == 8
+    assert '<p class="unterzeile">Quelle: RIS</p>' in H.render(source(unterzeile="Quelle: RIS"))

@@ -1024,6 +1024,31 @@ def table_shares(blk: dict, ncols: int) -> list[float] | None:
     return [v / sum(values) for v in values]
 
 
+def cell_items(cell) -> list[str] | None:
+    """The entries of a table cell written as a list, or None for an ordinary cell."""
+    return [str(c) for c in cell if str(c).strip()] if isinstance(cell, list) else None
+
+
+def cell_blank(cell) -> bool:
+    return not (cell_items(cell) if isinstance(cell, list) else str(cell).strip())
+
+
+def table_zwischenzeilen(blk: dict, rows: list) -> set[int]:
+    """Rows printed as one shaded cell over the full width (`zwischenzeilen`, counted from 0).
+    Only the first cell is printed there; anything that would be lost is reported."""
+    raw = blk.get("zwischenzeilen") or []
+    raw = raw if isinstance(raw, list) else [raw]
+    good = {i for i in raw if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(rows)}
+    if len(good) != len(raw):
+        print(f"warning: table: `zwischenzeilen` needs different row numbers from 0 to {len(rows) - 1}, "
+              f"got {raw!r}; the others are ignored", file=sys.stderr)
+    for i in sorted(good):
+        if any(not cell_blank(c) for c in rows[i][1:]):
+            print(f"warning: table: row {i} is a Zwischenzeile; only its first cell is printed",
+                  file=sys.stderr)
+    return good
+
+
 def table_row_height(blk: dict, theme: Theme, *, full_blank: bool) -> float:
     """Minimum height (pt) for a table row containing empty writing-space cells.
     An explicit empty_row_height_pt / row_height_pt wins (floored at the 40pt

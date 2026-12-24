@@ -244,3 +244,19 @@ def test_hint_on_school_days_off_depends_on_what_the_teacher_gave():
     assert "Schulautonome freie Tage sind nicht enthalten" in text
     given = sk.kalender("W", "2027/28", "ms", frei=[{"von": "2027-10-25", "name": "schulautonom frei"}])
     assert "nur enthalten, soweit angegeben" in " ".join(given["hinweise"])
+
+
+def test_plan_can_end_early_and_drops_hints_outside_the_period():
+    ganz = sk.kalender("St", "2027/28", "ms")
+    k = sk.kalender("St", "2027/28", "ms", bis="2028-02-11")
+    assert k["ende"] == "2028-02-11" and k["wochen"][-1]["semester"] == 1 and k["semester2"] == ganz["semester2"]
+    assert [f["name"] for f in k["ferien"]] == ["Herbstferien mit Feiertagen", "Weihnachtsferien"]
+    assert any("Fronleichnam" in h or "Die Freitage" in h for h in ganz["hinweise"])
+    assert not any("Die Freitage" in h or "Semesterferien" in h for h in k["hinweise"])
+    ab = sk.kalender("S", "2026/27", "ahs", ab="2027-01-11")
+    assert not any("24. 9." in h.replace("\u00a0", " ") for h in ab["hinweise"])
+    for bis in ("2027-09-01", "2028-08-01"):
+        with pytest.raises(AuftragFehler, match="liegt nicht zwischen"):
+            sk.kalender("St", "2027/28", "ms", bis=bis)
+    with pytest.raises(AuftragFehler, match="nicht: ende"):
+        sk.kalender("St", "2027/28", "ms", frei=[{"von": "2028-05-15", "ende": "2028-05-19"}])

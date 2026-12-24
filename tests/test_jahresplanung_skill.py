@@ -21,5 +21,6 @@ def test_routing():
 def test_every_field_of_an_order_is_explained():
     program = (ROOT / "plugin/scripts/jahresplan.py").read_text(encoding="utf-8")
     for field in ("ahs_form", "stundenplan", "wochenstunden", "ab", "semesterferien", "frei", "bereits_behandelt",
-                  "schularbeit", "beginn", "notiz", "schule", "klasse_name", "lehrkraft", "anwendungsbereiche"):
+                  "schularbeit", "beginn", "notiz", "schule", "klasse_name", "lehrkraft", "anwendungsbereiche",
+                  "wochen", "bis", "ganzjaehrig", "schularbeiten_bisher", "gz_eigenes_fach"):
         assert f'"{field}"' in program and re.search(rf'[`"]{field}[`"]', TEXT), field

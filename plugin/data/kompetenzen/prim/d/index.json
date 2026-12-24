@@ -68,8 +68,8 @@
       "name": "(Zu-)Hören und Sprechen",
       "kompetenzen": 8,
       "anwendungsitems": 0,
-      "bytes": 32083,
-      "tokens_approx": 8020
+      "bytes": 32084,
+      "tokens_approx": 8021
     },
     {
       "datei": "lesen.json",
@@ -79,7 +79,7 @@
       "name": "Lesen",
       "kompetenzen": 8,
       "anwendungsitems": 0,
-      "bytes": 32365,
+      "bytes": 32366,
       "tokens_approx": 8091
     },
     {
@@ -90,7 +90,7 @@
       "name": "(Recht-)Schreiben und Sprachbetrachtung",
       "kompetenzen": 16,
       "anwendungsitems": 0,
-      "bytes": 40186,
+      "bytes": 40187,
       "tokens_approx": 10046
     },
     {
@@ -101,7 +101,7 @@
       "name": "Verfassen von Texten",
       "kompetenzen": 8,
       "anwendungsitems": 0,
-      "bytes": 31529,
+      "bytes": 31530,
       "tokens_approx": 7882
     },
     {

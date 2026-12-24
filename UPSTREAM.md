@@ -20,7 +20,7 @@ This project is derived from the upstream repository:
 | Render Blocks | Added: `uebergreifende_themen_tag` | Cross-curricular theme tags per Lehrplan 2023 |
 | Render Blocks | Added: `loesung`, `bruchstreifen`, `figur`, `saeulendiagramm`; `number_line` redrawn to exact positions; `⟦3/4⟧` fractions | Answer key and print-quality mathematics, drawn as native vector graphics |
 | Render Blocks | Added: pictures (`bilder`, `menge`, `bildwoerter`, `karten`, `bildszene`, `foto`), practice forms (`zahlenmauer`, `rechendreieck`, `uhr`, `schriftlich`, `wortgitter`, `aufgabengitter`) | Material for primary pupils and German learners |
-| Document options | Added: `format: quer` (landscape), `breiten` and `kompakt` for tables | Wide, dense tables such as a year plan |
+| Document options | Added: `format: quer` (landscape), `breiten`, `kompakt`, `zwischenzeilen`, `unterzeile` and list cells for tables | Wide, dense tables such as a year plan |
 | Skills | Added: `at-uebungsmaterial` | Quick practice sheets without a full lesson plan |
 | Skills | Added: `at-arbeitsblatt-anpassen` | Changes a teacher's own worksheet, in the original Word file where possible |
 | Skills | Added: `at-leistungsfeststellung` | Drafts tests with points and a scoring guide; no grades |

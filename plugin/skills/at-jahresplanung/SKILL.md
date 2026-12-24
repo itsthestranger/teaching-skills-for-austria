@@ -33,67 +33,101 @@ den amtlichen Wortlaut ein. **Du** schlägst Themen, Reihenfolge und Dauer vor.
 ## 2. Klären
 
 Nötig sind **Schulart, Klasse, Fach und Bundesland**. Fehlt eines davon, danach fragen, alles in einer Nachricht. Aus dem
-Gespräch oder dem Ort der Schule Eindeutiges übernehmen. Dabei anbieten, aber nicht darauf warten:
+Gespräch oder dem Ort der Schule Eindeutiges übernehmen. In derselben Nachricht anbieten, aber nicht darauf warten:
 
-- Kapitelfolge des Schulbuchs (Inhaltsverzeichnis abtippen oder fotografieren reicht)
-- Stundenplan oder Wochenstunden, wenn sie von der Stundentafel abweichen
+- Schulbuch oder Fibel mit Kapitelfolge (Inhaltsverzeichnis abtippen oder fotografieren reicht). In Deutsch der 1. Klasse
+  hängt fast alles an der Fibel: dort ausdrücklich danach fragen.
+- **Stundenplan** (Stunden je Wochentag). Nur damit stimmen die Daten auf den Tag; ohne ihn wird je Woche geschätzt.
 - schulautonome Tage, Projektwochen, feste Schularbeitstermine
 
-Ohne Angabe gilt: das nächste Schuljahr, das noch nicht begonnen hat. Will die Lehrkraft den Rest des laufenden Jahres
-planen, `ab` setzen und fragen, was schon behandelt wurde (`bereits_behandelt`). Das gewählte Schuljahr in der Antwort nennen.
+**Schuljahr:** Nennt die Lehrkraft Daten, entscheiden diese. Sonst gilt das nächste Schuljahr, das noch nicht begonnen hat. Will sie
+den Rest des laufenden Jahres, `ab` setzen und fragen, was schon behandelt wurde, wie weit das Buch ist und wie viele
+Schularbeiten schon geschrieben sind. Das gewählte Jahr in der Antwort nennen.
+
+**Was nicht geht, sagen und trotzdem helfen:**
+
+- Vorhanden sind Deutsch, Mathematik, Sachunterricht (Volksschule) und Deutsch, Mathematik, Englisch (Sekundarstufe I). Bei
+  „alles“ diese drei Fächer planen und sagen, dass für die übrigen, auch Englisch und Musik in der Volksschule, der
+  amtliche Text hier fehlt. Kein Dokument aus dem Kopf bauen, das wie eine amtliche Zuordnung aussieht.
+- **„Woche für Woche“:** möglich, mit einem Thema je Woche (`"wochen": 1`). Dazusagen, dass so ein Plan nach
+  dem ersten Ausfall nicht mehr stimmt.
+- **„Was ist laut Lehrplan im September dran?“:** „Der Lehrplan sagt nur, was bis zum Ende der Schulstufe erreicht sein soll.
+  Die Reihenfolge im Jahr ist ein Vorschlag.“
 
 ## 3. Grundlage holen
 
 ```bash
+echo '{"schulart": "vs", "klasse": 3, "fach": "SU", "land": "Tirol", "schuljahr": "2027/28"}' > auftrag.json
 python3 plugin/scripts/jahresplan.py --geruest auftrag.json
 ```
 
-Dafür genügt ein Auftrag ohne `themen`. Ausgegeben werden alle Kompetenzen und Anwendungsbereiche mit Kennung, die verfügbaren
-Stunden je Semester, Ferien und Hinweise. Erst danach Themen festlegen.
+`schuljahr` ist Pflicht, `themen` noch nicht nötig. Ausgegeben werden alle Kompetenzen und Anwendungsbereiche mit Kennung, die verfügbaren
+Stunden je Woche (auch aufsummiert), Ferien und Hinweise. Erst danach Themen festlegen.
+
+Mit Schulbuch zuerst prüfen, ob **jedes Kapitel** in dieser Klasse vorkommt. Findet sich dafür nichts im Gerüst, das der
+Nachbarklasse ausgeben. Gehört der Stoff dorthin, das der Lehrkraft sagen und in die `notiz` schreiben, nicht einer
+unpassenden Kompetenz zuordnen.
 
 ## 4. Auftrag schreiben
 
 ```json
 {"schulart": "ms", "klasse": 2, "fach": "M", "land": "Wien", "schuljahr": "2027/28",
  "stundenplan": {"Mo": 1, "Di": 1, "Do": 1, "Fr": 1},
- "frei": [{"von": "2027-10-25", "name": "schulautonom frei"}],
+ "frei": [{"von": "2027-10-25", "name": "schulautonom frei"},
+          {"von": "2028-05-15", "bis": "2028-05-19", "name": "Projektwoche"}],
+ "ganzjaehrig": [{"titel": "Kopfrechnen", "inhalte": ["zu Beginn der Stunde, etwa fünf Minuten"]}],
  "themen": [
-   {"titel": "Wiederholung: Rechnen mit Dezimalzahlen", "art": "wiederholung", "stunden": 6,
-    "inhalte": ["Grundrechnungsarten", "Umfang und Fläche"]},
-   {"titel": "Teilbarkeit", "stunden": 12, "kompetenzen": ["K1"],
-    "anwendungsbereiche": ["A1", "A2"], "inhalte": ["Teiler und Vielfache", "Teilbarkeitsregeln"],
-    "schularbeit": true}
+   {"titel": "Dezimalzahlen", "art": "wiederholung", "wochen": 2, "inhalte": ["Grundrechnungsarten", "Umfang und Fläche"]},
+   {"titel": "Teilbarkeit", "wochen": 3, "kompetenzen": ["K1"], "anwendungsbereiche": ["A1", "A2"],
+    "inhalte": ["Teiler und Vielfache", "Teilbarkeitsregeln"], "schularbeit": true},
+   {"art": "reserve"}
  ]}
 ```
 
 - `schulart`: `vs`, `ms` oder `ahs`; `klasse` 1 bis 4; `fach`: `D`, `M`, `SU` (nur Volksschule), `E` (nur Sekundarstufe I).
-- **Stunden:** `stundenplan` (Stunden je Wochentag) rechnet genau. Kennt man ihn nicht, `wochenstunden` angeben oder weglassen;
-  dann gilt die Stundentafel, und im Plan steht, dass das angenommen ist. Bei der AHS fragt das Programm, wo nötig, nach
-  `ahs_form` (`gymnasium`, `realgymnasium`, `wirtschaftskundlich`).
+- **Stunden im Jahr:** `stundenplan` rechnet auf den Tag genau. Sonst `wochenstunden` angeben oder weglassen; dann gilt die
+  Stundentafel, und im Plan steht, dass das angenommen ist. Bei der AHS fragt das Programm, wo nötig, nach `ahs_form`
+  (`gymnasium`, `realgymnasium`, `wirtschaftskundlich`).
+- **Dauer eines Themas:** `wochen` (endet am Wochenende, meist die bessere Wahl) **oder** `stunden`.
 - **Kennungen:** die kurzen aus dem Gerüst (`K1`, `A1`) oder die vollen. In Mathematik der Sekundarstufe bringt ein
   Anwendungsbereich seine Kompetenz selbst mit.
-- `art`: `thema` (Vorgabe), `wiederholung` oder `reserve` (ohne Kompetenzen).
-- `schularbeit`: `true` legt sie in die letzte Woche des Themas, `{"datum": "2027-11-24"}` auf einen festen Tag. Die Stunde dafür
-  zählt zu den `stunden` des Themas.
+- `art`: `thema` (Vorgabe), `wiederholung` oder `reserve` (ohne Kompetenzen). Nur Themen bekommen eine Nummer, damit sie zu den
+  Kapiteln des Buchs passen kann. `{"art": "reserve"}` am Schluss nimmt alle Stunden, die übrig sind.
+- `ganzjaehrig`: Stränge, die das ganze Jahr mitlaufen (Lesezeit, Sprechen, Rechtschreiben, Kopfrechnen), auch mit
+  `kompetenzen` und `anwendungsbereiche`. Ihre Zeit steckt in den Stunden der Themen.
+- `schularbeit`: `true` legt sie in die letzte dafür geeignete Woche des Themas, `{"datum": "2027-11-24"}` auf einen festen Tag
+  innerhalb des Themas. Die Stunde dafür zählt zum Thema; Rückgabe und Verbesserung in das nächste Thema einrechnen.
 - `beginn` (Datum) nur für Themen mit festem Start; freie Stunden davor erscheinen als nicht verplant. `notiz` ist ein kurzer Hinweis.
-- Termine: `frei` (Liste mit `von`, `bis`, `name`), `semesterferien` (Montag, wenn die Schule einen anderen Termin hat),
-  `ab` und `bereits_behandelt` für Pläne, die mitten im Jahr beginnen.
+- **Freie Tage** `frei`: Eine Projektwoche gehört hierher, wenn der Fachunterricht entfällt. Wird darin am Fach gearbeitet, ist
+  sie ein Thema mit `beginn`. Ist das unklar, `frei` nehmen und nachfragen. `semesterferien` (Montag), wenn die Schule einen anderen
+  Termin hat.
+- **Teil des Jahres:** `ab`, `bis` (Semesterplan), `schularbeiten_bisher` und `bereits_behandelt`, z. B. `["K1", "K3"]`. Das nimmt eine
+  Kompetenz nur aus der Lückenliste. Fertigkeiten wie Hören oder Lesen laufen trotzdem weiter und gehören wieder in den Plan.
+- Mittelschule, Mathematik 3. und 4. Klasse: Geometrisches Zeichnen ist in der Regel in Mathematik enthalten.
+  `"gz_eigenes_fach": true` nur, wenn die Lehrkraft sagt, dass es ein eigenes Fach ist.
 - Auf dem Blatt, wenn die Lehrkraft sie nennt: `schule`, `klasse_name`, `lehrkraft`.
 
 **Gute Themenblöcke:**
 
 - **Reihenfolge begründen können:** Was braucht ein Thema an Vorwissen? In Mathematik steht das Voraussetzende davor. Mit
   Schulbuch gilt dessen Reihenfolge; Kapitel zuordnen, nicht umstellen, und Abweichungen nennen.
-- **Bereiche verteilen:** In Deutsch und Englisch kommen Hören, Sprechen, Lesen und Schreiben das ganze Jahr vor. Ein Thema
-  bekommt trotzdem nur die zwei bis vier Kompetenzen, an denen es wirklich arbeitet, nicht alle.
+- **Bereiche verteilen:** In Deutsch und Englisch laufen Hören, Sprechen, Lesen und Schreiben das ganze Jahr. Dauerhaftes kommt
+  in `ganzjaehrig`; ein Thema bekommt nur die zwei bis vier Kompetenzen, die es wirklich zum Schwerpunkt macht. In
+  Deutsch der Sekundarstufe steht Sprachreflexion nur bei den Anwendungsbereichen: Grammatik und Rechtschreiben über
+  mehrere Themen verteilen oder als Strang führen, nicht in ein einziges Thema drängen.
+- **Wunschthemen** („Wald“) übernehmen, auch wenn keine Kompetenz genau passt; die nächstliegende nur zuordnen, wenn das Thema
+  daran arbeitet, und der Lehrkraft sagen, wie eng der Bezug ist.
 - **Jede Kompetenz zuordnen, aber ehrlich:** nur dort, wo der Inhalt sie trägt. Passt eine nirgends, ein Thema dafür
   ergänzen oder die Lücke der Lehrkraft nennen. Nie anhängen, nur damit die Übersicht voll ist.
-- **Luft lassen:** ein Block Wiederholung zu Beginn, Zeit vor und nach jeder Schularbeit und etwa ein Zehntel der Stunden als
-  Reserve. Das ist eine Faustregel dieses Projekts, keine Vorschrift.
+- **Luft lassen:** ein Block Wiederholung zu Beginn, Zeit nach jeder Schularbeit und möglichst etwa ein Zehntel der Stunden als
+  Reserve, zum Teil am Schluss. Das ist eine Faustregel dieses Projekts, keine Vorschrift.
 - **Inhalte konkret:** drei bis fünf kurze Stichwörter je Thema, die eine Kollegin sofort versteht.
 - **Jahreszeit und Feste** nur nutzen, wo sie passen (Sachunterricht, Englisch), und als eigenen Vorschlag behandeln.
-- **Schularbeiten** auf beide Semester verteilen, nicht in die ersten Wochen und nicht direkt nach Ferien. Anzahl nach
+- **Schularbeiten** auf beide Semester verteilen, nicht in die ersten Wochen. Nennt die Lehrkraft keine Anzahl, die kleinste
+  erlaubte nehmen und das sagen. Anzahl und gesperrte Tage stehen in
   `plugin/skills/at-leistungsfeststellung/references/recht.md`; den Termin legt die Lehrkraft fest.
+- **Geht ein Wunschtermin nicht** (schulfrei, gesperrt nach freien Tagen), keinen anderen Tag bestimmen: `true` setzen, den Wunsch
+  in die `notiz` schreiben und die nächsten möglichen Tage, die das Programm nennt, zur Wahl geben.
 
 ## 5. Erzeugen und prüfen
 
@@ -102,7 +136,8 @@ python3 plugin/scripts/jahresplan.py auftrag.json -o jahresplan.json
 python3 plugin/skills/at-unterrichtsplanung/scripts/render_documents.py jahresplan.json --format docx --outdir <ausgabeordner> --prefix mathematik_2_
 ```
 
-Lehnt das Programm ab, nennt es den Grund. Hinweise beheben, wenn es am Vorschlag liegt (fehlende Kompetenz, zu viele
+Das Programm gibt zuerst eine kurze Tabelle mit Themen, Wochen und Schularbeiten aus: **vor** dem Rendern ansehen und
+Themen verschieben, bis Dauer und Termine passen. Lehnt es ab, nennt es den Grund. Hinweise beheben, wenn es am Vorschlag liegt (fehlende Kompetenz, zu viele
 Stunden); sonst der Lehrkraft nennen. Dann selbst durchsehen:
 
 1. **Jede Zuordnung:** Arbeitet dieses Thema wirklich an dieser Kompetenz? Zweifelhafte entfernen.
@@ -114,8 +149,8 @@ Stunden); sonst der Lehrkraft nennen. Dann selbst durchsehen:
 
 Kurz: die Word-Datei, dann
 
-- was angenommen wurde: Schuljahr, Wochenstunden, Reihenfolge ohne Schulbuch;
+- was angenommen wurde: Schuljahr, Wochenstunden, Anzahl der Schularbeiten, Reihenfolge ohne Schulbuch;
 - was **zu prüfen** ist: Ferien und freie Tage mit dem Kalender der Schule vergleichen, vor allem die Semesterferien;
-- offene Lücken bei Kompetenzen oder verbindlichen Inhalten;
+- offene Lücken bei Kompetenzen oder verbindlichen Inhalten und Buchkapitel, die in eine andere Klasse gehören;
 - wie es weitergeht: Themen lassen sich in Word ändern; Dauer und Reihenfolge besser hier, dann rechnen sich alle Zeiträume neu.
   Zu jedem Thema kann eine Einheit geplant werden (at-unterrichtsplanung).
