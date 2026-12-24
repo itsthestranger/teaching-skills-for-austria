@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "dataset_version": "fixtur-1",
+    "band": "SEK1",
+    "fach": {
+      "code": "D",
+      "name": "Fixturfach D"
+    },
+    "uebergreifende_themen_fach": [
+      "Sprachliche Bildung"
+    ],
+    "differenzierungs_achse": {
+      "typ": "lehrplan_generisch",
+      "niveaus": [
+        "grundlegend",
+        "erweitert",
+        "vertiefend"
+      ]
+    },
+    "anwendungsbereiche_status": "optional_sektion",
+    "anwendungsbereiche_bindung": "bereich",
+    "bildungsstandard_bezug": "verordnet",
+    "lehrstoff_quelle": "aus_anwendungsbereichen",
+    "provenienz": {
+      "quelle": "RIS Bundesrecht konsolidiert",
+      "kurztitel": "Fixtur-Lehrplan AHS",
+      "nor": "NOR00000027",
+      "kundmachung": "BGBl. II Nr. 0/2026 (Fixtur, keine echte Quelle)",
+      "anlage": "Anl. 1",
+      "teil": "FIXTUR TEIL",
+      "stand": "2026-01-01"
+    },
+    "anwendungsbereiche_bloecke": {
+      "GAMMA.K1": {
+        "bindung": "bereich",
+        "bereich_name": "Gamma-Bereich",
+        "bereich_slug": "GAMMA",
+        "items": [
+          {
+            "id": "AT.AHS27.SEK1.D.AB.GAMMA.K1.01",
+            "bereich_nummer": null,
+            "bereich_name": "Gamma-Bereich",
+            "stufe": "K1",
+            "ordinal": 0,
+            "text": "gemeinsamer Blockinhalt für die 1. Klasse.",
+            "verbindlich": true,
+            "art": "praezisierung",
+            "kompetenz_id": null,
+            "wiederholung_von": []
+          }
+        ]
+      }
+    },
+    "geltung": {
+      "schulart": "ahs",
+      "ab": "2027-09-01",
+      "fundstelle": "Fixtur, keine echte Quelle"
+    }
+  },
+  "kompetenzbereiche": [
+    {
+      "nummer": null,
+      "slug": "GAMMA",
+      "name": "Gamma-Bereich",
+      "kompetenzen": [
+        {
+          "id": "AT.AHS27.SEK1.D.GAMMA.K1.01",
+          "bereich_nummer": null,
+          "bereich_name": "Gamma-Bereich",
+          "stufe": "K1",
+          "ordinal": 0,
+          "stammsatz": "Die Schülerinnen und Schüler können",
+          "text": "gamma eins verstehen.",
+          "vorlaeufer": [],
+          "folge": [
+            "AT.AHS27.SEK1.D.GAMMA.K2.01"
+          ]
+        },
+        {
+          "id": "AT.AHS27.SEK1.D.GAMMA.K1.02",
+          "bereich_nummer": null,
+          "bereich_name": "Gamma-Bereich",
+          "stufe": "K1",
+          "ordinal": 1,
+          "stammsatz": "Die Schülerinnen und Schüler können",
+          "text": "gamma eins ergänzen.",
+          "vorlaeufer": [],
+          "folge": [
+            "AT.AHS27.SEK1.D.GAMMA.K2.01"
+          ]
+        },
+        {
+          "id": "AT.AHS27.SEK1.D.GAMMA.K2.01",
+          "bereich_nummer": null,
+          "bereich_name": "Gamma-Bereich",
+          "stufe": "K2",
+          "ordinal": 0,
+          "stammsatz": "Die Schülerinnen und Schüler können",
+          "text": "gamma zwei vertiefen.",
+          "vorlaeufer": [
+            "AT.AHS27.SEK1.D.GAMMA.K1.01",
+            "AT.AHS27.SEK1.D.GAMMA.K1.02"
+          ],
+          "folge": []
+        }
+      ]
+    }
+  ]
+}

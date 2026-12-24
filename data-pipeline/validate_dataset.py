@@ -139,6 +139,8 @@ RULE_UNKNOWN_AREA_CODE = "unknown-area-code"
 RULE_KOMPETENZ_ID_NOT_ALLOWED = "kompetenz-id-not-allowed-for-binding"
 RULE_AREA_FREE_ID_OUTSIDE_STUFE = "area-free-id-outside-stufe-binding"
 RULE_VERBINDLICH_ANOMALY = "verbindlich-false-outside-sek1-m"
+RULE_ID_IN_WRONG_SHARD = "id-in-wrong-shard"
+RULE_ABBILDUNG_WRONG_DOCUMENT = "abbildung-of-another-document"
 RULE_COUNT_MISMATCH = "count-mismatch-vs-frozen-expected"
 
 # Informational (never a failure, even under --strict)
@@ -547,6 +549,18 @@ def validate_shard(
                                 shard=shard_label, part=part_name, path=path, record_id=record_id,
                             )
                         )
+            nor = ((parts[part_name].get("meta") or {}).get("provenienz") or {}).get("nor")
+            fremd = {n for n in (Path(pfad).parent.name if pfad else None,
+                                 (registry.get(datei) or {}).get("nor") if datei else None) if n and nor and n != nor}
+            if fremd:
+                # Image names repeat from document to document with different formulas behind them.
+                findings.append(
+                    _finding(
+                        "soft", RULE_ABBILDUNG_WRONG_DOCUMENT,
+                        f"abbildung {datei!r} belongs to {sorted(fremd)}, this shard quotes {nor}",
+                        shard=shard_label, part=part_name, path=path, record_id=record_id,
+                    )
+                )
             if pfad:
                 if not (plugin_root / pfad).is_file():
                     findings.append(
@@ -709,11 +723,25 @@ def validate_shard(
 
     # --- Unknown area code (SOFT, E12-14 rule 3): an id's Bereich segment
     # that is not in id_schema.AREA_CODES for this shard. Only meaningful
-    # for one of the six frozen shards -- a future band/fach combination has
+    # for one of the registered shards -- a future band/fach combination has
     # no area-code table to compare against yet, so this check is skipped
     # entirely rather than flagging every area as unknown.
-    if ID.ist_gueltige_kombination(band, fach):
-        known_areas = ID.alle_bereich_codes(band, fach)
+    if shard_label in ID.SHARDS:
+        erwartetes_praefix = "AT.{}.{}.{}.".format(*ID.SHARDS[shard_label])
+        for part_name, kind, path, rec, _ in all_records:
+            for feld in ("id", "kompetenz_id"):
+                ident = rec.get(feld)
+                # Two curricula hold the same competences in different wording; an ID of the other one here
+                # would attribute this wording to the wrong regulation.
+                if isinstance(ident, str) and ident and not ident.startswith(erwartetes_praefix):
+                    findings.append(
+                        _finding(
+                            "soft", RULE_ID_IN_WRONG_SHARD,
+                            f"{feld} {ident!r} does not start with {erwartetes_praefix!r}",
+                            shard=shard_label, part=part_name, path=path, record_id=rec.get("id"),
+                        )
+                    )
+        known_areas = ID.alle_bereich_codes(*ID.SHARDS[shard_label][1:])
         for part_name, kind, path, rec, _ in all_records:
             ident = rec.get("id")
             if not (isinstance(ident, str) and ident):
@@ -786,17 +814,18 @@ def validate_shard(
             )
 
     # --- verbindlich anomalies (SOFT, rule 3): the 'allenfalls' marker that
-    # produces verbindlich: false is measured SEK1.M-only (FINDINGS.md /
-    # notes/deviations.md, 2026-07-29) -- a non-binding item in any other
-    # shard is a structural surprise worth surfacing, not a failure.
-    if shard_label != "SEK1.M":
+    # produces verbindlich: false is measured in lower-secondary mathematics
+    # only (FINDINGS.md / notes/deviations.md, 2026-07-29; AHS from 2027:
+    # 2026-12-24) -- a non-binding item in any other shard is a structural
+    # surprise worth surfacing, not a failure.
+    if shard_label not in ("SEK1.M", "AHS27.M"):
         for part_name, kind, path, rec, _ in all_records:
             if kind == "anwendungsitem" and rec.get("verbindlich") is False:
                 findings.append(
                     _finding(
                         "soft", RULE_VERBINDLICH_ANOMALY,
-                        "anwendungsitem carries verbindlich: false outside SEK1.M -- the "
-                        "'allenfalls' marker that produces this flag is measured SEK1.M-only",
+                        "anwendungsitem carries verbindlich: false outside SEK1.M and AHS27.M -- the "
+                        "'allenfalls' marker that produces this flag is measured there only",
                         shard=shard_label, part=part_name, path=path, record_id=rec.get("id"),
                     )
                 )

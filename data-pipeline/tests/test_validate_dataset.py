@@ -856,9 +856,14 @@ def test_real_shipped_dataset_has_no_hard_findings() -> None:
     # closed with "accept": splitting an area part finer would break the
     # one-part-per-Kompetenzbereich invariant that index.json, the validator
     # and the B1 access contract all rest on, which is not worth 608 bytes.
-    # See notes/deviations.md, 2026-08-03. Anything BEYOND this one finding
-    # is a real regression and must fail here.
-    erlaubt = {("SEK1.M", "zahlen.json", "size-target-exceeded")}
+    # See notes/deviations.md, 2026-08-03. AHS27.M holds the same competences
+    # and is slightly larger, because its image names include the document
+    # (52,115 and 50,582 bytes): the same review, the same answer. Anything
+    # BEYOND these findings is a real regression and must fail here.
+    assert len(report.shards_checked) == 9
+    erlaubt = {("SEK1.M", "zahlen.json", "size-target-exceeded"),
+               ("AHS27.M", "zahlen.json", "size-target-exceeded"),
+               ("AHS27.M", "variablen.json", "size-target-exceeded")}
     unerwartet = [f for f in report.soft if (f.shard, f.part, f.rule) not in erlaubt]
     assert unerwartet == [], f"new soft finding(s) in the shipped dataset -- document them: {unerwartet!r}"
     assert report.info == [], f"new info finding(s) in the shipped dataset -- document them: {report.info!r}"

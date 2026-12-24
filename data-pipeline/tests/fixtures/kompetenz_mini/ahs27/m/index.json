@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "dataset_version": "fixtur-1",
+    "band": "SEK1",
+    "fach": {
+      "code": "M",
+      "name": "Fixturfach M"
+    },
+    "uebergreifende_themen_fach": [
+      "Medienbildung"
+    ],
+    "uebergreifende_themen_legende": {
+      "1": "Medienbildung"
+    },
+    "differenzierungs_achse": {
+      "typ": "lehrplan_generisch",
+      "niveaus": [
+        "grundlegend",
+        "erweitert",
+        "vertiefend"
+      ],
+      "enrichment_quelle": "allenfalls"
+    },
+    "anwendungsbereiche_status": "item_flags",
+    "anwendungsbereiche_bindung": "kompetenz",
+    "bildungsstandard_bezug": "verordnet",
+    "lehrstoff_quelle": "aus_anwendungsbereichen",
+    "provenienz": {
+      "quelle": "RIS Bundesrecht konsolidiert",
+      "kurztitel": "Fixtur-Lehrplan AHS",
+      "nor": "NOR00000027",
+      "kundmachung": "BGBl. II Nr. 0/2026 (Fixtur, keine echte Quelle)",
+      "anlage": "Anl. 1",
+      "teil": "FIXTUR TEIL",
+      "stand": "2026-01-01"
+    },
+    "geltung": {
+      "schulart": "ahs",
+      "ab": "2027-09-01",
+      "fundstelle": "Fixtur, keine echte Quelle"
+    }
+  },
+  "teile": [
+    {
+      "datei": "alpha.json",
+      "typ": "kompetenzbereich",
+      "nummer": 1,
+      "slug": "ALPHA",
+      "name": "Alpha-Bereich",
+      "kompetenzen": 2,
+      "anwendungsitems": 3
+    },
+    {
+      "datei": "zusatz.json",
+      "typ": "zusatz",
+      "zusatzkompetenzen": 1,
+      "digitale_technologien_vorschlaege": 1
+    }
+  ],
+  "stichwort_index": {
+    "bruch": "alpha.json",
+    "bruchtermen": "zusatz.json",
+    "zusatzaufgaben": "alpha.json"
+  }
+}

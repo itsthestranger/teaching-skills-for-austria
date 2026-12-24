@@ -72,6 +72,15 @@ def abbildung_token(dateiname: str) -> str:
     return f"⟦ABB:{dateiname}⟧"
 
 
+def abbildung_name(pfad: str, mit_dokument: bool) -> str:
+    """The name an image has in tokens, records and registry.json.
+
+    RIS numbers the images of every document from 1, so ``hauptdokument.img1is.png`` is a different
+    formula in each. The first curriculum with images (NOR40271471) is shipped under the bare file name
+    and stays so; every later one includes its document: ``NOR40281732/hauptdokument.img1is.png``."""
+    return "/".join(pfad.rsplit("/", 2)[-2 if mit_dokument else -1:]) if pfad else ""
+
+
 LOG = logging.getLogger("parse_lehrplan")
 
 
@@ -119,7 +128,7 @@ class ExtractedText:
 WORTANFANG_RE = re.compile(r"[^\W_]|[(\[„«‚⟦]")
 
 
-def element_text(el: ET.Element) -> ExtractedText:
+def element_text(el: ET.Element, bilder_mit_dokument: bool = False) -> ExtractedText:
     """Extract text from *el* verbatim, with four documented interventions.
 
     1. ``<symbol>`` list bullet glyphs (a standalone ``–``/``-``) --
@@ -192,8 +201,7 @@ def element_text(el: ET.Element) -> ExtractedText:
                 src = node.find(NS + "src")
                 pfad = (src.text or "").strip() if src is not None else ""
                 bilder.append(pfad)
-                dateiname = pfad.rsplit("/", 1)[-1] if pfad else ""
-                token = abbildung_token(dateiname)
+                token = abbildung_token(abbildung_name(pfad, bilder_mit_dokument))
                 emit(token)
                 emit(node.tail)
                 return
@@ -539,6 +547,18 @@ class SubjectSpec:
     metadata-driven on this field, never a hardcoded ``fach_code == "E"``
     check (standing rule, V-61/E7-02)."""
 
+    lehrplan: str = "LP23"
+    """Curriculum segment of the IDs, a key of ``id_schema.LEHRPLAENE``."""
+
+    bilder_mit_dokument: bool = False
+    """Whether image names include the document number, see :func:`abbildung_name`. ``True`` for every
+    curriculum after the first one with images."""
+
+    @property
+    def schluessel(self) -> str:
+        """Shard key and key of :data:`SUBJECT_SPECS`, e.g. ``SEK1.M`` or ``AHS27.M``."""
+        return id_schema.shard_schluessel(self.lehrplan, self.band, self.fach_code)
+
 
 SEK1_MATHEMATIK = SubjectSpec(
     band="SEK1",
@@ -660,7 +680,25 @@ PRIM_SACHUNTERRICHT = SubjectSpec(
     anwendungsbereiche_bindung="stufe",
 )
 
-#: Registry keyed ``<BAND>.<FACH>`` -- all six shards (E12-08).
+# ---------------------------------------------------------------------------
+# AHS from 1 September 2027 (NOR40281732). The subject parts have the structure of the Mittelschule text
+# with one difference: in mathematics the section that lists the competences is headed "Kompetenzmodell und
+# Kompetenzbereiche" and starts with the model. The Mittelschule has a section of that name as well, earlier
+# and without competences, so its own pattern must not be widened. The list of processes in the model has no
+# class year and is logged as ``liste_ohne_kontext``.
+# ---------------------------------------------------------------------------
+
+def _ahs27(spec: SubjectSpec, **abweichend) -> SubjectSpec:
+    return dataclasses.replace(spec, lehrplan="AHS27", bilder_mit_dokument=True, **abweichend)
+
+
+AHS27_MATHEMATIK = _ahs27(
+    SEK1_MATHEMATIK, kompetenz_sektion_re=re.compile(r"^Kompetenzmodell und Kompetenzbereiche\s*\("))
+AHS27_DEUTSCH = _ahs27(SEK1_DEUTSCH)
+AHS27_FREMDSPRACHE = _ahs27(SEK1_FREMDSPRACHE)
+
+#: Registry keyed by :attr:`SubjectSpec.schluessel` -- six shards for Volksschule and Mittelschule (E12-08),
+#: three for the AHS from 2027.
 SUBJECT_SPECS: dict[str, SubjectSpec] = {
     "SEK1.M": SEK1_MATHEMATIK,
     "SEK1.D": SEK1_DEUTSCH,
@@ -668,6 +706,9 @@ SUBJECT_SPECS: dict[str, SubjectSpec] = {
     "PRIM.D": PRIM_DEUTSCH,
     "PRIM.M": PRIM_MATHEMATIK,
     "PRIM.SU": PRIM_SACHUNTERRICHT,
+    "AHS27.M": AHS27_MATHEMATIK,
+    "AHS27.D": AHS27_DEUTSCH,
+    "AHS27.E": AHS27_FREMDSPRACHE,
 }
 
 
@@ -1055,7 +1096,7 @@ class LehrplanParser:
     def _classify(self, index: int, el: ET.Element) -> Ereignis:
         name = localname(el)
         typ = el.get("typ")
-        ex = element_text(el)
+        ex = element_text(el, self.spec.bilder_mit_dokument)
         text = ex.text
 
         if name == "ueberschrift":
@@ -1469,7 +1510,7 @@ class LehrplanParser:
             return
         if ev.token is Token.LISTE:
             for el in ev.element.findall(".//" + NS + "listelem"):
-                ex = element_text(el)
+                ex = element_text(el, self.spec.bilder_mit_dokument)
                 self._zusatz.append(
                     {
                         "titel": self._zusatz_titel or "",
@@ -1604,11 +1645,11 @@ class LehrplanParser:
             if art is None:
                 assert bereich_slug is not None, "competence IDs always carry an area"
                 ident = id_schema.format_id(
-                    self.spec.band, self.spec.fach_code, bereich_slug, stufe, lfd
+                    self.spec.band, self.spec.fach_code, bereich_slug, stufe, lfd, self.spec.lehrplan
                 )
             else:
                 ident = id_schema.format_item_id(
-                    self.spec.band, self.spec.fach_code, art, bereich_slug, stufe, lfd
+                    self.spec.band, self.spec.fach_code, art, bereich_slug, stufe, lfd, self.spec.lehrplan
                 )
         else:
             if art is None:
@@ -1667,10 +1708,11 @@ class LehrplanParser:
                     index,
                 )
                 continue
+            name = abbildung_name(pfad, self.spec.bilder_mit_dokument)
             eintraege.append(
                 {
-                    "token": abbildung_token(dateiname),
-                    "datei": dateiname,
+                    "token": abbildung_token(name),
+                    "datei": name,
                     "nor": nor,
                     "pfad": rec.pfad,
                     "quelle_url": rec.quelle_url,
@@ -1775,7 +1817,7 @@ class LehrplanParser:
         art = "digitale_technologien" if digital else "praezisierung"
         id_art = "DT" if digital else "AB"
         for el in ev.element.findall(".//" + NS + "listelem"):
-            ex = element_text(el)
+            ex = element_text(el, self.spec.bilder_mit_dokument)
             self._require(ex.text, "text", ev.index)
             themen, offen, roh = self._resolve_super(ex.super_marker, ev.index)
             lfd = len([i for i in self.anwendungsitems
@@ -1936,7 +1978,7 @@ class LehrplanParser:
         # would assert a scoping the source does not make.
         id_bereich_slug = bereich_obj.slug if bereich_obj else None
         for el in ev.element.findall(".//" + NS + "listelem"):
-            ex = element_text(el)
+            ex = element_text(el, self.spec.bilder_mit_dokument)
             self._require(ex.text, "text", ev.index)
             themen, offen, roh = self._resolve_super(ex.super_marker, ev.index)
             # Counted across *all* items sharing (bereich_name, stufe), not
@@ -2441,21 +2483,26 @@ ERWARTET_BY_SPEC: dict[str, dict[str, int]] = {
     "PRIM.D": ERWARTET_PRIM_D,
     "PRIM.M": ERWARTET_PRIM_M,
     "PRIM.SU": ERWARTET_PRIM_SU,
+    # AHS from 2027, measured 2026-12-24: same counts, one more English competence with a theme marker.
+    "AHS27.M": ERWARTET_SEK1_M,
+    "AHS27.D": ERWARTET_SEK1_D,
+    "AHS27.E": {**ERWARTET_SEK1_E, "kompetenzen_mit_super": 17},
 }
 
 #: Which live RIS document each band's subjects are parsed from, so the CLI's
 #: ``--source`` default follows ``--spec`` instead of always pointing at the
-#: Mittelschule file. Volksschule is NOR40271469, Mittelschule NOR40271471.
+#: Mittelschule file. Volksschule is NOR40271469, Mittelschule NOR40271471, AHS from 2027 NOR40281732.
+#: Keyed by the first part of the shard key.
 BAND_QUELLEN: dict[str, str] = {
     "SEK1": "resources/mittelschule/NOR40271471.xml",
     "PRIM": "resources/volksschule/NOR40271469.xml",
+    "AHS27": "resources/ahs/NOR40281732.xml",
 }
 
 
 def default_source(spec_key: str) -> Path:
     """Live document for *spec_key*, relative to this file."""
-    spec = SUBJECT_SPECS[spec_key]
-    return Path(__file__).resolve().parent / BAND_QUELLEN[spec.band]
+    return Path(__file__).resolve().parent / BAND_QUELLEN[SUBJECT_SPECS[spec_key].schluessel.split(".")[0]]
 
 
 def actual_counts(result: ParseResult) -> dict[str, int]:

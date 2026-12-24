@@ -1,0 +1,368 @@
+{
+ "2026-12-24": {
+  "OgdSearchResult": {
+   "OgdDocumentResults": {
+    "Hits": {
+     "@pageNumber": "1",
+     "@pageSize": "100",
+     "#text": "2"
+    },
+    "OgdDocumentReference": [
+     {
+      "Data": {
+       "Metadaten": {
+        "Technisch": {
+         "ID": "NOR40264238",
+         "Applikation": "BrKons",
+         "Organ": "BKA (Bundeskanzleramt)",
+         "ImportTimestamp": {
+          "@xsi:nil": "true",
+          "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance"
+         }
+        },
+        "Allgemein": {
+         "Veroeffentlicht": "2024-07-26",
+         "Geaendert": "2026-11-10",
+         "DokumentUrl": "https://ogd.ris.bka.gv.at/eli/bgbl/1985/88/ANL1/NOR40264238"
+        },
+        "Bundesrecht": {
+         "Kurztitel": "Lehrpläne – allgemeinbildende höhere Schulen",
+         "Eli": "https://ris.bka.gv.at/eli/bgbl/1985/88/ANL1/NOR40264238",
+         "BrKons": {
+          "Kundmachungsorgan": "BGBl. Nr. 88/1985 zuletzt geändert durch BGBl. II Nr. 204/2024 ",
+          "Typ": "V",
+          "Dokumenttyp": "Paragraph",
+          "ArtikelParagraphAnlage": "Anl. 1",
+          "Anlagennummer": "1",
+          "StammnormPublikationsorgan": "BGBl. Nr.",
+          "StammnormBgblnummer": "88/1985",
+          "NovellenPublikationsorgan": "BGBl. II Nr.",
+          "NovellenBgblnummer": "204/2024",
+          "NovellenBeziehung": "zuletzt geändert durch",
+          "Inkrafttretensdatum": "2026-09-01",
+          "Ausserkrafttretensdatum": "2027-08-31",
+          "Indizes": {
+           "item": [
+            "64/02 Bundeslehrer",
+            "70/02 Schulorganisation",
+            "70/07 Schule und Kirche",
+            "70/09 Minderheiten-Schulrecht"
+           ]
+          },
+          "Beachte": "zum klassenweise gestaffelten Inkrafttreten vgl. Art. 3 § 2 Abs. 32 Z 2 und 7",
+          "Aenderung": "",
+          "Gesetzesnummer": "10008568",
+          "GesamteRechtsvorschriftUrl": "https://ogd.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008568"
+         }
+        }
+       },
+       "Dokumentliste": {
+        "ContentReference": [
+         {
+          "ContentType": "MainDocument",
+          "Name": "Hauptdokument",
+          "Urls": {
+           "ContentUrl": [
+            {
+             "DataType": "Xml",
+             "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40264238/NOR40264238.xml"
+            },
+            {
+             "DataType": "Html",
+             "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40264238/NOR40264238.html"
+            },
+            {
+             "DataType": "Rtf",
+             "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40264238/NOR40264238.rtf"
+            },
+            {
+             "DataType": "Pdf",
+             "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40264238/NOR40264238.pdf"
+            }
+           ]
+          }
+         },
+         {
+          "ContentType": "EmbeddedAttachment",
+          "Name": "hauptdokument.img100is.png",
+          "Urls": {
+           "ContentUrl": {
+            "DataType": "Png",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40264238/hauptdokument.img100is.png"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "Data": {
+       "Metadaten": {
+        "Technisch": {
+         "ID": "NOR40264298",
+         "Applikation": "BrKons",
+         "Organ": "BKA (Bundeskanzleramt)",
+         "ImportTimestamp": {
+          "@xsi:nil": "true",
+          "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance"
+         }
+        },
+        "Allgemein": {
+         "Veroeffentlicht": "2024-07-26",
+         "Geaendert": "2026-11-10",
+         "DokumentUrl": "https://ogd.ris.bka.gv.at/eli/bgbl/1985/88/ANL1_m2/NOR40264298"
+        },
+        "Bundesrecht": {
+         "Kurztitel": "Lehrpläne – allgemeinbildende höhere Schulen",
+         "Eli": "https://ris.bka.gv.at/eli/bgbl/1985/88/ANL1_m2/NOR40264298",
+         "BrKons": {
+          "Kundmachungsorgan": "BGBl. Nr. 88/1985 zuletzt geändert durch BGBl. II Nr. 204/2024 ",
+          "Typ": "V",
+          "Dokumenttyp": "Paragraph",
+          "ArtikelParagraphAnlage": "Anl. 1/m2",
+          "Anlagennummer": "1",
+          "Anlagenteil": "m2",
+          "StammnormPublikationsorgan": "BGBl. Nr.",
+          "StammnormBgblnummer": "88/1985",
+          "NovellenPublikationsorgan": "BGBl. II Nr.",
+          "NovellenBgblnummer": "204/2024",
+          "NovellenBeziehung": "zuletzt geändert durch",
+          "Inkrafttretensdatum": "2026-09-01",
+          "Ausserkrafttretensdatum": "2027-08-31",
+          "Indizes": {
+           "item": [
+            "64/02 Bundeslehrer",
+            "70/02 Schulorganisation",
+            "70/07 Schule und Kirche",
+            "70/09 Minderheiten-Schulrecht"
+           ]
+          },
+          "Beachte": "zum klassenweise gestaffelten Inkrafttreten vgl. Art. 3 § 2 Abs. 32 Z 5 und 7",
+          "Aenderung": "",
+          "Gesetzesnummer": "10008568",
+          "GesamteRechtsvorschriftUrl": "https://ogd.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008568"
+         }
+        }
+       },
+       "Dokumentliste": {
+        "ContentReference": [
+         {
+          "ContentType": "MainDocument",
+          "Name": "Hauptdokument",
+          "Urls": {
+           "ContentUrl": [
+            {
+             "DataType": "Xml",
+             "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40264298/NOR40264298.xml"
+            },
+            {
+             "DataType": "Html",
+             "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40264298/NOR40264298.html"
+            },
+            {
+             "DataType": "Rtf",
+             "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40264298/NOR40264298.rtf"
+            },
+            {
+             "DataType": "Pdf",
+             "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40264298/NOR40264298.pdf"
+            }
+           ]
+          }
+         },
+         {
+          "ContentType": "EmbeddedAttachment",
+          "Name": "hauptdokument.img1is.jpg",
+          "Urls": {
+           "ContentUrl": {
+            "DataType": "Jpg",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40264298/hauptdokument.img1is.jpg"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "2027-09-01": {
+  "OgdSearchResult": {
+   "OgdDocumentResults": {
+    "Hits": {
+     "@pageNumber": "1",
+     "@pageSize": "100",
+     "#text": "2"
+    },
+    "OgdDocumentReference": [
+     {
+      "Data": {
+       "Metadaten": {
+        "Technisch": {
+         "ID": "NOR40281732",
+         "Applikation": "BrKons",
+         "Organ": "BKA (Bundeskanzleramt)",
+         "ImportTimestamp": {
+          "@xsi:nil": "true",
+          "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance"
+         }
+        },
+        "Allgemein": {
+         "Veroeffentlicht": "2026-11-10",
+         "Geaendert": "2026-11-12",
+         "DokumentUrl": "https://ogd.ris.bka.gv.at/eli/bgbl/1985/88/ANL1/NOR40281732"
+        },
+        "Bundesrecht": {
+         "Kurztitel": "Lehrpläne – allgemeinbildende höhere Schulen",
+         "Eli": "https://ris.bka.gv.at/eli/bgbl/1985/88/ANL1/NOR40281732",
+         "BrKons": {
+          "Kundmachungsorgan": "BGBl. Nr. 88/1985 zuletzt geändert durch BGBl. II Nr. 323/2026 ",
+          "Typ": "V",
+          "Dokumenttyp": "Paragraph",
+          "ArtikelParagraphAnlage": "Anl. 1",
+          "Anlagennummer": "1",
+          "StammnormPublikationsorgan": "BGBl. Nr.",
+          "StammnormBgblnummer": "88/1985",
+          "NovellenPublikationsorgan": "BGBl. II Nr.",
+          "NovellenBgblnummer": "323/2026",
+          "NovellenBeziehung": "zuletzt geändert durch",
+          "Inkrafttretensdatum": "2027-09-01",
+          "Indizes": {
+           "item": [
+            "64/02 Bundeslehrer",
+            "70/02 Schulorganisation",
+            "70/07 Schule und Kirche",
+            "70/09 Minderheiten-Schulrecht"
+           ]
+          },
+          "Beachte": "zum gestaffelten Inkrafttreten vgl. Art. 3 § 2 Abs. 33 Z 1",
+          "Aenderung": "",
+          "Gesetzesnummer": "10008568",
+          "GesamteRechtsvorschriftUrl": "https://ogd.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008568"
+         }
+        }
+       },
+       "Dokumentliste": {
+        "ContentReference": [
+         {
+          "ContentType": "MainDocument",
+          "Name": "Hauptdokument",
+          "Urls": {
+           "ContentUrl": [
+            {
+             "DataType": "Xml",
+             "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/NOR40281732.xml"
+            },
+            {
+             "DataType": "Html",
+             "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/NOR40281732.html"
+            },
+            {
+             "DataType": "Rtf",
+             "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/NOR40281732.rtf"
+            },
+            {
+             "DataType": "Pdf",
+             "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/NOR40281732.pdf"
+            }
+           ]
+          }
+         },
+         {
+          "ContentType": "EmbeddedAttachment",
+          "Name": "hauptdokument.img100is.png",
+          "Urls": {
+           "ContentUrl": {
+            "DataType": "Png",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img100is.png"
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "Data": {
+       "Metadaten": {
+        "Technisch": {
+         "ID": "NOR40281739",
+         "Applikation": "BrKons",
+         "Organ": "BKA (Bundeskanzleramt)",
+         "ImportTimestamp": {
+          "@xsi:nil": "true",
+          "@xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance"
+         }
+        },
+        "Allgemein": {
+         "Veroeffentlicht": "2026-11-10",
+         "Geaendert": "2026-11-10",
+         "DokumentUrl": "https://ogd.ris.bka.gv.at/eli/bgbl/1985/88/ANL1_m2/NOR40281739"
+        },
+        "Bundesrecht": {
+         "Kurztitel": "Lehrpläne – allgemeinbildende höhere Schulen",
+         "Eli": "https://ris.bka.gv.at/eli/bgbl/1985/88/ANL1_m2/NOR40281739",
+         "BrKons": {
+          "Kundmachungsorgan": "BGBl. Nr. 88/1985 zuletzt geändert durch BGBl. II Nr. 323/2026 ",
+          "Typ": "V",
+          "Dokumenttyp": "Paragraph",
+          "ArtikelParagraphAnlage": "Anl. 1/m2",
+          "Anlagennummer": "1",
+          "Anlagenteil": "m2",
+          "StammnormPublikationsorgan": "BGBl. Nr.",
+          "StammnormBgblnummer": "88/1985",
+          "NovellenPublikationsorgan": "BGBl. II Nr.",
+          "NovellenBgblnummer": "323/2026",
+          "NovellenBeziehung": "zuletzt geändert durch",
+          "Inkrafttretensdatum": "2027-09-01",
+          "Indizes": {
+           "item": [
+            "64/02 Bundeslehrer",
+            "70/02 Schulorganisation",
+            "70/07 Schule und Kirche",
+            "70/09 Minderheiten-Schulrecht"
+           ]
+          },
+          "Beachte": "zum gestaffelten Inkrafttreten vgl. Art. 3 § 2 Abs. 33 Z 2",
+          "Aenderung": "",
+          "Gesetzesnummer": "10008568",
+          "GesamteRechtsvorschriftUrl": "https://ogd.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008568"
+         }
+        }
+       },
+       "Dokumentliste": {
+        "ContentReference": {
+         "ContentType": "MainDocument",
+         "Name": "Hauptdokument",
+         "Urls": {
+          "ContentUrl": [
+           {
+            "DataType": "Xml",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281739/NOR40281739.xml"
+           },
+           {
+            "DataType": "Html",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281739/NOR40281739.html"
+           },
+           {
+            "DataType": "Rtf",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281739/NOR40281739.rtf"
+           },
+           {
+            "DataType": "Pdf",
+            "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281739/NOR40281739.pdf"
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

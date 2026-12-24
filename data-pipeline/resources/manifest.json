@@ -1,4 +1,1514 @@
 {
+  "ahs": {
+    "artikel_paragraph_anlage": "Anl. 1",
+    "ausserkrafttretensdatum": null,
+    "disambiguated": false,
+    "dokument_url": "https://ogd.ris.bka.gv.at/eli/bgbl/1985/88/ANL1/NOR40281732",
+    "eli": "https://ris.bka.gv.at/eli/bgbl/1985/88/ANL1/NOR40281732",
+    "fallback_used": false,
+    "files": {
+      "pdf": {
+        "sha256": "0795b6a885a6341642e41d80537a45202ca2b39c646946211d364622163268f8",
+        "size": 3930494
+      },
+      "xml": {
+        "sha256": "7d6f0cc8b4e6d8fc642dbf8d03a1593923b880c2c0c595d7fb8d3dd742126ae4",
+        "size": 3116550
+      }
+    },
+    "gesetzesnummer": "10008568",
+    "images": {
+      "hauptdokument.img100is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f19b3f5ac67a783d501f626827c83423d18b4d687bb4683005b20e8e2fb4633c",
+        "size": 456,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img100is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img100is.png"
+      },
+      "hauptdokument.img101is.png": {
+        "nor": "NOR40281732",
+        "sha256": "88432c327396023d22a53e9174f9224fb06ff438797305341428ce9f131cf122",
+        "size": 783,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img101is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img101is.png"
+      },
+      "hauptdokument.img102is.png": {
+        "nor": "NOR40281732",
+        "sha256": "a5784379b2dce51153e250c9551802fb5e0172aca773d65879485f6f7b796611",
+        "size": 815,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img102is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img102is.png"
+      },
+      "hauptdokument.img103is.png": {
+        "nor": "NOR40281732",
+        "sha256": "ef3745d37e6d84c6b2254d53045988c9c9ad4fa8ef7276ccb530a4fc1bb8719e",
+        "size": 817,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img103is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img103is.png"
+      },
+      "hauptdokument.img104is.png": {
+        "nor": "NOR40281732",
+        "sha256": "af7626b8f94b4b303fe17821e1583a51bce1cb123def84c863c7baa1608a7cdf",
+        "size": 821,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img104is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img104is.png"
+      },
+      "hauptdokument.img105is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img105is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img105is.png"
+      },
+      "hauptdokument.img106is.png": {
+        "nor": "NOR40281732",
+        "sha256": "6a947922bb8a69c1d6695f623a952affbc18b06d0cef16ba995f3c47735cbd00",
+        "size": 537,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img106is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img106is.png"
+      },
+      "hauptdokument.img107is.png": {
+        "nor": "NOR40281732",
+        "sha256": "b31fe6c125ccb2d9acea9adc542cad60274887764de31b1b68d9e6852b69a449",
+        "size": 550,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img107is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img107is.png"
+      },
+      "hauptdokument.img108is.png": {
+        "nor": "NOR40281732",
+        "sha256": "a852e5308a8622a47881de4b002e502365082cfb8271a03ef7cf9497a7ef5af8",
+        "size": 544,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img108is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img108is.png"
+      },
+      "hauptdokument.img109is.png": {
+        "nor": "NOR40281732",
+        "sha256": "d59376291d72aa28252fbaefac3f8f0eab452df4b5b8e87ded468383e3526dab",
+        "size": 546,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img109is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img109is.png"
+      },
+      "hauptdokument.img10is.png": {
+        "nor": "NOR40281732",
+        "sha256": "c75b2e139298cc3915e717f7e665a9afc422bae232ee07eba87bda2c81dc1340",
+        "size": 488,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img10is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img10is.png"
+      },
+      "hauptdokument.img110is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img110is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img110is.png"
+      },
+      "hauptdokument.img111is.png": {
+        "nor": "NOR40281732",
+        "sha256": "436c807692098c3a293204ffda6c8d1d839997a5b85806231ca998d4740d755e",
+        "size": 745,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img111is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img111is.png"
+      },
+      "hauptdokument.img112is.png": {
+        "nor": "NOR40281732",
+        "sha256": "4d2bf09c8d9d2d14ea12ac6223e76fa425084ed92b338ef5ab32087038bc4677",
+        "size": 599,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img112is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img112is.png"
+      },
+      "hauptdokument.img113is.png": {
+        "nor": "NOR40281732",
+        "sha256": "8b7538939cbb7dcfbe00da00fb77e2cd98106c6e54efd6ff96fd9a61caa8b2bd",
+        "size": 577,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img113is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img113is.png"
+      },
+      "hauptdokument.img114is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f27be7563814649b9c7cb9b11890ce37cf223f305e51980043c8664b44a4f516",
+        "size": 489,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img114is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img114is.png"
+      },
+      "hauptdokument.img115is.png": {
+        "nor": "NOR40281732",
+        "sha256": "138a68f4bb1f217c87c0c563d410138dbe4bbcf20db4abaed30044f35c88ac14",
+        "size": 435,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img115is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img115is.png"
+      },
+      "hauptdokument.img116is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f19b3f5ac67a783d501f626827c83423d18b4d687bb4683005b20e8e2fb4633c",
+        "size": 456,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img116is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img116is.png"
+      },
+      "hauptdokument.img117is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f27be7563814649b9c7cb9b11890ce37cf223f305e51980043c8664b44a4f516",
+        "size": 489,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img117is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img117is.png"
+      },
+      "hauptdokument.img118is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f19b3f5ac67a783d501f626827c83423d18b4d687bb4683005b20e8e2fb4633c",
+        "size": 456,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img118is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img118is.png"
+      },
+      "hauptdokument.img119is.png": {
+        "nor": "NOR40281732",
+        "sha256": "caf9c5dabd1fa55207de173083a4f3ef0cecb377cc1c3e666124a6d8af9c4859",
+        "size": 510,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img119is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img119is.png"
+      },
+      "hauptdokument.img11is.png": {
+        "nor": "NOR40281732",
+        "sha256": "7a968381fc1c7c60e6ee9bd38d63997d5e38c2758e318ca710da5e4a8ae415b8",
+        "size": 854,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img11is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img11is.png"
+      },
+      "hauptdokument.img120is.png": {
+        "nor": "NOR40281732",
+        "sha256": "672248f1d9e19911916e29ab58a694e5254bff3b4b89665dea737855c9b8975c",
+        "size": 811,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img120is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img120is.png"
+      },
+      "hauptdokument.img121is.png": {
+        "nor": "NOR40281732",
+        "sha256": "4d2bf09c8d9d2d14ea12ac6223e76fa425084ed92b338ef5ab32087038bc4677",
+        "size": 599,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img121is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img121is.png"
+      },
+      "hauptdokument.img122is.png": {
+        "nor": "NOR40281732",
+        "sha256": "8b7538939cbb7dcfbe00da00fb77e2cd98106c6e54efd6ff96fd9a61caa8b2bd",
+        "size": 577,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img122is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img122is.png"
+      },
+      "hauptdokument.img123is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f27be7563814649b9c7cb9b11890ce37cf223f305e51980043c8664b44a4f516",
+        "size": 489,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img123is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img123is.png"
+      },
+      "hauptdokument.img124is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img124is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img124is.png"
+      },
+      "hauptdokument.img125is.png": {
+        "nor": "NOR40281732",
+        "sha256": "5f34886419a715ff359357512f333af77735d04f1e6cddd004cff811adacf526",
+        "size": 754,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img125is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img125is.png"
+      },
+      "hauptdokument.img126is.png": {
+        "nor": "NOR40281732",
+        "sha256": "d8e7f9df341f76da6756d88af4fac68d6809eecc6d4f5538caf56c7091cff8b9",
+        "size": 610,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img126is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img126is.png"
+      },
+      "hauptdokument.img127is.png": {
+        "nor": "NOR40281732",
+        "sha256": "bb5ef44b324591e59595cc8aa6fa9327ced7a0b0898a02ab0c9f6076566be480",
+        "size": 595,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img127is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img127is.png"
+      },
+      "hauptdokument.img128is.png": {
+        "nor": "NOR40281732",
+        "sha256": "4e0329bc349f342d44d5b2dab8cc68a6ccfef2db57e677c788d5f92d9e74bf2a",
+        "size": 560,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img128is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img128is.png"
+      },
+      "hauptdokument.img129is.png": {
+        "nor": "NOR40281732",
+        "sha256": "605b43f64d978b9a3b535d198059d1e7aca9424281c01a1f5b364b805851ded6",
+        "size": 625,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img129is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img129is.png"
+      },
+      "hauptdokument.img12is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f27be7563814649b9c7cb9b11890ce37cf223f305e51980043c8664b44a4f516",
+        "size": 489,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img12is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img12is.png"
+      },
+      "hauptdokument.img130is.png": {
+        "nor": "NOR40281732",
+        "sha256": "d0e7ada81cb3478476f112def2899e1ae7f6b3f9fb51c88b2d76e81b9990ce6b",
+        "size": 685,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img130is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img130is.png"
+      },
+      "hauptdokument.img131is.png": {
+        "nor": "NOR40281732",
+        "sha256": "555614afd8758aeecf3ebbbd333cf15795e9512da8b503e74fe200e45c594201",
+        "size": 606,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img131is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img131is.png"
+      },
+      "hauptdokument.img132is.png": {
+        "nor": "NOR40281732",
+        "sha256": "02869c2295fda21491143592e5ce01a75a880f888005cae17bca60d034274fb1",
+        "size": 518,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img132is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img132is.png"
+      },
+      "hauptdokument.img133is.png": {
+        "nor": "NOR40281732",
+        "sha256": "7b691a6244a83d52edef87c827ea4a77eec9d944e1b5e9612dee331c81852b4b",
+        "size": 547,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img133is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img133is.png"
+      },
+      "hauptdokument.img134is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img134is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img134is.png"
+      },
+      "hauptdokument.img135is.png": {
+        "nor": "NOR40281732",
+        "sha256": "ec3222d96d4d5dc8e1658bab847262be084de6dde2bdaafb138685e06088a6fb",
+        "size": 916,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img135is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img135is.png"
+      },
+      "hauptdokument.img136is.png": {
+        "nor": "NOR40281732",
+        "sha256": "8906b0901f04f44d7e3bc25d294c8572388b29ed8821c853ff64abe1da73ed0c",
+        "size": 647,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img136is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img136is.png"
+      },
+      "hauptdokument.img137is.png": {
+        "nor": "NOR40281732",
+        "sha256": "1ce22ca07e16a549f83aa9210615da1938c2c8791fe47a54ef54ce25e0c0d91e",
+        "size": 497,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img137is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img137is.png"
+      },
+      "hauptdokument.img138is.png": {
+        "nor": "NOR40281732",
+        "sha256": "1ce22ca07e16a549f83aa9210615da1938c2c8791fe47a54ef54ce25e0c0d91e",
+        "size": 497,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img138is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img138is.png"
+      },
+      "hauptdokument.img139is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img139is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img139is.png"
+      },
+      "hauptdokument.img13is.png": {
+        "nor": "NOR40281732",
+        "sha256": "ab786cccace3067ff1970d23e00a29369b6afe4e8a9689dc49518c69f9b03155",
+        "size": 500,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img13is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img13is.png"
+      },
+      "hauptdokument.img140is.png": {
+        "nor": "NOR40281732",
+        "sha256": "51c16b75abc654436f3984c936678e605039345e299ac9bb1b1e37ebbc1556e3",
+        "size": 800,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img140is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img140is.png"
+      },
+      "hauptdokument.img141is.png": {
+        "nor": "NOR40281732",
+        "sha256": "621124ef060d870c61e0f6a387625a01356b08f7d12bd9d163722a9a2946696a",
+        "size": 820,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img141is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img141is.png"
+      },
+      "hauptdokument.img142is.png": {
+        "nor": "NOR40281732",
+        "sha256": "4d2bf09c8d9d2d14ea12ac6223e76fa425084ed92b338ef5ab32087038bc4677",
+        "size": 599,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img142is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img142is.png"
+      },
+      "hauptdokument.img143is.png": {
+        "nor": "NOR40281732",
+        "sha256": "0ba73848938e43ba59dc31c8bc67ca35fac4f38223235431bdbb48d38983a9e1",
+        "size": 614,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img143is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img143is.png"
+      },
+      "hauptdokument.img144is.png": {
+        "nor": "NOR40281732",
+        "sha256": "a5f8e6b13583d0f5f60c0bdc55c271ce1fe293de10d3dcf74c623c5a67c6fc4f",
+        "size": 582,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img144is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img144is.png"
+      },
+      "hauptdokument.img145is.png": {
+        "nor": "NOR40281732",
+        "sha256": "634fd42faa7ab2dcd99478d2d68665e9a52f588af71ce97742a0048a9317af5c",
+        "size": 605,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img145is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img145is.png"
+      },
+      "hauptdokument.img146is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f27be7563814649b9c7cb9b11890ce37cf223f305e51980043c8664b44a4f516",
+        "size": 489,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img146is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img146is.png"
+      },
+      "hauptdokument.img147is.png": {
+        "nor": "NOR40281732",
+        "sha256": "5a4a298f95c5379f606538266f9b344ede032006b861ab9154d87449d674617c",
+        "size": 495,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img147is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img147is.png"
+      },
+      "hauptdokument.img148is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f19b3f5ac67a783d501f626827c83423d18b4d687bb4683005b20e8e2fb4633c",
+        "size": 456,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img148is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img148is.png"
+      },
+      "hauptdokument.img149is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f27be7563814649b9c7cb9b11890ce37cf223f305e51980043c8664b44a4f516",
+        "size": 489,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img149is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img149is.png"
+      },
+      "hauptdokument.img14is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f27be7563814649b9c7cb9b11890ce37cf223f305e51980043c8664b44a4f516",
+        "size": 489,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img14is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img14is.png"
+      },
+      "hauptdokument.img150is.png": {
+        "nor": "NOR40281732",
+        "sha256": "1d8e3fda481288010e4d743bdb8fe675ed3328940e815ae1f3e26339f06f2f3e",
+        "size": 485,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img150is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img150is.png"
+      },
+      "hauptdokument.img151is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f19b3f5ac67a783d501f626827c83423d18b4d687bb4683005b20e8e2fb4633c",
+        "size": 456,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img151is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img151is.png"
+      },
+      "hauptdokument.img152is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img152is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img152is.png"
+      },
+      "hauptdokument.img153is.png": {
+        "nor": "NOR40281732",
+        "sha256": "bcd17314798fef8c0f176c48270c9f1ac0f759e3816f7dddcc6815f355eb0e61",
+        "size": 851,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img153is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img153is.png"
+      },
+      "hauptdokument.img154is.png": {
+        "nor": "NOR40281732",
+        "sha256": "51f53a75e45c1ffdfe52cba3fb6b6e15e23305acf71c43be77985df26f460978",
+        "size": 872,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img154is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img154is.png"
+      },
+      "hauptdokument.img155is.png": {
+        "nor": "NOR40281732",
+        "sha256": "4d2bf09c8d9d2d14ea12ac6223e76fa425084ed92b338ef5ab32087038bc4677",
+        "size": 599,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img155is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img155is.png"
+      },
+      "hauptdokument.img156is.png": {
+        "nor": "NOR40281732",
+        "sha256": "0ba73848938e43ba59dc31c8bc67ca35fac4f38223235431bdbb48d38983a9e1",
+        "size": 614,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img156is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img156is.png"
+      },
+      "hauptdokument.img157is.png": {
+        "nor": "NOR40281732",
+        "sha256": "351d6a922db61f9ee41dd308d1264404d7ceb34d378bae41dbd65603aa859d21",
+        "size": 581,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img157is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img157is.png"
+      },
+      "hauptdokument.img158is.png": {
+        "nor": "NOR40281732",
+        "sha256": "634fd42faa7ab2dcd99478d2d68665e9a52f588af71ce97742a0048a9317af5c",
+        "size": 605,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img158is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img158is.png"
+      },
+      "hauptdokument.img159is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f27be7563814649b9c7cb9b11890ce37cf223f305e51980043c8664b44a4f516",
+        "size": 489,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img159is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img159is.png"
+      },
+      "hauptdokument.img15is.png": {
+        "nor": "NOR40281732",
+        "sha256": "5a4a298f95c5379f606538266f9b344ede032006b861ab9154d87449d674617c",
+        "size": 495,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img15is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img15is.png"
+      },
+      "hauptdokument.img160is.png": {
+        "nor": "NOR40281732",
+        "sha256": "cf5fbc2989e875cd909a4f0527e4634fda88cd61c84e07b87c032962628da727",
+        "size": 496,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img160is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img160is.png"
+      },
+      "hauptdokument.img161is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f19b3f5ac67a783d501f626827c83423d18b4d687bb4683005b20e8e2fb4633c",
+        "size": 456,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img161is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img161is.png"
+      },
+      "hauptdokument.img162is.png": {
+        "nor": "NOR40281732",
+        "sha256": "1d8e3fda481288010e4d743bdb8fe675ed3328940e815ae1f3e26339f06f2f3e",
+        "size": 485,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img162is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img162is.png"
+      },
+      "hauptdokument.img163is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img163is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img163is.png"
+      },
+      "hauptdokument.img164is.png": {
+        "nor": "NOR40281732",
+        "sha256": "51c16b75abc654436f3984c936678e605039345e299ac9bb1b1e37ebbc1556e3",
+        "size": 800,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img164is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img164is.png"
+      },
+      "hauptdokument.img165is.png": {
+        "nor": "NOR40281732",
+        "sha256": "621124ef060d870c61e0f6a387625a01356b08f7d12bd9d163722a9a2946696a",
+        "size": 820,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img165is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img165is.png"
+      },
+      "hauptdokument.img166is.png": {
+        "nor": "NOR40281732",
+        "sha256": "4d2bf09c8d9d2d14ea12ac6223e76fa425084ed92b338ef5ab32087038bc4677",
+        "size": 599,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img166is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img166is.png"
+      },
+      "hauptdokument.img167is.png": {
+        "nor": "NOR40281732",
+        "sha256": "0ba73848938e43ba59dc31c8bc67ca35fac4f38223235431bdbb48d38983a9e1",
+        "size": 614,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img167is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img167is.png"
+      },
+      "hauptdokument.img168is.png": {
+        "nor": "NOR40281732",
+        "sha256": "a5f8e6b13583d0f5f60c0bdc55c271ce1fe293de10d3dcf74c623c5a67c6fc4f",
+        "size": 582,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img168is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img168is.png"
+      },
+      "hauptdokument.img169is.png": {
+        "nor": "NOR40281732",
+        "sha256": "634fd42faa7ab2dcd99478d2d68665e9a52f588af71ce97742a0048a9317af5c",
+        "size": 605,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img169is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img169is.png"
+      },
+      "hauptdokument.img16is.png": {
+        "nor": "NOR40281732",
+        "sha256": "9ebf8849d85cb4e7b7dddb94f62dbddee27a2b29f7ee71042f236cd654013100",
+        "size": 565,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img16is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img16is.png"
+      },
+      "hauptdokument.img170is.png": {
+        "nor": "NOR40281732",
+        "sha256": "92ed42a89f1ba215c0c12c75ed37a66e49022937240a5dceec1c08a5c1c2d5e2",
+        "size": 677,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img170is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img170is.png"
+      },
+      "hauptdokument.img171is.png": {
+        "nor": "NOR40281732",
+        "sha256": "6dc8930cc74cb6c2e44ac0644db37ffdc08a67ddf060db36bbc978c39f8ed03b",
+        "size": 821,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img171is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img171is.png"
+      },
+      "hauptdokument.img172is.png": {
+        "nor": "NOR40281732",
+        "sha256": "aab9d6ca0b43c396e4d2f26e1648bc16af621aeb4b815eb63236c80ca9e7aa74",
+        "size": 856,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img172is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img172is.png"
+      },
+      "hauptdokument.img173is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img173is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img173is.png"
+      },
+      "hauptdokument.img174is.png": {
+        "nor": "NOR40281732",
+        "sha256": "067700e303d381a1820f346f7f5c05926059686e2b238acc47a76adcd153233b",
+        "size": 933,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img174is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img174is.png"
+      },
+      "hauptdokument.img175is.png": {
+        "nor": "NOR40281732",
+        "sha256": "a09a1522e77c4576f44dfcde488e7b82deda1cdf16c087d6ed0e07f8b02de0d9",
+        "size": 940,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img175is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img175is.png"
+      },
+      "hauptdokument.img176is.png": {
+        "nor": "NOR40281732",
+        "sha256": "4d2bf09c8d9d2d14ea12ac6223e76fa425084ed92b338ef5ab32087038bc4677",
+        "size": 599,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img176is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img176is.png"
+      },
+      "hauptdokument.img177is.png": {
+        "nor": "NOR40281732",
+        "sha256": "516d0084ab9443066d9d70bd37939d4532a1f1d24cd4f8b2edff8c2e8f3e3bec",
+        "size": 600,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img177is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img177is.png"
+      },
+      "hauptdokument.img178is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f27be7563814649b9c7cb9b11890ce37cf223f305e51980043c8664b44a4f516",
+        "size": 489,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img178is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img178is.png"
+      },
+      "hauptdokument.img179is.png": {
+        "nor": "NOR40281732",
+        "sha256": "5a4a298f95c5379f606538266f9b344ede032006b861ab9154d87449d674617c",
+        "size": 495,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img179is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img179is.png"
+      },
+      "hauptdokument.img17is.png": {
+        "nor": "NOR40281732",
+        "sha256": "01586e30e0e1338719af3b95663eff18d98cc470c2bc5a254b0d387beb16cdd5",
+        "size": 562,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img17is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img17is.png"
+      },
+      "hauptdokument.img180is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f19b3f5ac67a783d501f626827c83423d18b4d687bb4683005b20e8e2fb4633c",
+        "size": 456,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img180is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img180is.png"
+      },
+      "hauptdokument.img181is.png": {
+        "nor": "NOR40281732",
+        "sha256": "431b0c67c41a0570f9bc79f4875ae24c4249dc2ad39151648e20af103e7d7c28",
+        "size": 597,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img181is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img181is.png"
+      },
+      "hauptdokument.img182is.png": {
+        "nor": "NOR40281732",
+        "sha256": "71ce6a2f6963d9c5da2840cd952f3b2f33b2d9238570f21d786b1aa7af7e7000",
+        "size": 689,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img182is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img182is.png"
+      },
+      "hauptdokument.img183is.png": {
+        "nor": "NOR40281732",
+        "sha256": "41c42aa50ec08f4e16dc7b945b499c9e4050b082da8e4de570dd1b8c10be1fbd",
+        "size": 617,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img183is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img183is.png"
+      },
+      "hauptdokument.img184is.png": {
+        "nor": "NOR40281732",
+        "sha256": "41c42aa50ec08f4e16dc7b945b499c9e4050b082da8e4de570dd1b8c10be1fbd",
+        "size": 617,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img184is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img184is.png"
+      },
+      "hauptdokument.img185is.png": {
+        "nor": "NOR40281732",
+        "sha256": "2bf79587d21b7a791d7a2601b49e681c970a75cbf9985e4fde259c336109be4b",
+        "size": 692,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img185is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img185is.png"
+      },
+      "hauptdokument.img186is.png": {
+        "nor": "NOR40281732",
+        "sha256": "ecc7ff39befc0a502a77a383125c6060fbccc1d97a19b3179016690d65237c47",
+        "size": 521,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img186is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img186is.png"
+      },
+      "hauptdokument.img187is.png": {
+        "nor": "NOR40281732",
+        "sha256": "41c42aa50ec08f4e16dc7b945b499c9e4050b082da8e4de570dd1b8c10be1fbd",
+        "size": 617,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img187is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img187is.png"
+      },
+      "hauptdokument.img188is.png": {
+        "nor": "NOR40281732",
+        "sha256": "64a01cf4fa6f4c3053847c45dd0e3c0a32e5d431bc7d27de4d6545a18fa027a0",
+        "size": 616,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img188is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img188is.png"
+      },
+      "hauptdokument.img189is.png": {
+        "nor": "NOR40281732",
+        "sha256": "64a01cf4fa6f4c3053847c45dd0e3c0a32e5d431bc7d27de4d6545a18fa027a0",
+        "size": 616,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img189is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img189is.png"
+      },
+      "hauptdokument.img18is.png": {
+        "nor": "NOR40281732",
+        "sha256": "d52a364ee655deff55ba22e6d8d905eba5fc131ed0a4773ea12e5806a2e41916",
+        "size": 588,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img18is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img18is.png"
+      },
+      "hauptdokument.img190is.png": {
+        "nor": "NOR40281732",
+        "sha256": "b215aef3cb28e2183e6b296f0a3bb741a2d06b1d5cdaf3ec2f44fa5bcf6331a3",
+        "size": 618,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img190is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img190is.png"
+      },
+      "hauptdokument.img191is.png": {
+        "nor": "NOR40281732",
+        "sha256": "a1423236363d82fc2b58e4d35ad7290185a336233af1a2a56b0926c4f4637f4b",
+        "size": 624,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img191is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img191is.png"
+      },
+      "hauptdokument.img192is.png": {
+        "nor": "NOR40281732",
+        "sha256": "b99dfd6b7bdae1f7e54e56985611871e410c89352621d91596f4c92ce8dbbd71",
+        "size": 604,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img192is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img192is.png"
+      },
+      "hauptdokument.img193is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f9581ba44018e5b22970e7109472e0c50dfe9723a5c4d40b69ed5718fd538c43",
+        "size": 611,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img193is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img193is.png"
+      },
+      "hauptdokument.img194is.png": {
+        "nor": "NOR40281732",
+        "sha256": "b99dfd6b7bdae1f7e54e56985611871e410c89352621d91596f4c92ce8dbbd71",
+        "size": 604,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img194is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img194is.png"
+      },
+      "hauptdokument.img195is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f9581ba44018e5b22970e7109472e0c50dfe9723a5c4d40b69ed5718fd538c43",
+        "size": 611,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img195is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img195is.png"
+      },
+      "hauptdokument.img196is.png": {
+        "nor": "NOR40281732",
+        "sha256": "3b7f02ec63a303adc428969b56c1c3646bf53068d4ae2d57472ef7013b06bf5f",
+        "size": 819,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img196is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img196is.png"
+      },
+      "hauptdokument.img197is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img197is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img197is.png"
+      },
+      "hauptdokument.img198is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f27be7563814649b9c7cb9b11890ce37cf223f305e51980043c8664b44a4f516",
+        "size": 489,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img198is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img198is.png"
+      },
+      "hauptdokument.img199is.png": {
+        "nor": "NOR40281732",
+        "sha256": "78d952d8f06dfba349c2db8e3a58aaf2dfd7bf4268a21220d406139d15b39bfa",
+        "size": 503,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img199is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img199is.png"
+      },
+      "hauptdokument.img19is.png": {
+        "nor": "NOR40281732",
+        "sha256": "2f51901b0f50ab93c7b2825de4df3739745ca9cbc0120a143ee03fc11333bac2",
+        "size": 636,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img19is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img19is.png"
+      },
+      "hauptdokument.img1is.png": {
+        "nor": "NOR40281732",
+        "sha256": "1f6520e8493ab1da8125fbbf2fe09806ea5cd3d7caf83bb239a2661d619b4a42",
+        "size": 718,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img1is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img1is.png"
+      },
+      "hauptdokument.img200is.png": {
+        "nor": "NOR40281732",
+        "sha256": "cb1274a436221c161fd9aa2464b347051f7f64c55874dc4fb57bc352877efe45",
+        "size": 989,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img200is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img200is.png"
+      },
+      "hauptdokument.img201is.png": {
+        "nor": "NOR40281732",
+        "sha256": "4e53c3a14b1f7aef4930d739c16a9d979c26f5938fa8c41c9f0dd337766ce8c9",
+        "size": 482,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img201is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img201is.png"
+      },
+      "hauptdokument.img202is.png": {
+        "nor": "NOR40281732",
+        "sha256": "8c1c062de6998aee8b76a045f97f01dbb7be6031c94c7c00ed47048bb4357a5c",
+        "size": 904,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img202is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img202is.png"
+      },
+      "hauptdokument.img203is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img203is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img203is.png"
+      },
+      "hauptdokument.img204is.png": {
+        "nor": "NOR40281732",
+        "sha256": "4c33c46c25fd5be2b6e8eb73ab8d2c9c2e1a16dfbb25ffd0c7c4bdda5875a947",
+        "size": 676,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img204is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img204is.png"
+      },
+      "hauptdokument.img205is.png": {
+        "nor": "NOR40281732",
+        "sha256": "e93764846c01cf3c5a09cc31ceb9e5e00e43254fb991fb64882244c126c6f1eb",
+        "size": 786,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img205is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img205is.png"
+      },
+      "hauptdokument.img206is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img206is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img206is.png"
+      },
+      "hauptdokument.img207is.png": {
+        "nor": "NOR40281732",
+        "sha256": "64a01cf4fa6f4c3053847c45dd0e3c0a32e5d431bc7d27de4d6545a18fa027a0",
+        "size": 616,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img207is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img207is.png"
+      },
+      "hauptdokument.img208is.png": {
+        "nor": "NOR40281732",
+        "sha256": "6c6fa11cd94d04d1401309f6165fd9c21e519f5fc9968201ebee3b9a7b03edb1",
+        "size": 481,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img208is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img208is.png"
+      },
+      "hauptdokument.img209is.png": {
+        "nor": "NOR40281732",
+        "sha256": "c6b1922f57362c2d34d84acd94bcdbe3efba4555430568a6300bec644c1e017b",
+        "size": 494,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img209is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img209is.png"
+      },
+      "hauptdokument.img20is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86c48dd799267033177598c7984da47fd50903cb484874af9baceb943be6fbb7",
+        "size": 739,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img20is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img20is.png"
+      },
+      "hauptdokument.img210is.png": {
+        "nor": "NOR40281732",
+        "sha256": "6c6fa11cd94d04d1401309f6165fd9c21e519f5fc9968201ebee3b9a7b03edb1",
+        "size": 481,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img210is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img210is.png"
+      },
+      "hauptdokument.img211is.png": {
+        "nor": "NOR40281732",
+        "sha256": "c6b1922f57362c2d34d84acd94bcdbe3efba4555430568a6300bec644c1e017b",
+        "size": 494,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img211is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img211is.png"
+      },
+      "hauptdokument.img212is.png": {
+        "nor": "NOR40281732",
+        "sha256": "6c6fa11cd94d04d1401309f6165fd9c21e519f5fc9968201ebee3b9a7b03edb1",
+        "size": 481,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img212is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img212is.png"
+      },
+      "hauptdokument.img21is.png": {
+        "nor": "NOR40281732",
+        "sha256": "ee184882682eed5e11de0eea3c4eb3db404498a4ab45782d9661b29e46c7c15a",
+        "size": 734,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img21is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img21is.png"
+      },
+      "hauptdokument.img22is.png": {
+        "nor": "NOR40281732",
+        "sha256": "b337b05bb39a59949bc9b14267f2b0633d12e091066b3443d1426d581d74ab39",
+        "size": 637,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img22is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img22is.png"
+      },
+      "hauptdokument.img23is.png": {
+        "nor": "NOR40281732",
+        "sha256": "0c3564209f6fa3259bdd546094d444c3e1c4f883376dd6a4078c95226828c4c9",
+        "size": 380,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img23is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img23is.png"
+      },
+      "hauptdokument.img24is.png": {
+        "nor": "NOR40281732",
+        "sha256": "0c3564209f6fa3259bdd546094d444c3e1c4f883376dd6a4078c95226828c4c9",
+        "size": 380,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img24is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img24is.png"
+      },
+      "hauptdokument.img25is.png": {
+        "nor": "NOR40281732",
+        "sha256": "042034dbaf4751b0ce06d9b2cc1e47cc326131478ec5d87ea6cce8af4aa55d1c",
+        "size": 542,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img25is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img25is.png"
+      },
+      "hauptdokument.img26is.png": {
+        "nor": "NOR40281732",
+        "sha256": "0ce68271d08db0e587543a677612014339c4faefd86ec0997c57b3b6acd2be06",
+        "size": 435,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img26is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img26is.png"
+      },
+      "hauptdokument.img27is.png": {
+        "nor": "NOR40281732",
+        "sha256": "71c29066e9dc8e92537ef7dd8562c08bef752bb3dd4e12c74cb56b568d9910f8",
+        "size": 450,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img27is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img27is.png"
+      },
+      "hauptdokument.img28is.png": {
+        "nor": "NOR40281732",
+        "sha256": "e342b1b0f25ad10d5e12002169b895e954bf1fee7e5a3fe0845d13e329f0e850",
+        "size": 478,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img28is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img28is.png"
+      },
+      "hauptdokument.img29is.png": {
+        "nor": "NOR40281732",
+        "sha256": "44bcf1c71cfbe9e129198330761002f3e563bf30b7e4ed500bc48f25c20358c1",
+        "size": 626,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img29is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img29is.png"
+      },
+      "hauptdokument.img2is.png": {
+        "nor": "NOR40281732",
+        "sha256": "e5f5f791ca6f567ceffe7597d14772caf3ba0b00be88584e3f9f1e9243a1e143",
+        "size": 649,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img2is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img2is.png"
+      },
+      "hauptdokument.img30is.png": {
+        "nor": "NOR40281732",
+        "sha256": "068d3728e6ba47d7e2bed9b2cba5f60cb129971080bf4b4dc1b55519bd0b1791",
+        "size": 492,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img30is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img30is.png"
+      },
+      "hauptdokument.img31is.png": {
+        "nor": "NOR40281732",
+        "sha256": "5bee85d483c8ebf5b6189132ac706942c51abbb11bee2da069d0f54593d37b66",
+        "size": 463,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img31is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img31is.png"
+      },
+      "hauptdokument.img32is.png": {
+        "nor": "NOR40281732",
+        "sha256": "6f755123f9268bd9f53b9972c02bba2c6bda0755cf1c5ea9b564774188f41a1d",
+        "size": 490,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img32is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img32is.png"
+      },
+      "hauptdokument.img33is.png": {
+        "nor": "NOR40281732",
+        "sha256": "757584d74541546c5266dca9a611b9e1ac76d53cfb2768e3e650033a04ec3012",
+        "size": 475,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img33is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img33is.png"
+      },
+      "hauptdokument.img34is.png": {
+        "nor": "NOR40281732",
+        "sha256": "d7f82b6886153ddec2d8342312a9d3d77a45aba40901f5f27cd4d8f068a71bce",
+        "size": 689,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img34is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img34is.png"
+      },
+      "hauptdokument.img35is.png": {
+        "nor": "NOR40281732",
+        "sha256": "a76a58af0bcae3d379cb69577826c4e7499a3f96d323fa6cefb0d0f784e4cd2c",
+        "size": 568,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img35is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img35is.png"
+      },
+      "hauptdokument.img36is.png": {
+        "nor": "NOR40281732",
+        "sha256": "e5fc306ed1735eaf5829993a732b2c20222c34c4c17023d109338d1b84657830",
+        "size": 688,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img36is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img36is.png"
+      },
+      "hauptdokument.img37is.png": {
+        "nor": "NOR40281732",
+        "sha256": "82518ae72912e4a869f10e94d8d2be906d2a4d6f030e3fa704313ab419f24bb1",
+        "size": 900,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img37is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img37is.png"
+      },
+      "hauptdokument.img38is.png": {
+        "nor": "NOR40281732",
+        "sha256": "0ae993c9378e55234aeaebec92feb2fd5d9c40541a901c88ce84963c0bb9c905",
+        "size": 678,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img38is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img38is.png"
+      },
+      "hauptdokument.img39is.png": {
+        "nor": "NOR40281732",
+        "sha256": "316bbd169b92869d197128ee6aa17778b2465244cb3bb61e704bc3339f11197d",
+        "size": 874,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img39is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img39is.png"
+      },
+      "hauptdokument.img3is.png": {
+        "nor": "NOR40281732",
+        "sha256": "e949152aaf487a82dd8211af2bdbf401d9d513ffdd92355155b0a7e7a48df6bd",
+        "size": 712,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img3is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img3is.png"
+      },
+      "hauptdokument.img40is.png": {
+        "nor": "NOR40281732",
+        "sha256": "9ee011750b19b7cf230fd9662e071cf87e19e596469c2662a59d853639c135dc",
+        "size": 616,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img40is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img40is.png"
+      },
+      "hauptdokument.img41is.png": {
+        "nor": "NOR40281732",
+        "sha256": "db0ab3f37bcf73f07d4a3489439a5a3627e22357394a23fbcfbd4f6664b247d5",
+        "size": 909,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img41is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img41is.png"
+      },
+      "hauptdokument.img42is.png": {
+        "nor": "NOR40281732",
+        "sha256": "12b3365b2c243a40112241d67d5290eee05338f749ceb3c5705c1f6de4dbddfe",
+        "size": 674,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img42is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img42is.png"
+      },
+      "hauptdokument.img43is.png": {
+        "nor": "NOR40281732",
+        "sha256": "343704c5b1998be97d4eafd294d650afad9f290edab17bdfe882a556b2fb82ba",
+        "size": 630,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img43is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img43is.png"
+      },
+      "hauptdokument.img44is.png": {
+        "nor": "NOR40281732",
+        "sha256": "6702b2f428db40613816872b9e4cd0554554d65a8706da07b7a2ecfab01f2d7a",
+        "size": 694,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img44is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img44is.png"
+      },
+      "hauptdokument.img45is.png": {
+        "nor": "NOR40281732",
+        "sha256": "26274575fb85acb84b466ea9d8a33b8131f588a6612795d19b456e8c45b92fee",
+        "size": 836,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img45is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img45is.png"
+      },
+      "hauptdokument.img46is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f27be7563814649b9c7cb9b11890ce37cf223f305e51980043c8664b44a4f516",
+        "size": 489,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img46is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img46is.png"
+      },
+      "hauptdokument.img47is.png": {
+        "nor": "NOR40281732",
+        "sha256": "6a7a68695969645da7b7a65bd5dc96f597751b555c7d89bdf8c25a719467bd70",
+        "size": 745,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img47is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img47is.png"
+      },
+      "hauptdokument.img48is.png": {
+        "nor": "NOR40281732",
+        "sha256": "0cee10015d0ec60d6422ee56e2e3ede9c96155303c026bf7138c75d84382633d",
+        "size": 500,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img48is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img48is.png"
+      },
+      "hauptdokument.img49is.png": {
+        "nor": "NOR40281732",
+        "sha256": "0cee10015d0ec60d6422ee56e2e3ede9c96155303c026bf7138c75d84382633d",
+        "size": 500,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img49is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img49is.png"
+      },
+      "hauptdokument.img4is.png": {
+        "nor": "NOR40281732",
+        "sha256": "c76d55686c812a0ad718e4bc0343737fef63fe4360331e74bc619e41ff031039",
+        "size": 656,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img4is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img4is.png"
+      },
+      "hauptdokument.img50is.png": {
+        "nor": "NOR40281732",
+        "sha256": "ed0d723462793f962e75c4117352db45506d8ba60939561800b6a0205b45959b",
+        "size": 546,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img50is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img50is.png"
+      },
+      "hauptdokument.img51is.png": {
+        "nor": "NOR40281732",
+        "sha256": "b231976abf1df36ac68b28f123dd29b9d2cca1dd62e5e48e3202d47f85323ff0",
+        "size": 561,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img51is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img51is.png"
+      },
+      "hauptdokument.img52is.png": {
+        "nor": "NOR40281732",
+        "sha256": "4e004ae2a5b73b039fc1f59e67f7259b8e67bb130c4ad54b7eaa615b807f5feb",
+        "size": 737,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img52is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img52is.png"
+      },
+      "hauptdokument.img53is.png": {
+        "nor": "NOR40281732",
+        "sha256": "e639ea878ca4a260aed12e345d46430f766bc1243b01e09fb80e66f1669c08c3",
+        "size": 641,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img53is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img53is.png"
+      },
+      "hauptdokument.img54is.png": {
+        "nor": "NOR40281732",
+        "sha256": "fcff520fa8a27395a748e0fcd79cc895c12e9115a349fd3b058245c19a93db44",
+        "size": 790,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img54is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img54is.png"
+      },
+      "hauptdokument.img55is.png": {
+        "nor": "NOR40281732",
+        "sha256": "54b91cbf8a99e0adef5d73a87208ca88cb1abd96f646ad3dee6124a2bf338b35",
+        "size": 716,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img55is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img55is.png"
+      },
+      "hauptdokument.img56is.png": {
+        "nor": "NOR40281732",
+        "sha256": "06a42958ef44f4a6e2e4e3dd5b81ce7c056cb0b18a7f3e49db2ecbfa9937477b",
+        "size": 681,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img56is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img56is.png"
+      },
+      "hauptdokument.img57is.png": {
+        "nor": "NOR40281732",
+        "sha256": "587c271c46c08d7bcb33e47a066e1bc34fee8722a88ff0b79791a815edf9d270",
+        "size": 722,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img57is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img57is.png"
+      },
+      "hauptdokument.img58is.png": {
+        "nor": "NOR40281732",
+        "sha256": "0719018a04816f3aee23fedc0c02b1d462752f98fcb3c9668d1977829ac0f350",
+        "size": 685,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img58is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img58is.png"
+      },
+      "hauptdokument.img59is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img59is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img59is.png"
+      },
+      "hauptdokument.img5is.png": {
+        "nor": "NOR40281732",
+        "sha256": "63ed81d2b2753ebc03fea6ebbd35f7087093a035b125d1ee6e367bced163110f",
+        "size": 609,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img5is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img5is.png"
+      },
+      "hauptdokument.img60is.png": {
+        "nor": "NOR40281732",
+        "sha256": "32d95a2324c71ffe2af571edb4ff9aed3ed156de03375b273bd358ba1aff2ccd",
+        "size": 803,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img60is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img60is.png"
+      },
+      "hauptdokument.img61is.png": {
+        "nor": "NOR40281732",
+        "sha256": "0cee10015d0ec60d6422ee56e2e3ede9c96155303c026bf7138c75d84382633d",
+        "size": 500,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img61is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img61is.png"
+      },
+      "hauptdokument.img62is.png": {
+        "nor": "NOR40281732",
+        "sha256": "38857f50bbe7ee30914f126de924e0ffb7fa595d615fa4b4f6ae0eed88f66bcb",
+        "size": 507,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img62is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img62is.png"
+      },
+      "hauptdokument.img63is.png": {
+        "nor": "NOR40281732",
+        "sha256": "0cee10015d0ec60d6422ee56e2e3ede9c96155303c026bf7138c75d84382633d",
+        "size": 500,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img63is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img63is.png"
+      },
+      "hauptdokument.img64is.png": {
+        "nor": "NOR40281732",
+        "sha256": "38857f50bbe7ee30914f126de924e0ffb7fa595d615fa4b4f6ae0eed88f66bcb",
+        "size": 507,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img64is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img64is.png"
+      },
+      "hauptdokument.img65is.png": {
+        "nor": "NOR40281732",
+        "sha256": "af283bc3095987ae066a93fb8b14766f18c3c719d301be61f585a897d99be41a",
+        "size": 482,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img65is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img65is.png"
+      },
+      "hauptdokument.img66is.png": {
+        "nor": "NOR40281732",
+        "sha256": "af283bc3095987ae066a93fb8b14766f18c3c719d301be61f585a897d99be41a",
+        "size": 482,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img66is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img66is.png"
+      },
+      "hauptdokument.img67is.png": {
+        "nor": "NOR40281732",
+        "sha256": "43fc77ffd1849cf871158554fff8472e2f5d81e7def21f99e686857d26b397b1",
+        "size": 821,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img67is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img67is.png"
+      },
+      "hauptdokument.img68is.png": {
+        "nor": "NOR40281732",
+        "sha256": "b0f1d19570be2d479a980ef80dc398982c117e3c9899115692a006c26d951a63",
+        "size": 660,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img68is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img68is.png"
+      },
+      "hauptdokument.img69is.png": {
+        "nor": "NOR40281732",
+        "sha256": "78430598135942ec828396432a78c0055d3c865e97fe4e7c71e0bf2e839189f6",
+        "size": 676,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img69is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img69is.png"
+      },
+      "hauptdokument.img6is.png": {
+        "nor": "NOR40281732",
+        "sha256": "3f3369afc3ece3c08a44abedc6671f1ca0ebf3c53918371c3a7b5c99ae1df7c5",
+        "size": 608,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img6is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img6is.png"
+      },
+      "hauptdokument.img70is.png": {
+        "nor": "NOR40281732",
+        "sha256": "850bd868f5ab67e164f2aa13b02c014ecb07a712ab71b3831abb0d856bf13ca3",
+        "size": 666,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img70is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img70is.png"
+      },
+      "hauptdokument.img71is.png": {
+        "nor": "NOR40281732",
+        "sha256": "e651cd52f41482bdede77ece4463e576866f9443c25ad346bbc9b9f7df0012a3",
+        "size": 715,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img71is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img71is.png"
+      },
+      "hauptdokument.img72is.png": {
+        "nor": "NOR40281732",
+        "sha256": "9696fe10ed0ab5cf963a65435c85721936cd8679042f020e0dbb13d7b306bb67",
+        "size": 720,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img72is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img72is.png"
+      },
+      "hauptdokument.img73is.png": {
+        "nor": "NOR40281732",
+        "sha256": "c7c691b90aa513442c0788539a1d7f203a12152b316f0cf947b5833471f3acc9",
+        "size": 729,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img73is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img73is.png"
+      },
+      "hauptdokument.img74is.png": {
+        "nor": "NOR40281732",
+        "sha256": "5a5567e5a99bb4ff9534ad4478854e9318cf86a85c93afb5a70feab004e30fe9",
+        "size": 493,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img74is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img74is.png"
+      },
+      "hauptdokument.img75is.png": {
+        "nor": "NOR40281732",
+        "sha256": "0cee10015d0ec60d6422ee56e2e3ede9c96155303c026bf7138c75d84382633d",
+        "size": 500,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img75is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img75is.png"
+      },
+      "hauptdokument.img76is.png": {
+        "nor": "NOR40281732",
+        "sha256": "38857f50bbe7ee30914f126de924e0ffb7fa595d615fa4b4f6ae0eed88f66bcb",
+        "size": 507,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img76is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img76is.png"
+      },
+      "hauptdokument.img77is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img77is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img77is.png"
+      },
+      "hauptdokument.img78is.png": {
+        "nor": "NOR40281732",
+        "sha256": "b1723d5fa9b2341bd98740d0d99b2946f66577bc6953764bd5fdd1245242ef70",
+        "size": 804,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img78is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img78is.png"
+      },
+      "hauptdokument.img79is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img79is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img79is.png"
+      },
+      "hauptdokument.img7is.png": {
+        "nor": "NOR40281732",
+        "sha256": "b996aed9f2c7ee045505fbb1cdbf71010289494a6147ed759d6a49fafe27961f",
+        "size": 820,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img7is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img7is.png"
+      },
+      "hauptdokument.img80is.png": {
+        "nor": "NOR40281732",
+        "sha256": "70b9c6f493ac5b312552fdef1c6af047fb947b77de9f539b635ab90e1ed8f94d",
+        "size": 719,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img80is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img80is.png"
+      },
+      "hauptdokument.img81is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img81is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img81is.png"
+      },
+      "hauptdokument.img82is.png": {
+        "nor": "NOR40281732",
+        "sha256": "296d9b86a032d8b30639ffe18954d4beef6c307f7219e218bf40f51b3f1b67e2",
+        "size": 802,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img82is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img82is.png"
+      },
+      "hauptdokument.img83is.png": {
+        "nor": "NOR40281732",
+        "sha256": "6bab38e975cc11d4afe87b48e64727758934e4f48a5e103cace676b96830b48f",
+        "size": 687,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img83is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img83is.png"
+      },
+      "hauptdokument.img84is.png": {
+        "nor": "NOR40281732",
+        "sha256": "a1b492bf0110d5434aa61e0513acd91c7dc1c3045fadc32172bd18522116b95f",
+        "size": 812,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img84is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img84is.png"
+      },
+      "hauptdokument.img85is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f19b3f5ac67a783d501f626827c83423d18b4d687bb4683005b20e8e2fb4633c",
+        "size": 456,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img85is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img85is.png"
+      },
+      "hauptdokument.img86is.png": {
+        "nor": "NOR40281732",
+        "sha256": "6ee1d1ad3c3d44e49d6e4f5490bc3c7d9d0fa491bee47ef2ab798544717503e6",
+        "size": 488,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img86is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img86is.png"
+      },
+      "hauptdokument.img87is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img87is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img87is.png"
+      },
+      "hauptdokument.img88is.png": {
+        "nor": "NOR40281732",
+        "sha256": "9a4b98a74073ba073711a09e8578bb99b71057aca46494ef8353ddbe7b234f93",
+        "size": 871,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img88is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img88is.png"
+      },
+      "hauptdokument.img89is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img89is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img89is.png"
+      },
+      "hauptdokument.img8is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f8e5bf2878747a4abdb4343c3a6f22f89132813b387b9fb64b26be153f2d18b4",
+        "size": 705,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img8is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img8is.png"
+      },
+      "hauptdokument.img90is.png": {
+        "nor": "NOR40281732",
+        "sha256": "0584bb7de797d6946ca87f861e4f7dd4ffda9174813635879f849f49d1ec6293",
+        "size": 694,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img90is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img90is.png"
+      },
+      "hauptdokument.img91is.png": {
+        "nor": "NOR40281732",
+        "sha256": "4d2bf09c8d9d2d14ea12ac6223e76fa425084ed92b338ef5ab32087038bc4677",
+        "size": 599,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img91is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img91is.png"
+      },
+      "hauptdokument.img92is.png": {
+        "nor": "NOR40281732",
+        "sha256": "376c182dc4ef2aebfb32d8c9767ab8e5593e42f291d9756374be3b4941fe20db",
+        "size": 881,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img92is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img92is.png"
+      },
+      "hauptdokument.img93is.png": {
+        "nor": "NOR40281732",
+        "sha256": "f27be7563814649b9c7cb9b11890ce37cf223f305e51980043c8664b44a4f516",
+        "size": 489,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img93is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img93is.png"
+      },
+      "hauptdokument.img94is.png": {
+        "nor": "NOR40281732",
+        "sha256": "41c42aa50ec08f4e16dc7b945b499c9e4050b082da8e4de570dd1b8c10be1fbd",
+        "size": 617,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img94is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img94is.png"
+      },
+      "hauptdokument.img95is.png": {
+        "nor": "NOR40281732",
+        "sha256": "41c42aa50ec08f4e16dc7b945b499c9e4050b082da8e4de570dd1b8c10be1fbd",
+        "size": 617,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img95is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img95is.png"
+      },
+      "hauptdokument.img96is.png": {
+        "nor": "NOR40281732",
+        "sha256": "2bf79587d21b7a791d7a2601b49e681c970a75cbf9985e4fde259c336109be4b",
+        "size": 692,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img96is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img96is.png"
+      },
+      "hauptdokument.img97is.png": {
+        "nor": "NOR40281732",
+        "sha256": "ecc7ff39befc0a502a77a383125c6060fbccc1d97a19b3179016690d65237c47",
+        "size": 521,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img97is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img97is.png"
+      },
+      "hauptdokument.img98is.png": {
+        "nor": "NOR40281732",
+        "sha256": "41c42aa50ec08f4e16dc7b945b499c9e4050b082da8e4de570dd1b8c10be1fbd",
+        "size": 617,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img98is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img98is.png"
+      },
+      "hauptdokument.img99is.png": {
+        "nor": "NOR40281732",
+        "sha256": "86a436b719ef482d7bec921e68875c057e7ee2a93f11aa3c92e32466830abf1f",
+        "size": 483,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img99is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img99is.png"
+      },
+      "hauptdokument.img9is.png": {
+        "nor": "NOR40281732",
+        "sha256": "a2644e79f82e460600d18f288a903a8e6e2fd8576fb24979071d87f42073c602",
+        "size": 696,
+        "src": "/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img9is.png",
+        "url": "https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281732/hauptdokument.img9is.png"
+      }
+    },
+    "inkrafttretensdatum": "2027-09-01",
+    "kundmachungsorgan": "BGBl. Nr. 88/1985 zuletzt geändert durch BGBl. II Nr. 323/2026 ",
+    "kurztitel": "Lehrpläne – allgemeinbildende höhere Schulen",
+    "nor": "NOR40281732",
+    "retrieval_date": "2026-12-24"
+  },
   "bildungsstandards": {
     "artikel_paragraph_anlage": "Anl. 1",
     "ausserkrafttretensdatum": null,

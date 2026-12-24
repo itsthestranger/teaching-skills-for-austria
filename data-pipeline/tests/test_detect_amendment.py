@@ -378,7 +378,7 @@ def test_real_baseline_manifest_is_tracked_and_loadable() -> None:
         "-- detect_amendment.py has nothing to diff against otherwise"
     )
     manifest = A.load_manifest(REAL_BASELINE_PATH)
-    assert set(manifest) == {"bildungsstandards", "mittelschule", "volksschule"}
+    assert set(manifest) == {"ahs", "bildungsstandards", "mittelschule", "volksschule"}
 
 
 def test_real_baseline_diffed_against_itself_is_clean() -> None:

@@ -57,6 +57,9 @@ SHARD_SOURCES: dict[str, tuple[str, str]] = {
     "SEK1.D": ("sek1_deutsch.xml", "mittelschule.xml"),
     "SEK1.E": ("sek1_fremdsprache.xml", "mittelschule.xml"),
     "SEK1.M": ("sek1_mathematik.xml", "mittelschule.xml"),
+    "AHS27.D": ("ahs27_deutsch.xml", "ahs.xml"),
+    "AHS27.E": ("ahs27_fremdsprache.xml", "ahs.xml"),
+    "AHS27.M": ("ahs27_mathematik.xml", "ahs.xml"),
 }
 BIST_SOURCE = ("bildungsstandards_anl1.xml", "bildungsstandards.xml")
 
@@ -93,13 +96,24 @@ def normalise(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+#: The document whose images are shipped under their bare file name. RIS numbers images from 1 in
+#: every document, so those of any other document are shipped as ``⟦ABB:<NOR>/<datei>⟧``.
+BARE_IMAGE_DOCUMENT = "NOR40271471"
+
+
 def _image_token(element: ET.Element) -> str:
     """Inline formula images are shipped as ``⟦ABB:<datei>⟧`` tokens, so the source's <img> or
     <binary><src> must be rendered the same way or every affected record would look divergent."""
     src = element.get("src") or element.get("Src") or next(
         (child.text.strip() for child in element
          if child.tag.rsplit("}", 1)[-1].lower() == "src" and child.text), "")
-    return f"⟦ABB:{Path(src.replace('\\', '/')).name}⟧" if src else "⟦ABB⟧"
+    if not src:
+        return "⟦ABB⟧"
+    path = Path(src.replace("\\", "/"))
+    document = path.parent.name
+    if not re.fullmatch(r"NOR[0-9]+", document) or document == BARE_IMAGE_DOCUMENT:
+        return f"⟦ABB:{path.name}⟧"
+    return f"⟦ABB:{document}/{path.name}⟧"
 
 
 @dataclass

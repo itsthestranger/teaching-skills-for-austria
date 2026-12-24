@@ -46,7 +46,7 @@ def _bist_shards() -> list[Path]:
 def test_the_dataset_shape_is_what_these_tests_assume() -> None:
     """A guard against the assertions below quietly becoming vacuous: if a shard is removed or
     a glob stops matching, an empty file list would make every parametrised test pass."""
-    assert len(_curriculum_files()) == 38, "expected the 38 shipped curriculum files"
+    assert len(_curriculum_files()) == 56, "expected the 38 + 18 (AHS from 2027) shipped curriculum files"
     assert len(_bist_shards()) == 5, "expected the five shipped Bildungsstandards shards"
     assert CROSSWALK.is_file()
     assert MANIFEST.is_file(), "manifest.json is committed even though resources/ is gitignored"
@@ -80,16 +80,17 @@ def test_every_stand_matches_the_retrieval_date_recorded_in_the_manifest() -> No
     """The date must be the one the fetcher actually recorded, not a plausible-looking value
     typed into the data by hand."""
     manifest = _load(MANIFEST)
-    lehrplan_dates = {manifest[key]["retrieval_date"] for key in ("mittelschule", "volksschule")}
+    lehrplan = {manifest[key]["nor"]: manifest[key]["retrieval_date"] for key in ("mittelschule", "volksschule", "ahs")}
     bist_date = manifest["bildungsstandards"]["retrieval_date"]
 
     for path in _curriculum_files():
-        assert _load(path)["meta"]["provenienz"]["stand"] in lehrplan_dates, path.name
+        provenienz = _load(path)["meta"]["provenienz"]
+        assert provenienz["stand"] == lehrplan[provenienz["nor"]], path.name
     for path in _bist_shards():
         assert _load(path)["meta"]["provenienz"]["stand"] == bist_date, path.name
 
     quellen = _load(CROSSWALK)["meta"]["quellen"]
-    assert quellen["lehrplan"]["stand"] in lehrplan_dates
+    assert {lehrplan[nor] for nor in quellen["lehrplan"]["nor"]} == {quellen["lehrplan"]["stand"]}
     assert quellen["bildungsstandards"]["stand"] == bist_date
 
 

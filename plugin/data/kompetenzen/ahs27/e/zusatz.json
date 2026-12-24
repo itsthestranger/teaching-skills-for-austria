@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "lehrplan_fassung": "BGBl. Nr. 88/1985 zuletzt geändert durch BGBl. II Nr. 323/2026",
+    "dataset_version": "2026-12-24",
+    "band": "SEK1",
+    "fach": {
+      "code": "E",
+      "name": "(Erste) Lebende Fremdsprache"
+    },
+    "uebergreifende_themen_fach": [
+      "Bildungs-, Berufs- und Lebensorientierung",
+      "Entrepreneurship Education",
+      "Kulturelle und interkulturelle Bildung",
+      "Medienbildung",
+      "Politische Bildung und Demokratiebildung",
+      "Wissenschaftsbildung",
+      "Verkehrs- und Mobilitätsbildung",
+      "Wirtschafts-, Finanz- und Verbraucherbildung"
+    ],
+    "uebergreifende_themen_legende": {
+      "1": "Bildungs-, Berufs- und Lebensorientierung",
+      "2": "Entrepreneurship Education",
+      "3": "Gesundheitsförderung und Sexualpädagogik",
+      "4": "Informatische Bildung",
+      "5": "Kulturelle und interkulturelle Bildung",
+      "6": "Medienbildung",
+      "7": "Politische Bildung und Demokratiebildung",
+      "8": "Reflexive Geschlechterpädagogik und Gleichstellung",
+      "9": "Wissenschaftsbildung",
+      "10": "Sprachliche Bildung und Lesen",
+      "11": "Umweltbildung für nachhaltige Entwicklung",
+      "12": "Verkehrs- und Mobilitätsbildung",
+      "13": "Wirtschafts-, Finanz- und Verbraucherbildung"
+    },
+    "differenzierungs_achse": {
+      "typ": "lehrplan_generisch",
+      "niveaus": [
+        "grundlegend",
+        "erweitert",
+        "vertiefend"
+      ],
+      "quelle": "Kompetenzbeschreibungen + Anwendungsbereiche je Schulstufe",
+      "optional_material": "docs/",
+      "gers": {
+        "typ": "gers",
+        "referenzrahmen": "Gemeinsamer Europäischer Referenzrahmen (GeR)",
+        "niveaus": [
+          "A1",
+          "A2",
+          "B1"
+        ],
+        "je_stufe_ausgewiesen": true,
+        "je_stufe": {
+          "K1": {
+            "niveau": "A1/A2",
+            "satz": "In allen vier Kompetenzbereichen wird das Zielniveau A1/A2 angestrebt.",
+            "abschnitt": "Kompetenzbeschreibungen und Anwendungsbereiche, Lehrstoff (1. bis 4. Klasse):",
+            "quell_index": 47
+          },
+          "K2": {
+            "niveau": "A2",
+            "satz": "In allen vier Kompetenzbereichen wird das Zielniveau A2 angestrebt.",
+            "abschnitt": "Kompetenzbeschreibungen und Anwendungsbereiche, Lehrstoff (1. bis 4. Klasse):",
+            "quell_index": 65
+          },
+          "K3": {
+            "niveau": "A2+",
+            "satz": "In allen vier Kompetenzbereichen wird das Zielniveau A2+ angestrebt.",
+            "abschnitt": "Kompetenzbeschreibungen und Anwendungsbereiche, Lehrstoff (1. bis 4. Klasse):",
+            "quell_index": 83
+          },
+          "K4": {
+            "niveau": "A2+ mit ausgewählten Deskriptoren aus B1",
+            "satz": "In allen vier Kompetenzbereichen wird das Zielniveau A2+ mit ausgewählten Deskriptoren aus B1 angestrebt.",
+            "abschnitt": "Kompetenzbeschreibungen und Anwendungsbereiche, Lehrstoff (1. bis 4. Klasse):",
+            "quell_index": 101
+          }
+        }
+      }
+    },
+    "anwendungsbereiche_status": "optional_sektion",
+    "anwendungsbereiche_bindung": "prosa",
+    "bildungsstandard_bezug": "verordnet",
+    "lehrstoff_quelle": "aus_anwendungsbereichen",
+    "provenienz": {
+      "quelle": "RIS Bundesrecht konsolidiert",
+      "kurztitel": "Lehrpläne – allgemeinbildende höhere Schulen",
+      "nor": "NOR40281732",
+      "kundmachung": "BGBl. Nr. 88/1985 zuletzt geändert durch BGBl. II Nr. 323/2026",
+      "anlage": "Anl. 1",
+      "teil": "ACHTER TEIL",
+      "stand": "2026-12-24"
+    },
+    "geltung": {
+      "schulart": "ahs",
+      "ab": "2027-09-01",
+      "fundstelle": "Art. 3 § 2 Abs. 33 Z 1 der Verordnung BGBl. Nr. 88/1985 in der Fassung BGBl. II Nr. 323/2026"
+    }
+  },
+  "kompetenzbereiche": [],
+  "zusatzkompetenzen": [],
+  "digitale_technologien_vorschlaege": []
+}

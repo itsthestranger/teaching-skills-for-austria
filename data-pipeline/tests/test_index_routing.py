@@ -47,8 +47,9 @@ FAKE_MANIFEST = {
         "kundmachungsorgan": "BGBl. II Nr. 1/2023  ",
         "artikel_paragraph_anlage": "Anl. 1",
         "retrieval_date": "2026-01-01",
+        "inkrafttretensdatum": "2027-09-01",
     }
-    for band in ("mittelschule", "volksschule")
+    for band in ("mittelschule", "volksschule", "ahs")
 }
 
 #: spec key -> fixture, covering all six shards and, with them, all four
@@ -61,6 +62,9 @@ SHARDS = [
     ("PRIM.D", "prim_deutsch.xml"),
     ("PRIM.M", "prim_mathematik.xml"),
     ("PRIM.SU", "prim_sachunterricht.xml"),
+    ("AHS27.M", "ahs27_mathematik.xml"),
+    ("AHS27.D", "ahs27_deutsch.xml"),
+    ("AHS27.E", "ahs27_fremdsprache.xml"),
 ]
 
 

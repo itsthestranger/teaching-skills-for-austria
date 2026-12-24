@@ -84,6 +84,17 @@
           "enum": ["verordnet", "keine_verordnung"],
           "description": "E12-02 audit: lets finde_bildungsstandard_bezug read a data fact instead of hardcoding the Sachunterricht exception -- Sachunterricht has no Bildungsstandard verordnet at all, every other of the six shards does. REQUIRED since E12-16: build_dataset.py emits it (E12-11) and all six shipped shards carry it."
         },
+        "geltung": {
+          "type": "object",
+          "description": "Only where a curriculum applies to one school type from a given day: AHS27.*, the AHS curriculum in force from 2027-09-01. kompetenz.py's lehrplan_fuer reads 'schulart' and 'ab'. 'fundstelle' names the provision that puts it in force.",
+          "required": ["schulart", "ab", "fundstelle"],
+          "additionalProperties": false,
+          "properties": {
+            "schulart": { "enum": ["ahs"] },
+            "ab": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+            "fundstelle": { "type": "string" }
+          }
+        },
         "provenienz": { "$ref": "#/$defs/provenienz" }
       }
     },
@@ -146,7 +157,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^AT\\.LP23\\.(PRIM|SEK1)\\.[A-Z]+\\.[A-Z][A-Z0-9]*\\.(K[1-4]|SCH[1-4])\\.[0-9]{2}$",
+          "pattern": "^AT\\.(LP23\\.(PRIM|SEK1)|AHS27\\.SEK1)\\.[A-Z]+\\.[A-Z][A-Z0-9]*\\.(K[1-4]|SCH[1-4])\\.[0-9]{2}$",
           "description": "AT.LP23.<Band>.<Fach>.<Bereich>.<Stufe>.<lfd>. Structural shape only -- area codes are not enumerated here, that table belongs to data-pipeline/schema/id_schema.py (owned by a parallel task)."
         },
         "band": { "type": "string", "enum": ["PRIM", "SEK1"] },
@@ -219,7 +230,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^AT\\.LP23\\.(PRIM|SEK1)\\.[A-Z]+\\.(AB|DT)\\.([A-Z][A-Z0-9]*\\.)?(K[1-4]|SCH[1-4])\\.[0-9]{2}$",
+          "pattern": "^AT\\.(LP23\\.(PRIM|SEK1)|AHS27\\.SEK1)\\.[A-Z]+\\.(AB|DT)\\.([A-Z][A-Z0-9]*\\.)?(K[1-4]|SCH[1-4])\\.[0-9]{2}$",
           "description": "AT.LP23.<Band>.<Fach>.AB.<Bereich>.<Stufe>.<lfd> for a praezisierung item; .DT. instead of .AB. for a digitale_technologien item. The <Bereich> segment (and its trailing dot) is entirely absent for the area-free form (data-pipeline/schema/id_schema.py, E-P3): AT.LP23.<Band>.<Fach>.<Art>.<Stufe>.<lfd>, used only for bindung: stufe items (PRIM.D, PRIM.SU), which attach to a whole school year and no area at all -- inventing one would assert a scoping the regulation does not make. Structural shape only, per the frozen ID grammar owned by data-pipeline/schema/id_schema.py."
         },
         "band": { "type": "string", "enum": ["PRIM", "SEK1"] },
@@ -285,7 +296,7 @@
           "pattern": "^⟦ABB:.+⟧$",
           "description": "The exact in-text token, e.g. ⟦ABB:hauptdokument.img1is.png⟧ (U+27E6/U+27E7)."
         },
-        "datei": { "type": "string", "description": "Bare filename, e.g. 'hauptdokument.img1is.png'." },
+        "datei": { "type": "string", "description": "Bare filename for images of NOR40271471, e.g. 'hauptdokument.img1is.png'; with the document for every later source, e.g. 'NOR40281732/hauptdokument.img1is.png', because RIS numbers the images of each document from 1. Key of registry.json." },
         "nor": { "type": "string", "pattern": "^NOR[0-9]+$" },
         "pfad": { "type": "string", "description": "Plugin-relative path, e.g. 'data/abbildungen/NOR40271471/hauptdokument.img1is.png'." },
         "quelle_url": { "type": "string", "format": "uri" },
