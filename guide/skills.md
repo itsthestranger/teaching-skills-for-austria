@@ -40,12 +40,13 @@ invented**, and it depends on the stage rather than the subject:
 | | Axis | Tiers |
 |---|---|---|
 | **Primary** (German, maths, general studies) | from the competence descriptions and application areas per school year | grundlegend · erweitert · vertiefend |
-| **Lower secondary** (German, English, maths) | Standard / Standard AHS, **from the second year on** | Standard · Standard AHS |
+| **Mittelschule** (German, English, maths) | Standard / Standard AHS, **from the second year on** | Standard · Standard AHS |
+| **AHS lower secondary** (German, English, maths) | as in primary school: its curriculum has no such levels | grundlegend · erweitert · vertiefend |
 
 Where the curriculum offers more, the skills use it: in **lower secondary mathematics** the
 `allenfalls` content as enrichment, in **English** the CEFR target level per year (1st A1/A2 ·
 2nd A2 · 3rd A2+ · 4th A2+ with selected B1 descriptors). The skill uses the axis the dataset
-returns for the chosen competence, and no other. In the first year of lower secondary the
+returns for the chosen competence, and no other. In the first year of the Mittelschule the
 Standard / Standard AHS axis does not exist yet, and the skill will say so rather than invent one.
 
 > „Differenziere diese Einheit für eine heterogene 2. Klasse."

@@ -18,6 +18,7 @@ Pure stdlib, offline.
 from __future__ import annotations
 
 import argparse
+import io
 import re
 import zipfile
 from pathlib import Path
@@ -25,7 +26,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugin"
 NAME = "teaching-skills-austria-app"
-SKIP = {"__pycache__", "LICENSE", "SKILL.md"}
+SKIP = {"__pycache__", "LICENSE", "SKILL.md", ".gitkeep"}
+#: Formula images shipped as one ZIP file that the set-up unpacks: one skill alone has at most 200 files, a
+#: precaution, since the limit for uploads is not documented.
+GEPACKT = ("data/abbildungen/NOR40281732",)
 #: An upload may hold one SKILL.md per skill, so instructions of another skill get a different name.
 OTHER_SKILL = re.compile(r"(plugin/skills/at-[a-z]+(?:-[a-z]+)*/)SKILL\.md")
 SETUP = """
@@ -37,7 +41,8 @@ dem ersten Befehl, im Arbeitsordner einrichten, nicht im Ordner der Skill:
 
 ```bash
 SKILL="<voller Pfad des Ordners dieser Skill>"
-ln -sfn "$SKILL/plugin" plugin || cp -r "$SKILL/plugin" .
+[ -e plugin ] || { cp -r "$SKILL/plugin" . && chmod -R u+w plugin; }
+for z in plugin/data/abbildungen/*.zip; do python3 -m zipfile -e "$z" "${z%.zip}"; done
 python3 -c "import docx" || pip install python-docx
 ```
 
@@ -81,6 +86,9 @@ def _shared() -> dict[str, bytes]:
     out = {}
     for folder in (PLUGIN / "scripts", PLUGIN / "data", PLUGIN / "skills"):
         out.update({f"plugin/{p.relative_to(PLUGIN).as_posix()}": p.read_bytes() for p in _files(folder)})
+    for ordner in GEPACKT:
+        bilder = {name: out.pop(name) for name in list(out) if name.startswith(f"plugin/{ordner}/")}
+        out[f"plugin/{ordner}.zip"] = _zip({name.rsplit("/", 1)[1]: data for name, data in bilder.items()})
     # the licence of the pictures travels with them; only the copies of our own licence are skipped
     for skill in sorted((PLUGIN / "skills").glob("at-*")):
         text = OTHER_SKILL.sub(r"\1ANLEITUNG.md", (skill / "SKILL.md").read_text(encoding="utf-8"))
@@ -110,13 +118,19 @@ def skills() -> dict[str, dict[str, bytes]]:
     return out
 
 
-def _write(path: Path, files: dict[str, bytes]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+def _zip(files: dict[str, bytes]) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
         for name in sorted(files):
             info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
             info.compress_type, info.external_attr = zipfile.ZIP_DEFLATED, 0o644 << 16
             z.writestr(info, files[name])
+    return buffer.getvalue()
+
+
+def _write(path: Path, files: dict[str, bytes]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(_zip(files))
 
 
 def build(outdir: Path) -> list[Path]:

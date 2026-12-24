@@ -29,7 +29,7 @@ gleich ein konkretes Blatt vorschlagen. Alles andere selbst festlegen und in der
   AHS-Unterstufe: `"grade": "1. Klasse"`, `"fach": "SEK1.M"` / `SEK1.D` / `SEK1.E`. „1. Klasse“ ist
   zweideutig: Nennt die Lehrkraft die Schulart nicht und verrät das Thema sie nicht, nachfragen.
 - **Will die Lehrkraft eine Lehrplan-Verankerung**, die Kompetenz mit `finde_kompetenz` suchen
-  (`plugin/skills/at-unterrichtsplanung/references/kompetenzdaten.md`) und als `kompetenz_id` angeben;
+  (`plugin/skills/at-unterrichtsplanung/references/kompetenzdaten.md`; AHS ab 1. 9. 2027: Shards `AHS27.*`) und als `kompetenz_id` angeben;
   sie steht dann wörtlich auf dem Lösungsblatt. Sonst weglassen. Nie eine ID raten.
 - Ein Übungsblatt ist keine Leistungsfeststellung: keine Punkte, keine Noten. Für einen Test
   oder eine Schularbeit gibt es `at-leistungsfeststellung`.

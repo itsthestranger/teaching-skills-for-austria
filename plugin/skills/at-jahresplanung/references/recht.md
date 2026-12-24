@@ -1,8 +1,8 @@
 # Rechtliche Grundlagen der Jahresplanung
 
 Quelle: Lehrplan der Volksschule (NOR40271469), Lehrpläne der Mittelschulen (NOR40271471), Lehrplan der AHS (Anlage A,
-NOR40264238, gültig bis 31. 8. 2027), Schulunterrichtsgesetz (SchUG), Schulzeitgesetz 1985 (SchZG) und die Schulzeitgesetze der
-Länder, gelesen im RIS am 24. 12. 2026. Von der AHS ist nur die Unterstufe erfasst. Zusammengefasst, nur Text in
+NOR40264238, gültig bis 31. 8. 2027, und NOR40281732, gültig ab 1. 9. 2027; in allen Punkten hier gleich),
+Schulunterrichtsgesetz (SchUG), Schulzeitgesetz 1985 (SchZG) und die Schulzeitgesetze der Länder, gelesen im RIS am 24. 12. 2026. Von der AHS ist nur die Unterstufe erfasst. Zusammengefasst, nur Text in
 Anführungszeichen ist wörtlich; keine Rechtsauskunft. Verbindlich ist das Gesetzblatt. Nicht geprüft sind Erlässe,
 Dienstrecht, Sonderformen und schulautonome Regelungen.
 

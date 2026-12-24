@@ -33,8 +33,8 @@ Person. "Lehrkraft-seitig" bezeichnet die Zielgruppe eines Dokuments, im Untersc
 
    | Fachgruppe | Referenzdatei | Shard(s) (`Band.Fach`) |
    |---|---|---|
-   | Sprachen | `references/sprachen.md` | `PRIM.D`, `SEK1.D`, `SEK1.E` |
-   | Mathematik | `references/mathematik.md` | `PRIM.M`, `SEK1.M` |
+   | Sprachen | `references/sprachen.md` | `PRIM.D`, `SEK1.D`, `SEK1.E`, `AHS27.D`, `AHS27.E` |
+   | Mathematik | `references/mathematik.md` | `PRIM.M`, `SEK1.M`, `AHS27.M` |
    | Naturwissenschaften & Sachunterricht | `references/nawi.md` | `PRIM.SU` (Biologie/Physik/Chemie Sek I: noch kein Shard) |
    | Gesellschaft | `references/gesellschaft.md` | noch kein eigener Shard (siehe Datei) |
 
@@ -46,6 +46,8 @@ Person. "Lehrkraft-seitig" bezeichnet die Zielgruppe eines Dokuments, im Untersc
 2. **Schulstufe.** Primarstufe verwendet `SCH1`–`SCH4` (1.–4. Schulstufe), Sekundarstufe I
    verwendet `K1`–`K4` (1.–4. Klasse). Diese Formate sind nicht austauschbar — die Fachreferenz
    und `references/kompetenzdaten.md` nennen, welches für welchen Shard gilt.
+   **Sekundarstufe I:** Mit `lehrplan_fuer(schulart, stichtag)` zuerst klären, welcher Lehrplan zitiert wird: `SEK1`
+   (Mittelschule) oder ab 1. 9. 2027 `AHS27` (AHS). Regeln dazu in `references/kompetenzdaten.md`, „Welcher Lehrplan?“.
 3. **Datenzugriff.** Alle amtlichen Kompetenzen, Anwendungsbereiche, Progression,
    Bildungsstandard-Bezug, übergreifende Themen und die Differenzierungsachse werden ausschließlich
    über `plugin/scripts/kompetenz.py` gelesen (die neun `finde_*`-Funktionen). Der volle
@@ -78,7 +80,8 @@ einem Ausgabe-Turn:
   **ausschließlich**, wenn `finde_differenzierung(id)["niveaus"]` für die gewählte Kompetenz
   tatsächlich nicht leer ist. Das ist die Achse aus `meta.differenzierungs_achse`
   (`references/kompetenzdaten.md` §8) — sie greift je nach `gilt_ab_stufe` erst ab einer
-  bestimmten Schulstufe (bei SEK1 M/D/E ab K2, nicht schon K1) und wird **nie** aus einer
+  bestimmten Schulstufe (bei SEK1 M/D/E ab K2, nicht schon K1), gilt nur für die Mittelschule (AHS-Klassen:
+  `finde_differenzierung(id, schulart="ahs")`, keine dieser Bezeichnungen) und wird **nie** aus einer
   festverdrahteten Fachliste angenommen. Ist `niveaus` für die konkrete Stufe leer, entfällt der
   Abschnitt ersatzlos, statt eine Unterscheidung zu behaupten, die die Quelle dort nicht trifft.
   Auch wenn er erscheint, bleibt `Standard AHS` eine Metadaten-Einstufung (Fließtext im Lehrplan)

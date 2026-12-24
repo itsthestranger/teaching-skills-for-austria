@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "dataset_version": "fixtur-1",
+    "band": "SEK1",
+    "fach": {
+      "code": "E",
+      "name": "Fixturfach E"
+    },
+    "uebergreifende_themen_fach": [
+      "Interkulturelle Bildung"
+    ],
+    "differenzierungs_achse": {
+      "typ": "lehrplan_generisch",
+      "niveaus": [
+        "grundlegend",
+        "erweitert",
+        "vertiefend"
+      ],
+      "gers": {
+        "typ": "gers",
+        "referenzrahmen": "Gemeinsamer Europäischer Referenzrahmen (Fixtur)",
+        "niveaus": [
+          "A1",
+          "A2"
+        ],
+        "je_stufe_ausgewiesen": false
+      }
+    },
+    "anwendungsbereiche_status": "optional_sektion",
+    "anwendungsbereiche_bindung": "prosa",
+    "bildungsstandard_bezug": "verordnet",
+    "lehrstoff_quelle": "aus_anwendungsbereichen",
+    "provenienz": {
+      "quelle": "RIS Bundesrecht konsolidiert",
+      "kurztitel": "Fixtur-Lehrplan AHS",
+      "nor": "NOR00000027",
+      "kundmachung": "BGBl. II Nr. 0/2026 (Fixtur, keine echte Quelle)",
+      "anlage": "Anl. 1",
+      "teil": "FIXTUR TEIL",
+      "stand": "2026-01-01"
+    },
+    "geltung": {
+      "schulart": "ahs",
+      "ab": "2027-09-01",
+      "fundstelle": "Fixtur, keine echte Quelle"
+    }
+  },
+  "teile": [
+    {
+      "datei": "epsilon.json",
+      "typ": "kompetenzbereich",
+      "nummer": null,
+      "slug": "EPSILON",
+      "name": "Epsilon-Bereich",
+      "kompetenzen": 1,
+      "anwendungsitems": 0
+    }
+  ],
+  "stichwort_index": {
+    "langsam": "epsilon.json"
+  }
+}

@@ -128,17 +128,35 @@ def iter_fetched_images(resources_dir: Path = RESOURCES_DIR) -> Iterator[tuple[s
                 yield key_dir.name, nor_dir.name, png
 
 
+def benoetigte_ahs_bilder(resources_dir: Path = RESOURCES_DIR) -> set[str]:
+    """Names of the images the shipped AHS subjects refer to. The AHS document also holds the upper
+    secondary, whose formulas are not shipped."""
+    import parse_lehrplan as PL  # imports this module
+
+    bilder: set[str] = set()
+    for schluessel, spec in PL.SUBJECT_SPECS.items():
+        if spec.lehrplan == "AHS27":
+            result = PL.parse_lehrplan(resources_dir.parent / PL.BAND_QUELLEN["AHS27"], spec, {})
+            for satz in (*result.kompetenzen, *result.anwendungsitems):
+                bilder |= {t.rsplit("/", 1)[-1] for t in PL.ABBILDUNG_TOKEN_RE.findall(satz.text)}
+    return bilder
+
+
 def install_images(
     resources_dir: Path = RESOURCES_DIR,
     plugin_dir: Path = PLUGIN_ABBILDUNGEN_DIR,
+    nur: dict[str, set[str]] | None = None,
 ) -> list[AbbildungRecord]:
-    """Copy every fetched image into plugin/data/abbildungen/<nor>/.
+    """Copy every fetched image into plugin/data/abbildungen/<nor>/; *nur* limits the documents it names
+    (by their manifest key) to the given files.
 
     Dimensions and the SHA-256 are read back from the *installed* copy, not
     the source, so what gets recorded is exactly what ships.
     """
     installed: list[AbbildungRecord] = []
-    for _key, nor, src in iter_fetched_images(resources_dir):
+    for key, nor, src in iter_fetched_images(resources_dir):
+        if nur and key in nur and src.name not in nur[key]:
+            continue
         dest_dir = plugin_dir / nor
         dest_dir.mkdir(parents=True, exist_ok=True)
         dest = dest_dir / src.name
@@ -182,7 +200,7 @@ def _cli(argv: list[str] | None = None) -> int:
         print(f"[abbildungen] {len(registry)} image(s) installed under {PLUGIN_ABBILDUNGEN_DIR}")
         records = sorted(registry.values(), key=lambda r: (r.nor, r.dateiname))
     else:
-        records = install_images()
+        records = install_images(nur={"ahs": benoetigte_ahs_bilder()} if (RESOURCES_DIR / "ahs").is_dir() else None)
         total_bytes = sum(r.groesse_bytes for r in records)
         print(f"[abbildungen] installed {len(records)} image(s), {total_bytes} bytes total")
 

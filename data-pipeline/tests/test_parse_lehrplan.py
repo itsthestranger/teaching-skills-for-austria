@@ -1719,12 +1719,12 @@ class TestNewSubjectFixtures(unittest.TestCase):
 
 
 class TestShippedSpecRegistry(unittest.TestCase):
-    """E12-08: all six specs registered, --verify wired, source band-aware."""
+    """E12-08: all specs registered, --verify wired, source band-aware."""
 
-    def test_all_six_registered(self):
+    def test_all_nine_registered(self):
         self.assertEqual(
             sorted(P.SUBJECT_SPECS),
-            ["PRIM.D", "PRIM.M", "PRIM.SU", "SEK1.D", "SEK1.E", "SEK1.M"],
+            ["AHS27.D", "AHS27.E", "AHS27.M", "PRIM.D", "PRIM.M", "PRIM.SU", "SEK1.D", "SEK1.E", "SEK1.M"],
         )
 
     def test_every_spec_has_expected_counts(self):
@@ -1737,11 +1737,11 @@ class TestShippedSpecRegistry(unittest.TestCase):
 
     def test_default_source_follows_the_band(self):
         # The CLI default must not stay pinned to the Mittelschule document:
-        # three of the six subjects live in the Volksschule one.
+        # three of the subjects live in the Volksschule one, three in the AHS one.
         for schluessel, spec in P.SUBJECT_SPECS.items():
             with self.subTest(spec=schluessel):
                 quelle = P.default_source(schluessel)
-                erwartet = "mittelschule" if spec.band == "SEK1" else "volksschule"
+                erwartet = {"SEK1": "mittelschule", "PRIM": "volksschule", "AHS27": "ahs"}[schluessel.split(".")[0]]
                 self.assertIn(erwartet, quelle.parts)
 
     def test_primary_and_lower_secondary_use_different_documents(self):

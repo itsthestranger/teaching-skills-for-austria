@@ -128,3 +128,30 @@ print(lc.resolve_abbildung_path('data/bilder/woerter.json').is_file())
 print([m['text'] for m in k.finde_lernaufgaben('SEK1.M', 'K2')])
 " """)
     assert out.splitlines()[0].startswith("True") and out.splitlines()[1] == "True" and "Pizza teilen" in out
+
+
+def test_single_skills_stay_within_200_files(built):
+    for path in (built / "einzeln").glob("*.zip"):
+        with zipfile.ZipFile(path) as z:
+            assert len(z.namelist()) <= 200, path.name
+
+
+def test_ahs_plan_works_alone_with_its_own_formulas(desk):
+    """The images of the AHS curriculum are packed for the upload; the set-up must bring every one back."""
+    from docx import Document
+    work, _, run = desk("at-jahresplanung")
+    folder = work / "plugin/data/abbildungen/NOR40281732"
+    source = ROOT / "plugin/data/abbildungen/NOR40281732"
+    assert {p.name: p.read_bytes() for p in folder.iterdir()} == {p.name: p.read_bytes() for p in source.iterdir()}
+    order = {"schulart": "ahs", "klasse": 3, "fach": "M", "land": "Wien", "schuljahr": "2027/28", "ahs_form": "gymnasium",
+             "themen": [{"titel": "Formeln", "wochen": 3, "kompetenzen": ["K2"]}, {"art": "reserve"}]}
+    (work / "auftrag.json").write_text(json.dumps(order), encoding="utf-8")
+    run("python3 plugin/scripts/jahresplan.py auftrag.json -o plan.json")
+    run(f"python3 {RENDER} plan.json --format docx --outdir fertig")
+    plan = json.loads((work / "plan.json").read_text(encoding="utf-8"))
+    used = {b["pfad"].rsplit("/", 1)[1] for s in plan["documents"][0]["sections"] for x in s["blocks"] for b in x.get("abbildungen", [])}
+    document = Document(next((work / "fertig").glob("*.docx")))
+    embedded = {r.target_part.blob for r in document.part.rels.values() if "image" in r.reltype}
+    assert len(used) > 20 and embedded == {(source / name).read_bytes() for name in used}
+    html = next((work / "fertig").glob("*.html")).read_text(encoding="utf-8")
+    assert "Abbildung fehlt" not in html and "NOR40281732" in html and "NOR40271471" not in html

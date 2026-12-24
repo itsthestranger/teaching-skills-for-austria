@@ -64,7 +64,7 @@ def test_shares_no_code_with_the_production_parsers() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Coverage -- the acceptance criterion is "all 247 competences and all 268 descriptors".
+# Coverage -- the acceptance criterion is "all 366 competences and all 268 descriptors".
 # ---------------------------------------------------------------------------
 
 
@@ -74,7 +74,8 @@ def test_covers_every_competence_the_public_api_enumerates() -> None:
         for shard in V.SHARD_SOURCES
         for record in kompetenz.finde_kompetenz(fach=shard)
     }
-    assert len(api_ids) == 247, f"expected the 247 shipped competences, got {len(api_ids)}"
+    assert set(V.SHARD_SOURCES) == set(kompetenz.ALLE_FAECHER)
+    assert len(api_ids) == 247 + 119, f"expected the 366 shipped competences, got {len(api_ids)}"
 
     checked = {
         record.record_id

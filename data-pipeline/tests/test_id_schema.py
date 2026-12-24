@@ -93,15 +93,17 @@ def test_shipped_specs_match_area_codes():
     state with a fixed area (FINDINGS V-57). ``ParseResult.bereiche`` is what
     stays at four, faithful to the regulation.
     """
-    assert set(P.SUBJECT_SPECS) == set(S.AREA_CODES) == {
-        "SEK1.M", "SEK1.D", "SEK1.E", "PRIM.D", "PRIM.M", "PRIM.SU",
-    }
+    sechs = {"SEK1.M", "SEK1.D", "SEK1.E", "PRIM.D", "PRIM.M", "PRIM.SU"}
+    assert set(S.AREA_CODES) == sechs
+    assert set(P.SUBJECT_SPECS) == set(S.SHARDS) == sechs | {"AHS27.M", "AHS27.D", "AHS27.E"}
     for schluessel, spec in P.SUBJECT_SPECS.items():
-        assert spec.bereich_slugs == S.AREA_CODES[schluessel], schluessel
+        # the AHS shards have the areas of the Mittelschule, under the same codes
+        assert spec.bereich_slugs == S.AREA_CODES[schluessel.replace("AHS27", "SEK1")], schluessel
         # ... and is the very object bereich_codes() hands out, not a copy that
         # happens to compare equal.
         assert spec.bereich_slugs == S.bereich_codes(spec.band, spec.fach_code)
-        assert f"{spec.band}.{spec.fach_code}" == schluessel
+        assert spec.schluessel == schluessel
+        assert (spec.lehrplan, spec.band, spec.fach_code) == S.SHARDS[schluessel]
 
 
 def test_gzintegrativ_code_reused_verbatim_from_the_parser():

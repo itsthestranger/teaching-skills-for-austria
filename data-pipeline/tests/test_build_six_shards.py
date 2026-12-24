@@ -1,4 +1,4 @@
-"""Build breadth across all six shards (E12-09, E12-10, E12-11).
+"""Build breadth across all shards, six and since 2026-12 the three of the AHS from 2027 (E12-09, E12-10, E12-11).
 
 Run:  .venv/bin/python -m pytest data-pipeline/tests -q
 
@@ -62,6 +62,9 @@ SHARDS = [
     ("PRIM.D", "prim_deutsch.xml", 40, 4, 0),
     ("PRIM.M", "prim_mathematik.xml", 40, 4, 0),
     ("PRIM.SU", "prim_sachunterricht.xml", 48, 6, 0),
+    ("AHS27.M", "ahs27_mathematik.xml", 42, 4, 2),
+    ("AHS27.D", "ahs27_deutsch.xml", 40, 4, 0),
+    ("AHS27.E", "ahs27_fremdsprache.xml", 37, 4, 0),
 ]
 
 #: Enough manifest for build_provenienz(); the real file is gitignored. Values
@@ -74,8 +77,9 @@ FAKE_MANIFEST = {
         "kundmachungsorgan": "BGBl. II Nr. 1/2023  ",
         "artikel_paragraph_anlage": "Anl. 1",
         "retrieval_date": "2026-01-01",
+        "inkrafttretensdatum": "2027-09-01",
     }
-    for band in ("mittelschule", "volksschule")
+    for band in ("mittelschule", "volksschule", "ahs")
 }
 
 
@@ -369,6 +373,9 @@ META = [
     ("PRIM.D", "prim_deutsch.xml", "lehrplan_generisch", None, "verordnet"),
     ("PRIM.M", "prim_mathematik.xml", "lehrplan_generisch", None, "verordnet"),
     ("PRIM.SU", "prim_sachunterricht.xml", "lehrplan_generisch", None, "keine_verordnung"),
+    ("AHS27.M", "ahs27_mathematik.xml", "lehrplan_generisch", None, "verordnet"),
+    ("AHS27.D", "ahs27_deutsch.xml", "lehrplan_generisch", None, "verordnet"),
+    ("AHS27.E", "ahs27_fremdsprache.xml", "lehrplan_generisch", None, "verordnet"),
 ]
 
 
@@ -397,12 +404,12 @@ def test_no_shard_falls_back_to_the_generic_axis_with_a_warning(caplog):
         assert spec_key in B.DIFFERENZIERUNGS_ACHSEN
 
 
-def test_only_sek1_e_carries_the_cefr_sub_axis():
-    """CEFR is an *additional* axis for SEK1.E, not a replacement (V-61)."""
+def test_only_the_foreign_language_carries_the_cefr_sub_axis():
+    """CEFR is an *additional* axis for SEK1.E and AHS27.E, not a replacement (V-61)."""
     built_gers: dict | None = None
     for spec_key, fixture, *_ in META:
         achse = next(iter(_baue(spec_key, fixture).values()))["meta"]["differenzierungs_achse"]
-        assert ("gers" in achse) == (spec_key == "SEK1.E"), spec_key
+        assert ("gers" in achse) == (spec_key in ("SEK1.E", "AHS27.E")), spec_key
         if spec_key == "SEK1.E":
             built_gers = achse["gers"]
     assert built_gers is not None

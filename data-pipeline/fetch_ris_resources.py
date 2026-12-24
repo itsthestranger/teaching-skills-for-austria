@@ -54,6 +54,7 @@ RESOURCES_DIR = SCRIPT_DIR / "resources"
 MANIFEST_PATH = RESOURCES_DIR / "manifest.json"
 DEVIATIONS_PATH = SCRIPT_DIR / "notes" / "deviations.md"
 FIXTURE_PATH = SCRIPT_DIR / "tests" / "fixtures" / "ris_search_volksschule.json"
+AHS_FIXTURE_PATH = SCRIPT_DIR / "tests" / "fixtures" / "ris_search_ahs.json"
 
 DISCOVERY_URL = "https://data.bka.gv.at/ris/api/v2.6/Bundesrecht"
 
@@ -76,7 +77,9 @@ BACKOFF_BASE_SECONDS = 1.0
 BACKOFF_MAX_SECONDS = 60.0
 REQUEST_TIMEOUT_SECONDS = 30
 
-# The three regulations this pipeline tracks, per FINDINGS.md V-03.
+# The regulations this pipeline tracks: three per FINDINGS.md V-03, and the AHS curriculum of 2026.
+# "fassung_ab": first day on which the text we want is in force. Until then a search for today's version
+# finds the text it replaces, so the search never asks for an earlier day.
 REGULATIONS: dict[str, dict[str, str]] = {
     "volksschule": {
         "gesetzesnummer": "10009275",
@@ -92,6 +95,12 @@ REGULATIONS: dict[str, dict[str, str]] = {
         "gesetzesnummer": "20006166",
         "expected_nor": "NOR40255561",
         "kurztitel": "Bildungsstandards-Verordnung",
+    },
+    "ahs": {
+        "gesetzesnummer": "10008568",
+        "expected_nor": "NOR40281732",
+        "kurztitel": "Lehrpläne – allgemeinbildende höhere Schulen",
+        "fassung_ab": "2027-09-01",
     },
 }
 
@@ -297,6 +306,11 @@ def build_discovery_url(gesetzesnummer: str, fassung_vom: str, seitennummer: int
     return DISCOVERY_URL + "?" + urllib.parse.urlencode(params)
 
 
+def fassung_fuer(cfg: dict[str, str], fassung_vom: str) -> str:
+    """The day whose version is searched for: *fassung_vom*, but not before the wanted text is in force."""
+    return max(fassung_vom, cfg.get("fassung_ab", fassung_vom))
+
+
 def fetch_all_hits(
     gesetzesnummer: str, fassung_vom: str, http: HttpClient
 ) -> list[dict]:
@@ -435,7 +449,7 @@ def resolve_regulation(
     expected_nor = cfg["expected_nor"]
 
     try:
-        refs = fetch_all_hits(gesetzesnummer, fassung_vom, http)
+        refs = fetch_all_hits(gesetzesnummer, fassung_fuer(cfg, fassung_vom), http)
         chosen, disambiguated = select_annex_node(refs, key, deviation_sink=deviation_sink)
         nor = get_nor(chosen)
         brkons = get_brkons(chosen)
@@ -843,6 +857,28 @@ def run_self_test() -> bool:
         "IMAGE_SRC_RE rejects a path missing the NOR segment",
     )
 
+    # 11. The AHS curriculum is in force from 2027-09-01 only. Asked before that day, the search must be for
+    #     that day; searching for today's version would offer the text it replaces.
+    answers = json.loads(AHS_FIXTURE_PATH.read_text(encoding="utf-8"))
+
+    class RecordedHttp:
+        def get_json(self, url: str) -> dict:
+            return answers[urllib.parse.parse_qs(urllib.parse.urlparse(url).query)["Fassung.FassungVom"][0]]
+
+    ahs = REGULATIONS["ahs"]
+    resolved = resolve_regulation("ahs", ahs, "2026-12-24", RecordedHttp(), False, recording_sink)
+    check(
+        (resolved["nor"], resolved["inkrafttretensdatum"]) == ("NOR40281732", "2027-09-01"),
+        f"ahs resolves to the text in force from 2027-09-01, got {resolved['nor']}",
+    )
+    check(
+        [get_nor(r) for r in fetch_all_hits(ahs["gesetzesnummer"], "2026-12-24", RecordedHttp())
+         if get_brkons(r)["ArtikelParagraphAnlage"] == ANNEX_MARKER] == ["NOR40264238"],
+        "without that day the search would return NOR40264238, the text valid until 2027-08-31",
+    )
+    check(fassung_fuer(ahs, "2028-01-01") == "2028-01-01", "after its first day the current version is searched for")
+    check(fassung_fuer(REGULATIONS["mittelschule"], "2026-12-24") == "2026-12-24", "other regulations: the given day")
+
     return ok
 
 
@@ -877,7 +913,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--fassung-vom",
         default=date.today().isoformat(),
-        help="Fassung.FassungVom date (YYYY-MM-DD); defaults to today.",
+        help="Fassung.FassungVom date (YYYY-MM-DD); defaults to today. A regulation that is not yet in "
+        "force is searched for from its first day on.",
     )
     parser.add_argument(
         "--output-dir",

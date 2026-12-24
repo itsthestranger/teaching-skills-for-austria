@@ -35,8 +35,13 @@ def test_all_flagged_items_are_classified_as_read():
     assert all("allenfalls" not in i["text"].lower() for _, i in ALLE if i["verbindlichkeit"] == "ja")
 
 
+def test_the_new_ahs_curriculum_marks_the_same_items():
+    ahs = {i["id"]: i["verbindlichkeit"] for k in K.finde_kompetenz("AHS27.M") for i in K.finde_anwendungsbereiche(k["id"])}
+    assert ahs == {i["id"].replace("AT.LP23.", "AT.AHS27."): i["verbindlichkeit"] for _, i in ALLE}
+
+
 def test_other_subjects_have_only_binding_items():
-    for fach in set(K.ALLE_FAECHER) - {"SEK1.M"}:
+    for fach in set(K.ALLE_FAECHER) - {"SEK1.M", "AHS27.M"}:
         for k in K.finde_kompetenz(fach):
             assert all(i["verbindlichkeit"] == "ja" for i in K.finde_anwendungsbereiche(k["id"]))
 

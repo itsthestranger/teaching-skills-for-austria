@@ -92,6 +92,8 @@ Shard layout
     plugin/data/kompetenzen/<band>/<fach>/zusatz.json
     plugin/data/kompetenzen/<band>/<fach>/index.json
 
+``<band>`` is ``ahs27`` for the AHS curriculum from 1 September 2027 (``meta.geltung`` says so in the data).
+
 CLI mirrors ``parse_lehrplan.py``'s conventions (``--spec``, ``--out``,
 ``--verify``, ``--summary``) rather than inventing new ones. ``--single-file``
 combines every part back into one in-memory document for validation --
@@ -127,10 +129,22 @@ ABBILDUNGEN_REGISTRY_PATH = PLUGIN_ROOT / "data" / "abbildungen" / "registry.jso
 
 LOG = logging.getLogger("build_dataset")
 
-#: Band -> the key this band's regulation is filed under in manifest.json.
+#: First part of the shard key -> the key this regulation is filed under in manifest.json.
 BAND_MANIFEST_KEY: dict[str, str] = {
     "SEK1": "mittelschule",
     "PRIM": "volksschule",
+    "AHS27": "ahs",
+}
+
+#: Who a curriculum applies to, where that is not the band as a whole: ``meta.geltung``. The date comes from
+#: the manifest. The place in the regulation was read on 2026-12-24 (NOR40281735): classes 1 to 5 change on the
+#: same day, so the four classes of lower secondary do; the special forms A/m2 and A/sp follow one year later in
+#: the 4th class and are not covered here.
+GELTUNG: dict[str, dict[str, str]] = {
+    "AHS27": {
+        "schulart": "ahs",
+        "fundstelle": "Art. 3 § 2 Abs. 33 Z 1 der Verordnung BGBl. Nr. 88/1985 in der Fassung BGBl. II Nr. 323/2026",
+    },
 }
 
 def default_source(spec_key: str) -> Path | None:
@@ -195,7 +209,7 @@ DIFFERENZIERUNGS_ACHSEN: dict[str, dict] = {
             "je_stufe_ausgewiesen": False,
         },
     },
-    "PRIM.D": {},   # filled from GENERISCHE_ACHSE below
+    "PRIM.D": {},   # filled from GENERISCHE_ACHSE below, like AHS27.*
     "PRIM.M": {},
     "PRIM.SU": {},
 }
@@ -213,6 +227,10 @@ BILDUNGSSTANDARD_BEZUG: dict[str, str] = {
     "PRIM.D": "verordnet",
     "PRIM.M": "verordnet",
     "PRIM.SU": "keine_verordnung",
+    # The educational standards are for the 8th school year of Mittelschule and AHS alike.
+    "AHS27.M": "verordnet",
+    "AHS27.D": "verordnet",
+    "AHS27.E": "verordnet",
 }
 
 GENERISCHE_ACHSE: dict = {
@@ -230,6 +248,13 @@ GENERISCHE_ACHSE: dict = {
 for _fach in ("PRIM.D", "PRIM.M", "PRIM.SU"):
     DIFFERENZIERUNGS_ACHSEN[_fach] = dict(GENERISCHE_ACHSE)
 del _fach
+
+# "Standard" and "Standard AHS" are levels of the Mittelschule. NOR40281732 contains neither term (nor does the
+# AHS curriculum it replaces), so the AHS shards take the generic axis. What the text does have stays: optional
+# "allenfalls" contents in mathematics and the CEFR target level of each class in the foreign language.
+DIFFERENZIERUNGS_ACHSEN["AHS27.D"] = dict(GENERISCHE_ACHSE)
+DIFFERENZIERUNGS_ACHSEN["AHS27.M"] = {**GENERISCHE_ACHSE, "enrichment_quelle": "allenfalls", "spiralprinzip_backlinks": True}
+DIFFERENZIERUNGS_ACHSEN["AHS27.E"] = {**GENERISCHE_ACHSE, "gers": DIFFERENZIERUNGS_ACHSEN["SEK1.E"]["gers"]}
 
 #: Measured on NOR40271471, Sek I Mathematik (mirrors parse_lehrplan.py's
 #: ERWARTET_SEK1_M, expressed in the shard's own vocabulary for --verify).
@@ -288,6 +313,8 @@ ERWARTET_BUILD: dict[str, dict[str, int]] = {
         "digitale_technologien": 0, "allenfalls": 0, "wiederholen_und_festigen": 0,
     },
 }
+# The AHS curriculum from 2027 has the same number of everything (measured 2026-12-24).
+ERWARTET_BUILD.update({f"AHS27.{fach}": ERWARTET_BUILD[f"SEK1.{fach}"] for fach in ("M", "D", "E")})
 
 #: §6.7 soft targets, checked per **part** file now that the shard is split
 #: (each part must be independently loadable). Exceeding these is a
@@ -311,6 +338,24 @@ def load_manifest(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _manifest_eintrag(spec: PL.SubjectSpec, manifest: dict) -> dict:
+    schluessel = BAND_MANIFEST_KEY.get(spec.schluessel.split(".")[0])
+    if schluessel is None or schluessel not in manifest:
+        raise BuildError(f"no manifest entry for {spec.schluessel!r} (key {schluessel!r})")
+    return manifest[schluessel]
+
+
+def build_geltung(spec: PL.SubjectSpec, manifest: dict) -> dict | None:
+    """``meta.geltung``: school type, first day and where the regulation says so; ``None`` for the shards that
+    are in force without such a limit."""
+    if spec.lehrplan not in GELTUNG:
+        return None
+    ab = _manifest_eintrag(spec, manifest)["inkrafttretensdatum"]
+    if not ab:
+        raise BuildError(f"{spec.schluessel}: the manifest has no in-force date")
+    return {"schulart": GELTUNG[spec.lehrplan]["schulart"], "ab": ab, "fundstelle": GELTUNG[spec.lehrplan]["fundstelle"]}
+
+
 def build_provenienz(spec: PL.SubjectSpec, manifest: dict) -> dict:
     """Build the provenance block from real manifest metadata (E3-03).
 
@@ -318,10 +363,7 @@ def build_provenienz(spec: PL.SubjectSpec, manifest: dict) -> dict:
     ``resources/manifest.json``; TEIL comes from the SubjectSpec. Nothing
     here is a typed-in literal.
     """
-    schluessel = BAND_MANIFEST_KEY.get(spec.band)
-    if schluessel is None or schluessel not in manifest:
-        raise BuildError(f"no manifest entry for band {spec.band!r} (key {schluessel!r})")
-    eintrag = manifest[schluessel]
+    eintrag = _manifest_eintrag(spec, manifest)
     # The live Kundmachungsorgan value carries trailing whitespace (an
     # artefact of manifest generation, not part of the citation's official
     # wording) -- stripped here; see notes/deviations.md for the row
@@ -341,7 +383,7 @@ def build_provenienz(spec: PL.SubjectSpec, manifest: dict) -> dict:
 
 # --------------------------------------------------------------------------
 # Abbildungen registry (moved out of individual records -- see module
-# docstring point 3). Keyed by bare filename ("datei").
+# docstring point 3). Keyed by "datei": the bare filename for NOR40271471, "<NOR>/<filename>" for later documents.
 # --------------------------------------------------------------------------
 
 
@@ -399,7 +441,14 @@ def load_or_build_abbildungen_registry(
     bestehend: dict[str, dict] = {}
     if path.exists():
         bestehend = json.loads(path.read_text(encoding="utf-8"))
-    bestehend.update(collect_abbildungen_registry_eintraege(result))
+    for datei, eintrag in collect_abbildungen_registry_eintraege(result).items():
+        if bestehend.get(datei, eintrag)["nor"] != eintrag["nor"]:
+            raise BuildError(
+                f"image {datei!r} of {eintrag['nor']} is already registered for {bestehend[datei]['nor']} -- RIS "
+                "numbers the images of every document from 1, so this would show the wrong formula. Set "
+                "SubjectSpec.bilder_mit_dokument, or remove the entries of a document that is no longer used."
+            )
+        bestehend[datei] = eintrag
     return dict(sorted(bestehend.items()))
 
 
@@ -565,14 +614,14 @@ def _build_differenzierungs_achse(spec: PL.SubjectSpec, result: PL.ParseResult) 
     would ship an honest False instead of a promise the data cannot back up.
     """
     achse = copy.deepcopy(
-        DIFFERENZIERUNGS_ACHSEN.get(f"{spec.band}.{spec.fach_code}", GENERISCHE_ACHSE)
+        DIFFERENZIERUNGS_ACHSEN.get(spec.schluessel, GENERISCHE_ACHSE)
     )
     if "gers" in achse:
         if not result.zielniveau_je_stufe:
             LOG.warning(
                 "%s.%s axis carries a gers sub-block but no CEFR target-level "
                 "sentence was extracted -- shipping je_stufe_ausgewiesen: False",
-                spec.band, spec.fach_code,
+                *spec.schluessel.split("."),
             )
         achse["gers"] = {
             **achse["gers"],
@@ -583,7 +632,8 @@ def _build_differenzierungs_achse(spec: PL.SubjectSpec, result: PL.ParseResult) 
 
 
 def build_meta(
-    spec: PL.SubjectSpec, result: PL.ParseResult, provenienz: dict, dataset_version: str | None
+    spec: PL.SubjectSpec, result: PL.ParseResult, provenienz: dict, dataset_version: str | None,
+    geltung: dict | None = None,
 ) -> dict:
     meta = {
         "lehrplan_fassung": provenienz["kundmachung"],
@@ -600,17 +650,19 @@ def build_meta(
         # be present (E12-11; deviations.md, 2026-07-30).
         "anwendungsbereiche_bindung": spec.anwendungsbereiche_bindung,
         "bildungsstandard_bezug": BILDUNGSSTANDARD_BEZUG.get(
-            f"{spec.band}.{spec.fach_code}", "keine_verordnung"
+            spec.schluessel, "keine_verordnung"
         ),
         "lehrstoff_quelle": spec.lehrstoff_quelle,
         "provenienz": provenienz,
     }
-    if f"{spec.band}.{spec.fach_code}" not in BILDUNGSSTANDARD_BEZUG:
+    if geltung:
+        meta["geltung"] = geltung
+    if spec.schluessel not in BILDUNGSSTANDARD_BEZUG:
         LOG.warning(
             "no Bildungsstandard-Bezug registered for %s.%s -- assuming keine_verordnung",
             spec.band, spec.fach_code,
         )
-    if f"{spec.band}.{spec.fach_code}" not in DIFFERENZIERUNGS_ACHSEN:
+    if spec.schluessel not in DIFFERENZIERUNGS_ACHSEN:
         LOG.warning(
             "no plan-section-4.7 differentiation axis registered for %s.%s -- using the generic fallback",
             spec.band, spec.fach_code,
@@ -740,7 +792,7 @@ def build_parts(
     assert_abbildungen_registry_complete(result, registry)
 
     provenienz = build_provenienz(spec, manifest)
-    meta = build_meta(spec, result, provenienz, dataset_version)
+    meta = build_meta(spec, result, provenienz, dataset_version, build_geltung(spec, manifest))
 
     # --- Partition application items three ways (V-64, E12-10):
     #
@@ -1173,7 +1225,7 @@ def build_report(
     shard is split (each part must be independently loadable, plan section
     5 / B1)."""
     ist = zaehle(result)
-    soll = ERWARTET_BUILD.get(f"{spec.band}.{spec.fach_code}", {})
+    soll = ERWARTET_BUILD.get(spec.schluessel, {})
 
     def gesamt_bytes(dateien: dict[str, dict]) -> int:
         return sum(len(_dump(doc).encode("utf-8")) for doc in dateien.values())
@@ -1186,7 +1238,7 @@ def build_report(
     dateien_gewaehlt = dateien_meta if gewaehlter_modus == "meta" else dateien_je_datensatz
 
     zeilen = [
-        f"{spec.band}.{spec.fach_code}  {source.name}",
+        f"{spec.schluessel}  {source.name}",
         "",
         "Counts:",
     ]
@@ -1252,7 +1304,7 @@ def build_report(
 
 
 def default_out_dir(spec: PL.SubjectSpec) -> Path:
-    return PLUGIN_ROOT / "data" / "kompetenzen" / spec.band.lower() / spec.fach_code.lower()
+    return PLUGIN_ROOT / "data" / "kompetenzen" / Path(*spec.schluessel.lower().split("."))
 
 
 def write_parts(out_dir: Path, dateien: dict[str, dict], index: dict) -> int:

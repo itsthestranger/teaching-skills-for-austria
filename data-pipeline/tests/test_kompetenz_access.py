@@ -34,7 +34,7 @@ def _roh(items: list[dict]) -> list[dict]:
     """Items as shipped, without the one field the access layer adds."""
     return [{k: v for k, v in i.items() if k != "verbindlichkeit"} for i in items]
 
-#: All six shipped shards, plus their expected ``anwendungsbereiche_bindung``
+#: All nine shipped shards, plus their expected ``anwendungsbereiche_bindung``
 #: (restated here, not imported, so a registry change makes this file's own
 #: expectation visibly wrong -- same convention as test_bindung_contracts.py).
 SHARDS = [
@@ -44,6 +44,9 @@ SHARDS = [
     ("PRIM.D", "stufe"),
     ("PRIM.M", "keine"),
     ("PRIM.SU", "stufe"),
+    ("AHS27.M", "kompetenz"),
+    ("AHS27.D", "bereich"),
+    ("AHS27.E", "prosa"),
 ]
 
 #: Measured competence counts per shard (V-72 / handover §6) -- re-asserted
@@ -55,10 +58,13 @@ ERWARTETE_ANZAHL = {
     "PRIM.D": 40,
     "PRIM.M": 40,
     "PRIM.SU": 48,
+    "AHS27.M": 42,
+    "AHS27.D": 40,
+    "AHS27.E": 37,
 }
 
 
-def test_alle_faecher_konstante_deckt_gleiche_sechs_shards_ab():
+def test_alle_faecher_konstante_deckt_gleiche_neun_shards_ab():
     assert set(K.ALLE_FAECHER) == {s for s, _b in SHARDS}
 
 
@@ -444,7 +450,7 @@ def test_finde_anwendungsbereiche_nur_verbindlich_split_ist_sek1_m_only():
     assert verbindlich + nicht_verbindlich - 21 == 198
 
     for fach, bindung in SHARDS:
-        if fach == "SEK1.M":
+        if fach in ("SEK1.M", "AHS27.M"):  # AHS27.M: tests/test_verbindlichkeit.py
             continue
         for k in K.finde_kompetenz(fach):
             mit_flag_true = K.finde_anwendungsbereiche(k["id"], nur_verbindlich=True)
@@ -820,6 +826,9 @@ ERWARTETE_VORKLASSE_STUETZEN = {
     "SEK1.M": 81,
     "SEK1.D": 100,
     "SEK1.E": 70,
+    "AHS27.M": 81,
+    "AHS27.D": 100,
+    "AHS27.E": 70,
 }
 
 
@@ -870,7 +879,11 @@ def test_finde_differenzierung_achse_und_label_sind_ueber_alle_sechs_shards_exak
         "PRIM.D": ("lehrplan_generisch", None, ["grundlegend", "erweitert", "vertiefend"]),
         "PRIM.M": ("lehrplan_generisch", None, ["grundlegend", "erweitert", "vertiefend"]),
         "PRIM.SU": ("lehrplan_generisch", None, ["grundlegend", "erweitert", "vertiefend"]),
+        "AHS27.M": ("lehrplan_generisch", None, ["grundlegend", "erweitert", "vertiefend"]),
+        "AHS27.D": ("lehrplan_generisch", None, ["grundlegend", "erweitert", "vertiefend"]),
+        "AHS27.E": ("lehrplan_generisch", None, ["grundlegend", "erweitert", "vertiefend"]),
     }
+    assert set(erwartet) == {f for f, _b in SHARDS}
     for fach, (typ, gilt_ab_stufe, niveaus) in erwartet.items():
         index = K._index_laden(K._shard_verzeichnis(fach))
         achse = index["meta"]["differenzierungs_achse"]
@@ -887,10 +900,10 @@ def test_finde_differenzierung_achse_und_label_sind_ueber_alle_sechs_shards_exak
         )
 
 
-def test_finde_differenzierung_gers_ist_sek1_e_only():
+def test_finde_differenzierung_gers_nur_in_der_fremdsprache():
     for fach, _bindung in SHARDS:
         achse = K.finde_differenzierung(K.finde_kompetenz(fach)[0]["id"])["achse"]
-        if fach == "SEK1.E":
+        if fach in ("SEK1.E", "AHS27.E"):
             assert achse["gers"]["typ"] == "gers"
             assert achse["gers"]["referenzrahmen"] == "Gemeinsamer Europäischer Referenzrahmen (GeR)"
             assert achse["gers"]["niveaus"] == ["A1", "A2", "B1"]
@@ -911,13 +924,14 @@ ERWARTETES_ZIELNIVEAU_JE_STUFE = {
 }
 
 
-def test_finde_differenzierung_gers_je_stufe_ist_sourced_aus_der_regelung():
+@pytest.mark.parametrize("fach", ["SEK1.E", "AHS27.E"])
+def test_finde_differenzierung_gers_je_stufe_ist_sourced_aus_der_regelung(fach):
     """E8-05/V-41: the per-class-year CEFR mapping is extracted from the
     source's 'In allen vier Kompetenzbereichen wird das Zielniveau ...
     angestrebt.' sentence, not asserted -- every entry carries the verbatim
     sentence plus enough provenance to cite it ('sourced and cited', the
     acceptance wording)."""
-    achse = K.finde_differenzierung(K.finde_kompetenz("SEK1.E")[0]["id"])["achse"]
+    achse = K.finde_differenzierung(K.finde_kompetenz(fach)[0]["id"])["achse"]
     gers = achse["gers"]
     assert gers["je_stufe_ausgewiesen"] is True
     assert set(gers["je_stufe"]) == {"K1", "K2", "K3", "K4"}
@@ -931,19 +945,20 @@ def test_finde_differenzierung_gers_je_stufe_ist_sourced_aus_der_regelung():
         assert isinstance(eintrag["quell_index"], int)
 
 
-def test_finde_differenzierung_gers_stufe_loest_pro_kompetenz_auf():
+@pytest.mark.parametrize("fach", ["SEK1.E", "AHS27.E"])
+def test_finde_differenzierung_gers_stufe_loest_pro_kompetenz_auf(fach):
     """gers_stufe resolves to the queried competence's own class year -- the
     per-year data is reachable through the access layer, not just buried in
     the verbatim achse dict."""
-    for k in K.finde_kompetenz("SEK1.E"):
+    for k in K.finde_kompetenz(fach):
         ergebnis = K.finde_differenzierung(k["id"])
         erwartet = ERWARTETES_ZIELNIVEAU_JE_STUFE[k["stufe"]]
         assert ergebnis["gers_stufe"]["niveau"] == erwartet
         assert ergebnis["gers_stufe"] == ergebnis["achse"]["gers"]["je_stufe"][k["stufe"]]
 
 
-def test_finde_differenzierung_gers_stufe_ist_none_ausserhalb_sek1_e():
-    """Negative/scope test (E8-05): no shard other than SEK1.E carries a
+def test_finde_differenzierung_gers_stufe_ist_none_ausserhalb_der_fremdsprache():
+    """Negative/scope test (E8-05): no shard other than SEK1.E and AHS27.E carries a
     per-class-year CEFR mapping -- gers_stufe is None everywhere else, and
     SEK1.D and the three primary shards carry no 'gers' key in their axis at
     all. This pins the scope decision: the source states no CEFR axis for
@@ -951,13 +966,13 @@ def test_finde_differenzierung_gers_stufe_ist_none_ausserhalb_sek1_e():
     Deutsch-als-Zweitsprache strand and names no target level), so it must
     never be invented for D."""
     for fach, _bindung in SHARDS:
-        if fach == "SEK1.E":
+        if fach in ("SEK1.E", "AHS27.E"):
             continue
         for k in K.finde_kompetenz(fach):
             ergebnis = K.finde_differenzierung(k["id"])
             assert ergebnis["gers_stufe"] is None
             assert "gers" not in ergebnis["achse"]
-    for fach in ("SEK1.D", "PRIM.D", "PRIM.M", "PRIM.SU"):
+    for fach in ("SEK1.D", "PRIM.D", "PRIM.M", "PRIM.SU", "AHS27.D", "AHS27.M"):
         index = K._index_laden(K._shard_verzeichnis(fach))
         assert "gers" not in index["meta"]["differenzierungs_achse"]
 
@@ -981,10 +996,11 @@ def test_finde_differenzierung_niveaus_gelten_in_sek1_erst_ab_k2_und_in_prim_dur
     assert ab_k2_mit_niveaus == 91
 
 
-def test_finde_differenzierung_enrichment_nur_sek1_m():
+@pytest.mark.parametrize("fach", ["SEK1.M", "AHS27.M"])
+def test_finde_differenzierung_enrichment_in_mathematik(fach):
     """V-60: exactly the real allenfalls items, no fabricated enrichment."""
     anzahl = 0
-    for k in K.finde_kompetenz("SEK1.M"):
+    for k in K.finde_kompetenz(fach):
         enrichment = K.finde_differenzierung(k["id"])["enrichment_items"]
         assert enrichment == K.finde_anwendungsbereiche(k["id"], nur_verbindlich=False)
         assert all(item["verbindlichkeit"] in ("teilweise", "nein") for item in enrichment)
@@ -993,8 +1009,10 @@ def test_finde_differenzierung_enrichment_nur_sek1_m():
         anzahl += len(enrichment)
     assert anzahl == 32
 
+
+def test_finde_differenzierung_enrichment_nur_in_mathematik_der_sek1():
     for fach, _b in SHARDS:
-        if fach == "SEK1.M":
+        if fach in ("SEK1.M", "AHS27.M"):
             continue
         for k in K.finde_kompetenz(fach):
             assert K.finde_differenzierung(k["id"])["enrichment_items"] == []

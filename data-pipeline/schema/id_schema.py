@@ -22,6 +22,10 @@ form added in E-P3 for ``anwendungsbereiche_bindung: "stufe"`` items
     Anwendungsitem (area-free) AT.LP23.<Band>.<Fach>.<Art>.<Stufe>.<lfd>          (7 segments)
 
     Band  = PRIM | SEK1
+    The second segment names the curriculum the wording comes from (see LEHRPLAENE): ``LP23`` for the six
+    shards of the Volksschule and Mittelschule, ``AHS27`` for the three of the AHS from 1 September 2027
+    (band SEK1 only). Everything after it is the same, so ``AT.LP23.SEK1.M.ZAHLEN.K1.01`` and
+    ``AT.AHS27.SEK1.M.ZAHLEN.K1.01`` are the same competence in the wording of two regulations.
     Fach  = M | D | E | SU                    (scoped per band, see BAND_FAECHER)
     Art   = AB (Praezisierung) | DT (digitale Technologien)
     Bereich = subject x band specific area code, see AREA_CODES -- never
@@ -54,6 +58,10 @@ from typing import Sequence, Union
 # --------------------------------------------------------------------------
 # Bands and Stufen
 # --------------------------------------------------------------------------
+
+#: Curricula, by the second ID segment. One ID has exactly one wording and one source: a new curriculum gets a
+#: new entry, never the IDs of an existing one. Value: the bands it covers.
+LEHRPLAENE: dict[str, tuple[str, ...]] = {"LP23": ("PRIM", "SEK1"), "AHS27": ("SEK1",)}
 
 #: The two bands in scope. Order matches the plan's presentation order.
 BAENDER: tuple[str, ...] = ("PRIM", "SEK1")
@@ -120,6 +128,18 @@ BAND_FAECHER: dict[str, tuple[str, ...]] = {
 def ist_gueltige_kombination(band: str, fach: str) -> bool:
     """Whether *band* x *fach* is one of the six shards in scope."""
     return fach in BAND_FAECHER.get(band, ())
+
+
+def shard_schluessel(lehrplan: str, band: str, fach: str) -> str:
+    """Key of the shard, also its directory: ``SEK1.M`` for ``LP23``, ``AHS27.M`` for ``AHS27``."""
+    return f"{band if lehrplan == 'LP23' else lehrplan}.{fach}"
+
+
+#: Every shard key -> (lehrplan, band, fach); six for ``LP23``, three for ``AHS27``.
+SHARDS: dict[str, tuple[str, str, str]] = {
+    shard_schluessel(lehrplan, band, fach): (lehrplan, band, fach)
+    for lehrplan, baender in LEHRPLAENE.items() for band in baender for fach in BAND_FAECHER[band]
+}
 
 
 # --------------------------------------------------------------------------
@@ -209,6 +229,7 @@ def alle_bereich_codes(band: str, fach: str) -> frozenset[str]:
 # Regexes
 # --------------------------------------------------------------------------
 
+_LEHRPLAN_ALT = "|".join(LEHRPLAENE)
 _BAND_ALT = "|".join(BAENDER)
 _FACH_ALT = "|".join(sorted(FAECHER, key=len, reverse=True))
 _STUFE_ALT = r"K[1-4]|SCH[1-4]"
@@ -242,14 +263,14 @@ BEREICH_CODE_RE = re.compile(rf"^(?!(?:{_ART_ALT})$)[A-Z][A-Z0-9]{{0,23}}$")
 
 #: Competence ID -- 7 segments: AT.LP23.<Band>.<Fach>.<Bereich>.<Stufe>.<lfd>
 KOMPETENZ_ID_RE = re.compile(
-    rf"^AT\.LP23\.(?P<band>{_BAND_ALT})\.(?P<fach>{_FACH_ALT})\."
+    rf"^AT\.(?P<lehrplan>{_LEHRPLAN_ALT})\.(?P<band>{_BAND_ALT})\.(?P<fach>{_FACH_ALT})\."
     rf"(?P<bereich>{_BEREICH_SEGMENT})\.(?P<stufe>{_STUFE_ALT})\.(?P<lfd>\d{{2}})$"
 )
 
 #: Application-item ID -- 8 segments:
 #: AT.LP23.<Band>.<Fach>.<Art>.<Bereich>.<Stufe>.<lfd>, Art in {AB, DT}.
 ANWENDUNGSITEM_ID_RE = re.compile(
-    rf"^AT\.LP23\.(?P<band>{_BAND_ALT})\.(?P<fach>{_FACH_ALT})\."
+    rf"^AT\.(?P<lehrplan>{_LEHRPLAN_ALT})\.(?P<band>{_BAND_ALT})\.(?P<fach>{_FACH_ALT})\."
     rf"(?P<art>{_ART_ALT})\.(?P<bereich>[A-Z][A-Z0-9]*)\.(?P<stufe>{_STUFE_ALT})\.(?P<lfd>\d{{2}})$"
 )
 
@@ -268,13 +289,13 @@ ANWENDUNGSITEM_ID_RE = re.compile(
 #: given 7-segment string can therefore match at most one of the two
 #: grammars, never both -- see test_id_forms_never_both_match.
 ANWENDUNGSITEM_AREA_FREI_ID_RE = re.compile(
-    rf"^AT\.LP23\.(?P<band>{_BAND_ALT})\.(?P<fach>{_FACH_ALT})\."
+    rf"^AT\.(?P<lehrplan>{_LEHRPLAN_ALT})\.(?P<band>{_BAND_ALT})\.(?P<fach>{_FACH_ALT})\."
     rf"(?P<art>{_ART_ALT})\.(?P<stufe>{_STUFE_ALT})\.(?P<lfd>\d{{2}})$"
 )
 
 
 class IdSchemaError(ValueError):
-    """An ID does not conform to either frozen grammar."""
+    """An ID does not conform to the frozen grammars."""
 
 
 # --------------------------------------------------------------------------
@@ -292,6 +313,7 @@ class KompetenzId:
     stufe: str
     lfd: int
     raw: str
+    lehrplan: str = "LP23"
 
 
 @dataclass(frozen=True)
@@ -314,6 +336,7 @@ class AnwendungsitemId:
     stufe: str
     lfd: int
     raw: str
+    lehrplan: str = "LP23"
 
 
 ParsedId = Union[KompetenzId, AnwendungsitemId]
@@ -321,6 +344,11 @@ ParsedId = Union[KompetenzId, AnwendungsitemId]
 
 def _stufe_passt_zu_band(band: str, stufe: str) -> bool:
     return stufe.startswith(STUFEN_PRAEFIX[band])
+
+
+def _pruefe_lehrplan(lehrplan: str, band: str) -> None:
+    if band not in LEHRPLAENE.get(lehrplan, ()):
+        raise IdSchemaError(f"curriculum {lehrplan!r} has no band {band!r}")
 
 
 def parse_id(s: str) -> ParsedId:
@@ -344,6 +372,7 @@ def parse_id(s: str) -> ParsedId:
     m = KOMPETENZ_ID_RE.match(s)
     if m:
         band, stufe = m.group("band"), m.group("stufe")
+        _pruefe_lehrplan(m.group("lehrplan"), band)
         if not _stufe_passt_zu_band(band, stufe):
             raise IdSchemaError(f"{s!r}: stufe {stufe!r} does not match band {band!r}")
         return KompetenzId(
@@ -353,11 +382,13 @@ def parse_id(s: str) -> ParsedId:
             stufe=stufe,
             lfd=int(m.group("lfd")),
             raw=s,
+            lehrplan=m.group("lehrplan"),
         )
 
     m = ANWENDUNGSITEM_ID_RE.match(s)
     if m:
         band, stufe = m.group("band"), m.group("stufe")
+        _pruefe_lehrplan(m.group("lehrplan"), band)
         if not _stufe_passt_zu_band(band, stufe):
             raise IdSchemaError(f"{s!r}: stufe {stufe!r} does not match band {band!r}")
         return AnwendungsitemId(
@@ -368,11 +399,13 @@ def parse_id(s: str) -> ParsedId:
             stufe=stufe,
             lfd=int(m.group("lfd")),
             raw=s,
+            lehrplan=m.group("lehrplan"),
         )
 
     m = ANWENDUNGSITEM_AREA_FREI_ID_RE.match(s)
     if m:
         band, stufe = m.group("band"), m.group("stufe")
+        _pruefe_lehrplan(m.group("lehrplan"), band)
         if not _stufe_passt_zu_band(band, stufe):
             raise IdSchemaError(f"{s!r}: stufe {stufe!r} does not match band {band!r}")
         return AnwendungsitemId(
@@ -383,6 +416,7 @@ def parse_id(s: str) -> ParsedId:
             stufe=stufe,
             lfd=int(m.group("lfd")),
             raw=s,
+            lehrplan=m.group("lehrplan"),
         )
 
     raise IdSchemaError(
@@ -396,8 +430,8 @@ def parse_id(s: str) -> ParsedId:
 # --------------------------------------------------------------------------
 
 
-def format_id(band: str, fach: str, bereich: str, stufe: str, lfd: int) -> str:
-    """Build a 7-segment competence ID: ``AT.LP23.<Band>.<Fach>.<Bereich>.<Stufe>.<lfd>``."""
+def format_id(band: str, fach: str, bereich: str, stufe: str, lfd: int, lehrplan: str = "LP23") -> str:
+    """Build a 7-segment competence ID: ``AT.<Lehrplan>.<Band>.<Fach>.<Bereich>.<Stufe>.<lfd>``."""
     if fach not in FAECHER:
         raise IdSchemaError(f"unknown fach {fach!r}")
     if band not in BAENDER:
@@ -408,13 +442,13 @@ def format_id(band: str, fach: str, bereich: str, stufe: str, lfd: int) -> str:
         raise IdSchemaError(f"bereich {bereich!r} does not look like a valid area code")
     if not (0 <= lfd <= 99):
         raise IdSchemaError(f"lfd {lfd!r} out of range 0..99")
-    ident = f"AT.LP23.{band}.{fach}.{bereich}.{stufe}.{lfd:02d}"
+    ident = f"AT.{lehrplan}.{band}.{fach}.{bereich}.{stufe}.{lfd:02d}"
     parse_id(ident)  # self-check: constructed ID must round-trip
     return ident
 
 
 def format_item_id(
-    band: str, fach: str, art: str, bereich: str | None, stufe: str, lfd: int
+    band: str, fach: str, art: str, bereich: str | None, stufe: str, lfd: int, lehrplan: str = "LP23"
 ) -> str:
     """Build an application-item ID, ``art`` in ``{AB, DT}``.
 
@@ -437,11 +471,11 @@ def format_item_id(
     if not (0 <= lfd <= 99):
         raise IdSchemaError(f"lfd {lfd!r} out of range 0..99")
     if bereich is None:
-        ident = f"AT.LP23.{band}.{fach}.{art}.{stufe}.{lfd:02d}"
+        ident = f"AT.{lehrplan}.{band}.{fach}.{art}.{stufe}.{lfd:02d}"
     else:
         if not BEREICH_CODE_RE.match(bereich):
             raise IdSchemaError(f"bereich {bereich!r} does not look like a valid area code")
-        ident = f"AT.LP23.{band}.{fach}.{art}.{bereich}.{stufe}.{lfd:02d}"
+        ident = f"AT.{lehrplan}.{band}.{fach}.{art}.{bereich}.{stufe}.{lfd:02d}"
     parse_id(ident)  # self-check: constructed ID must round-trip
     return ident
 

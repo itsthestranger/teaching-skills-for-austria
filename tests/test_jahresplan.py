@@ -346,13 +346,43 @@ def test_ahs_hours_and_curriculum():
     quelle, hinweise = jp.build({**o, "ahs_form": "realgymnasium"})
     assert "verglichen am" in " ".join(hinweise) and "Realgymnasium" in dok(quelle)["eyebrow"]
     quelle, hinweise = jp.build({**o, "ahs_form": "gymnasium", "schuljahr": "2027/28"})
-    assert hinweise[0].startswith("**Neuer AHS-Lehrplan") and "323/2026" in text(quelle)
-    assert "amtlich" not in text(dok(quelle)["sections"]).replace("kein amtlicher Text", "")
-    assert "Kompetenzen (Wortlaut Mittelschule)" in text(quelle) and "Nicht der neue Lehrplan der AHS" in text(quelle)
-    assert "NOR40281732), gleich wie bisher" in " ".join(jp.build({k: v for k, v in o.items() if k != "wochenstunden"}
-                                                                 | {"ahs_form": "gymnasium", "schuljahr": "2027/28"})[1])
-    assert "Neuer AHS-Lehrplan" in jp.geruest({**o, "ahs_form": "gymnasium", "schuljahr": "2027/28"})
+    assert "NOR: NOR40281732" in text(quelle) and "Kompetenzen (amtlich)" in text(quelle)
+    assert "Mittelschule" not in text(quelle) + " ".join(hinweise)
     assert "AHS" not in " ".join(jp.build(order())[1])
+
+
+@pytest.mark.parametrize("fach", "DEM")
+def test_ahs_quotes_its_own_curriculum_from_2027(fach):
+    o = {k: v for k, v in kurz("ahs", 1, fach, wochenstunden=4).items()}
+    for jahr, praefix, nor in (("2026/27", "AT.LP23.SEK1.", "NOR40271471"), ("2027/28", "AT.AHS27.SEK1.", "NOR40281732"),
+                               ("2030/31", "AT.AHS27.SEK1.", "NOR40281732")):
+        g = jp._lies({**o, "schuljahr": jahr})
+        assert {i[:len(praefix)] for i in g["stoff"].eintraege} == {praefix}
+        assert g["stoff"].quelle["nor"] == nor
+        quelle, hinweise = jp.build({**o, "schuljahr": jahr})
+        assert set(re.findall("NOR402[0-9]+", text(quelle))) == {nor} | ({"NOR40264238"} if jahr == "2026/27" else set())
+        assert ("Lehrplan der Mittelschulen" in " ".join(hinweise)) == (jahr == "2026/27")
+        assert praefix in jp.geruest({**o, "schuljahr": jahr})
+    ms = jp._lies({**o, "schulart": "ms", "schuljahr": "2027/28"})["stoff"]
+    assert ms.quelle["nor"] == "NOR40271471"
+    # the short names stay the same from one curriculum to the other
+    assert [e["nr"] for e in ms.eintraege.values()] == [e["nr"] for e in g["stoff"].eintraege.values()]
+
+
+def test_a_stem_ending_in_a_full_stop_is_cut_cleanly():
+    stoff = jp.Lehrstoff("AHS27.E", "K1")
+    voll = next(e["volltext"] for e in stoff.eintraege.values() if "können. einfache Arbeits" in e["volltext"])
+    assert jp._ohne_satzanfang(voll) == "einfache Arbeitsanweisungen und Mitteilungen verstehen."
+    for e in stoff.eintraege.values():
+        assert re.match(r"\w", jp._ohne_satzanfang(e["volltext"]))
+
+
+@pytest.mark.parametrize("klasse,jahr,form,erwartet", [
+    (4, "2027/28", "realgymnasium", True), (4, "2027/28", None, True), (4, "2027/28", "gymnasium", False),
+    (3, "2027/28", "realgymnasium", False), (4, "2028/29", "realgymnasium", False), (4, "2026/27", "realgymnasium", False)])
+def test_special_forms_change_one_year_later(klasse, jahr, form, erwartet):
+    o = {**kurz("ahs", klasse, "D"), "schuljahr": jahr} | ({"ahs_form": form} if form else {})
+    assert ("A/m2 und A/sp" in " ".join(jp.build(o)[1])) == erwartet == ("A/m2 und A/sp" in jp.geruest(o))
 
 
 @pytest.mark.parametrize("aendern,teil", [

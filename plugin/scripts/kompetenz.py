@@ -19,7 +19,8 @@ re-litigated by a future edit:
    ``teile`` and ``stichwort_index`` keys, never fed through the
    part-reading path.
 2. **Dispatch on ``meta.anwendungsbereiche_bindung``, never on a hardcoded
-   subject list.** Five values occur across the six shipped shards:
+   subject list.** Five values occur across the shipped shards (the three
+   ``AHS27`` shards have the values of their ``SEK1`` counterparts):
 
    ================  ========  ====================================
    ``bindung``       Shard(s)  What it means
@@ -64,6 +65,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -84,15 +86,23 @@ BILDUNGSSTANDARDS_ROOT = _PLUGIN_ROOT / "data" / "bildungsstandards"
 #: ``"SEK1.M"``. Mirrors ``id_schema.BAND_FAECHER`` (data-pipeline) without
 #: importing it: this module ships inside the plugin and must stay
 #: self-contained, independent of the dev-only data-pipeline package.
+#:
+#: ``AHS27`` is the AHS curriculum in force from 1 September 2027 (lower
+#: secondary only), next to ``SEK1``, the Mittelschule text. The competences
+#: are the same with small differences in wording; :func:`lehrplan_fuer` says
+#: which one applies. Its IDs start with ``AT.AHS27.SEK1.`` instead of
+#: ``AT.LP23.SEK1.``, so an ID always names its curriculum, and no function
+#: that takes an ID needs to be told which one is meant.
 GUELTIGE_FAECHER: dict[str, tuple[str, ...]] = {
     "SEK1": ("M", "D", "E"),
     "PRIM": ("M", "D", "SU"),
+    "AHS27": ("M", "D", "E"),
 }
 
 #: Every shipped shard key, in a stable order -- convenience for callers
-#: (and this module's own tests) that need to iterate "all six".
+#: (and this module's own tests) that need to iterate all nine.
 ALLE_FAECHER: tuple[str, ...] = tuple(
-    f"{band}.{fach}" for band in ("PRIM", "SEK1") for fach in GUELTIGE_FAECHER[band]
+    f"{band}.{fach}" for band in ("PRIM", "SEK1", "AHS27") for fach in GUELTIGE_FAECHER[band]
 )
 
 
@@ -101,7 +111,7 @@ class KompetenzFehler(Exception):
 
 
 class UnbekannterFachSchluessel(KompetenzFehler, ValueError):
-    """*fach* is not one of the six shipped ``"<BAND>.<FACH>"`` shards."""
+    """*fach* is not one of the shipped ``"<BAND>.<FACH>"`` shards."""
 
 
 class KompetenzNichtGefunden(KompetenzFehler, LookupError):
@@ -116,7 +126,7 @@ class KompetenzNichtGefunden(KompetenzFehler, LookupError):
 
 
 def _parse_id(ident: str) -> dict[str, Any]:
-    """Parse an ``AT.LP23...`` ID into its segments.
+    """Parse an ``AT.LP23...`` or ``AT.AHS27.SEK1...`` ID into its segments.
 
     Three grammars are in scope (see ``data-pipeline/schema/id_schema.py``
     for the authoritative version and rationale):
@@ -131,14 +141,14 @@ def _parse_id(ident: str) -> dict[str, Any]:
     5th segment is never literally ``AB``/``DT``.
 
     Returns a dict with keys ``band``, ``fach``, ``fach_schluessel``
-    (``"<band>.<fach>"``), ``art`` (``None`` for a competence ID),
+    (``"<band>.<fach>"``, for ``AHS27`` ``"AHS27.<fach>"``), ``art`` (``None`` for a competence ID),
     ``bereich`` (``None`` for an area-free application-item ID), ``stufe``,
     ``lfd``. Raises :class:`KompetenzFehler` if *ident* matches none of the
     three grammars.
     """
     teile = ident.split(".")
-    if len(teile) < 2 or teile[0] != "AT" or teile[1] != "LP23":
-        raise KompetenzFehler(f"{ident!r} ist keine gültige AT.LP23-ID")
+    if len(teile) < 2 or teile[0] != "AT" or teile[1] not in ("LP23", "AHS27"):
+        raise KompetenzFehler(f"{ident!r} ist keine gültige AT.LP23- oder AT.AHS27-ID")
     rest = teile[2:]
 
     if len(rest) == 5:
@@ -156,7 +166,7 @@ def _parse_id(ident: str) -> dict[str, Any]:
     else:
         raise KompetenzFehler(f"{ident!r}: unerwartete Segmentanzahl ({len(teile)})")
 
-    if band not in GUELTIGE_FAECHER:
+    if band not in (("PRIM", "SEK1") if teile[1] == "LP23" else ("SEK1",)):
         raise KompetenzFehler(f"{ident!r}: unbekanntes Band {band!r}")
     if fach not in GUELTIGE_FAECHER[band]:
         raise KompetenzFehler(f"{ident!r}: unbekanntes Fach {fach!r} für Band {band!r}")
@@ -166,7 +176,7 @@ def _parse_id(ident: str) -> dict[str, Any]:
     return {
         "band": band,
         "fach": fach,
-        "fach_schluessel": f"{band}.{fach}",
+        "fach_schluessel": f"{band if teile[1] == 'LP23' else teile[1]}.{fach}",
         "art": art,
         "bereich": bereich,
         "stufe": stufe,
@@ -185,12 +195,12 @@ def _shard_verzeichnis(fach_schluessel: str) -> Path:
     schluessel = fach_schluessel.strip().upper()
     if "." not in schluessel:
         raise UnbekannterFachSchluessel(
-            f"{fach_schluessel!r}: erwartet 'BAND.FACH', z.B. 'SEK1.M' oder 'PRIM.SU'"
+            f"{fach_schluessel!r}: erwartet 'BAND.FACH', z.B. 'SEK1.M', 'PRIM.SU' oder 'AHS27.M'"
         )
     band, fach = schluessel.split(".", 1)
     if band not in GUELTIGE_FAECHER or fach not in GUELTIGE_FAECHER.get(band, ()):
         raise UnbekannterFachSchluessel(
-            f"{fach_schluessel!r} ist keiner der sechs Shards ({', '.join(ALLE_FAECHER)})"
+            f"{fach_schluessel!r} ist keiner der Shards ({', '.join(ALLE_FAECHER)})"
         )
     verzeichnis = KOMPETENZEN_ROOT / band.lower() / fach.lower()
     if not verzeichnis.is_dir():
@@ -224,6 +234,49 @@ def _zusatz_datei(index: dict[str, Any]) -> str | None:
 
 def _slug_zu_datei(index: dict[str, Any]) -> dict[str, str]:
     return {t["slug"]: t["datei"] for t in _kompetenzbereich_dateien(index)}
+
+
+# ---------------------------------------------------------------------------
+# Which curriculum applies
+# ---------------------------------------------------------------------------
+
+
+def lehrplan_fuer(schulart: str | None, stichtag: str) -> dict[str, str]:
+    """The curriculum to quote: ``{"band", "hinweis"}``; ``band + ".M"`` is a shard key.
+
+    ``schulart`` is ``"vs"``, ``"ms"``, ``"ahs"`` or ``None`` (lower secondary,
+    school type unknown). ``stichtag`` is the day of the lesson
+    (``"2027-10-04"``) or the school year (``"2027/28"``). It is required: this
+    module never reads today's date.
+
+    The AHS has a curriculum of its own at all times. The one that is replaced
+    on 1 September 2027 is not in the dataset; its competences are those of the
+    Mittelschule (compared 2026-12-24), so until then ``SEK1`` is quoted and
+    named as what it is. ``hinweis`` is one sentence for the teacher, empty if
+    there is nothing to say. Use one curriculum per document.
+    """
+    if schulart not in ("vs", "ms", "ahs", None):
+        raise ValueError(f"schulart muss 'vs', 'ms', 'ahs' oder None sein, nicht {schulart!r}")
+    m = re.fullmatch(r"(\d{4})/(\d{2})", str(stichtag))
+    if m and int(m[2]) == (int(m[1]) + 1) % 100:
+        stichtag = f"{m[1]}-09-01"
+    try:
+        tag = date.fromisoformat(str(stichtag))
+    except ValueError:
+        raise ValueError(
+            f"stichtag muss ein Datum wie '2027-10-04' oder ein Schuljahr wie '2027/28' sein, nicht {stichtag!r}"
+        ) from None
+    if schulart == "vs":
+        return {"band": "PRIM", "hinweis": ""}
+    ab = date.fromisoformat(_index_laden(_shard_verzeichnis("AHS27.M"))["meta"]["geltung"]["ab"])
+    if schulart == "ahs" and tag >= ab:
+        return {"band": "AHS27", "hinweis": f"Zitiert ist der Lehrplan der AHS, der ab {ab.day}. {ab.month}. {ab.year} gilt."}
+    if schulart == "ahs":
+        return {"band": "SEK1", "hinweis": "Zitiert ist der Lehrplan der Mittelschulen. Der Lehrplan der AHS enthält bis "
+                                           f"31. 8. {ab.year} dieselben Kompetenzen."}
+    if schulart is None:
+        return {"band": "SEK1", "hinweis": "Zitiert ist der Lehrplan der Mittelschulen. Für eine AHS-Klasse bitte dazusagen."}
+    return {"band": "SEK1", "hinweis": ""}
 
 
 # ---------------------------------------------------------------------------
@@ -587,8 +640,8 @@ def finde_kompetenz(
     """Find competence records in one shard.
 
     ``fach`` is the shard key, ``"<BAND>.<FACH>"`` (case-insensitive), e.g.
-    ``"SEK1.M"`` or ``"prim.su"`` -- see :data:`ALLE_FAECHER` for the six
-    valid values. The plan's own ``fach`` parameter name conflates subject
+    ``"SEK1.M"`` or ``"prim.su"`` -- see :data:`ALLE_FAECHER` for the
+    valid values, :func:`lehrplan_fuer` for the choice between ``SEK1`` and ``AHS27``. The plan's own ``fach`` parameter name conflates subject
     and band; this module's shard keys are the same ``"<BAND>.<FACH>"``
     convention already used throughout the dataset (index/meta, the test
     suite, FINDINGS.md), so a caller that already knows *which* of the six
@@ -1039,7 +1092,9 @@ def finde_bildungsstandard_bezug(kompetenz_id: str) -> dict[str, Any]:
     competence's *area* to one or more AT.BIST areas and return every official
     descriptor in those target areas. The assignments and rationales are
     explicitly ``amtlich: false``; endpoint area text and descriptor text keep
-    the official shard provenance. This is deliberately not a descriptor-level
+    the official shard provenance. They were written for ``SEK1`` and hold for
+    ``AHS27`` as well: same areas, same competences, and the standards are
+    those of the 8th school year in both school types. This is deliberately not a descriptor-level
     or 1:1 identity claim.
 
     SEK1.M's two GZ-integrative records belong to a synthetic data area rather
@@ -1059,7 +1114,7 @@ def finde_bildungsstandard_bezug(kompetenz_id: str) -> dict[str, Any]:
         zuordnungen_roh = [
             z
             for z in crosswalk["zuordnungen"]
-            if z["lehrplan_fach"] == k["fach"]
+            if z["lehrplan_fach"] == k["fach"].replace("AHS27.", "SEK1.")
             and z["lehrplan_bereich"] == k["bereich_slug"]
         ]
 
@@ -1090,6 +1145,7 @@ def finde_bildungsstandard_bezug(kompetenz_id: str) -> dict[str, Any]:
                     deskriptoren_nach_id[ident] = eintrag
 
             zuordnung = dict(z)
+            zuordnung["lehrplan_fach"] = k["fach"]
             zuordnung["lehrplan_bereich_name"] = k["bereich_name"]
             zuordnung["lehrplan_provenienz"] = dict(k["provenienz"])
             zuordnung["bildungsstandard_bereich_name"] = ziel_bereich["name"]
@@ -1140,7 +1196,7 @@ def finde_uebergreifende_themen(
       the optional array is only ever emitted when non-empty).
     - ``fach``: the full theme catalogue registered for that subject,
       ``meta.uebergreifende_themen_fach`` (``Thema[]``).
-    - ``thema``: every shard (of all six) whose catalogue includes this
+    - ``thema``: every shard whose catalogue includes this
       theme (``Fach[]``, one dict per matching shard with its key, band and
       German display name) -- a cheap scan since it only reads each
       shard's ``index.json`` meta, never a full-fach load.
@@ -1203,7 +1259,7 @@ def _stufe_liegt_ab(stufe: str, grenze: str) -> bool:
     return int(aktuell.group(2)) >= int(ab.group(2))
 
 
-def finde_differenzierung(kompetenz_id: str) -> dict[str, Any]:
+def finde_differenzierung(kompetenz_id: str, schulart: str | None = None) -> dict[str, Any]:
     """``{achse, niveaus[], gers_stufe, enrichment_items[],
     vorklasse_stuetzen[], docs_material[]}``, read from
     ``meta.differenzierungs_achse`` -- never re-derived, never a hardcoded
@@ -1212,7 +1268,10 @@ def finde_differenzierung(kompetenz_id: str) -> dict[str, Any]:
     ``achse`` is the axis dict verbatim (``typ`` is ``standard_standardplus``
     for SEK1 D/M/E, from K2 up, or ``lehrplan_generisch`` for the three
     primary shards; SEK1.E additionally carries a ``gers`` sub-axis). ``niveaus``
-    are labels (V-60), never a per-item filter.  They are the labels effective
+    are labels (V-60), never a per-item filter. "Standard" and "Standard AHS"
+    are levels of the Mittelschule only: the ``AHS27`` shards carry the generic
+    axis, and with ``schulart="ahs"`` a ``SEK1`` competence, quoted for the
+    AHS until August 2027, gets that axis too instead of its own.  They are the labels effective
     at the queried competence's stage: if the verbatim metadata has
     ``gilt_ab_stufe`` they are ``[]`` before that boundary (K1 for the Sek I
     axis) and the axis's labels at/after it; ``achse`` itself always remains
@@ -1254,6 +1313,10 @@ def finde_differenzierung(kompetenz_id: str) -> dict[str, Any]:
     shard_dir = _shard_verzeichnis(k["fach"])
     index = _index_laden(shard_dir)
     achse = index["meta"]["differenzierungs_achse"]
+    if schulart == "ahs" and k["fach"].startswith("SEK1."):
+        ahs = _index_laden(_shard_verzeichnis(k["fach"].replace("SEK1.", "AHS27.")))["meta"]["differenzierungs_achse"]
+        # the target levels keep the source of the competence that is quoted
+        achse = {**ahs, **({"gers": achse["gers"]} if "gers" in achse else {})}
     gilt_ab_stufe = achse.get("gilt_ab_stufe")
     niveaus = list(achse.get("niveaus", []))
     if gilt_ab_stufe and not _stufe_liegt_ab(k["stufe"], gilt_ab_stufe):

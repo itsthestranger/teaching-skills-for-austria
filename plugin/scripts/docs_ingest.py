@@ -77,11 +77,11 @@ FACH_ALIAS: dict[str, str] = {
 
 _STUFE_TOKENS = {f"K{n}" for n in range(1, 5)} | {f"SCH{n}" for n in range(1, 5)}
 
-#: Filename-suffix competence binding: ``…__AT.LP23.SEK1.M.ZAHLEN.K2.03.md``.
-#: Deliberately anchored on the literal ``AT.LP23.`` prefix so an incidental
+#: Filename-suffix competence binding: ``…__AT.LP23.SEK1.M.ZAHLEN.K2.03.md``
+#: or ``…__AT.AHS27.SEK1.…``. Deliberately anchored on these literal prefixes so an incidental
 #: double underscore elsewhere in a teacher's filename can never be mistaken
 #: for a binding.
-_ID_SUFFIX_RE = re.compile(r"^AT\.LP23\.[A-Z0-9]+(?:\.[A-Z0-9]+)+$")
+_ID_SUFFIX_RE = re.compile(r"^AT\.(?:LP23|AHS27)\.[A-Z0-9]+(?:\.[A-Z0-9]+)+$")
 
 _FRONTMATTER_RE = re.compile(r"^---\r?\n(.*?)\r?\n---\r?\n?", re.DOTALL)
 
@@ -190,6 +190,12 @@ def stufe_normalisieren(roh: str) -> str | None:
 # ---------------------------------------------------------------------------
 # Competence binding: filename suffix (precedence) then YAML frontmatter
 # ---------------------------------------------------------------------------
+
+
+def _ohne_lehrplan(kompetenz_id: str | None) -> str | None:
+    """The part that Mittelschule and AHS IDs have in common: a teacher's own material for a competence fits
+    whichever of the two curricula is quoted."""
+    return re.sub(r"^AT\.(?:LP23|AHS27)\.", "", kompetenz_id) if kompetenz_id else None
 
 
 def _kompetenz_id_aus_dateiname(stem: str) -> tuple[str | None, str]:
@@ -369,7 +375,7 @@ def _konvertiert_lesen_oder_erzeugen(
 def _relevanz_schluessel(
     eintrag: Lernaufgabe, ziel_fach: str | None, ziel_stufe: str | None, ziel_kompetenz_id: str | None
 ) -> tuple[int, int, int, str]:
-    id_treffer = 0 if (ziel_kompetenz_id and eintrag.kompetenz_id == ziel_kompetenz_id) else 1
+    id_treffer = 0 if (ziel_kompetenz_id and _ohne_lehrplan(eintrag.kompetenz_id) == ziel_kompetenz_id) else 1
     fach_treffer = 0 if (ziel_fach and eintrag.fach == ziel_fach) else 1
     if ziel_stufe and eintrag.stufe == ziel_stufe:
         stufe_treffer = 0
@@ -417,7 +423,7 @@ def sammle(
 
     ziel_fach = fach.strip().upper().rsplit(".", 1)[-1] if fach else None
     ziel_stufe = stufe.strip().upper() if stufe else None
-    ziel_kompetenz_id = kompetenz_id.strip() if kompetenz_id else None
+    ziel_kompetenz_id = _ohne_lehrplan(kompetenz_id.strip()) if kompetenz_id else None
 
     kandidaten: list[Lernaufgabe] = []
     for pfad in sorted(wurzel.rglob("*")):
@@ -495,7 +501,7 @@ def sammle(
         # merely because a teacher filed it under a different subject/level
         # folder. Absent such a binding match, fall back to the folder
         # convention's subject+level filter as before.
-        kompetenz_id_treffer = ziel_kompetenz_id is not None and kompetenz_id_datei == ziel_kompetenz_id
+        kompetenz_id_treffer = ziel_kompetenz_id is not None and _ohne_lehrplan(kompetenz_id_datei) == ziel_kompetenz_id
         if not kompetenz_id_treffer:
             if ziel_fach is not None and erkannter_fach != ziel_fach:
                 continue

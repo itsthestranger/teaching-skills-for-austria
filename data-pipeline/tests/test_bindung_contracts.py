@@ -57,6 +57,9 @@ SHARDS = [
     ("PRIM.D", "prim_deutsch.xml", "stufe"),
     ("PRIM.M", "prim_mathematik.xml", "keine"),
     ("PRIM.SU", "prim_sachunterricht.xml", "stufe"),
+    ("AHS27.M", "ahs27_mathematik.xml", "kompetenz"),
+    ("AHS27.D", "ahs27_deutsch.xml", "bereich"),
+    ("AHS27.E", "ahs27_fremdsprache.xml", "prosa"),
 ]
 
 

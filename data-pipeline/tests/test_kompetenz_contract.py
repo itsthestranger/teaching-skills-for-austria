@@ -44,7 +44,7 @@ without notice:
 - ``finde_bildungsstandard_bezug(kompetenz_id) -> dict``
 - ``finde_uebergreifende_themen(fach=None, kompetenz_id=None, thema=None)
   -> list`` (exactly one of the three keyword args)
-- ``finde_differenzierung(kompetenz_id) -> {"achse", "niveaus", "gers_stufe",
+- ``finde_differenzierung(kompetenz_id, schulart=None) -> {"achse", "niveaus", "gers_stufe",
   "enrichment_items", "vorklasse_stuetzen", "docs_material"}``
 - ``finde_typische_fehlvorstellungen(kompetenz_id) -> list`` (always ``[]``
   today -- E9 is unimplemented by design)
@@ -61,7 +61,9 @@ without notice:
   ``KompetenzNichtGefunden(KompetenzFehler, LookupError)``. A caller that
   only wants to catch "this module misbehaved" can catch
   ``KompetenzFehler`` alone and get both concrete cases.
-- ``ALLE_FAECHER`` / ``GUELTIGE_FAECHER``: the frozen six-shard registry.
+- ``lehrplan_fuer(schulart, stichtag) -> {"band", "hinweis"}``: which of
+  ``SEK1`` and ``AHS27`` to quote. Never reads today's date.
+- ``ALLE_FAECHER`` / ``GUELTIGE_FAECHER``: the registry of the nine shards.
 
 **Shape guarantees every ``Kompetenz`` dict carries** (whether returned by
 ``finde_kompetenz``, ``kompetenz_nach_id``, ``finde_progression`` or nested
@@ -146,6 +148,9 @@ SHARDS = [
     ("PRIM.D", "stufe"),
     ("PRIM.M", "keine"),
     ("PRIM.SU", "stufe"),
+    ("AHS27.M", "kompetenz"),
+    ("AHS27.D", "bereich"),
+    ("AHS27.E", "prosa"),
 ]
 
 ERWARTETE_ANZAHL = {
@@ -155,6 +160,9 @@ ERWARTETE_ANZAHL = {
     "PRIM.D": 3,  # ZETA.SCH1.01, ZETA.SCH2.01, ETA.SCH1.01
     "PRIM.M": 1,  # THETA.SCH1.01
     "PRIM.SU": 1,  # IOTA.SCH1.01
+    "AHS27.M": 3,  # the SEK1 fixtures under the other prefix
+    "AHS27.D": 3,
+    "AHS27.E": 1,
 }
 
 
@@ -248,7 +256,7 @@ def test_finde_kompetenz_gegen_alle_fixtur_shards(fach, _bindung):
         assert k["stammsatz"]
         assert k["volltext"].startswith(k["stammsatz"])
         assert k["text"] in k["volltext"]
-        assert k["provenienz"]["nor"] == "NOR00000001"
+        assert k["provenienz"]["nor"] == ("NOR00000027" if fach.startswith("AHS27") else "NOR00000001")
 
 
 def test_finde_kompetenz_case_insensitive_fach():
@@ -660,11 +668,11 @@ def test_finde_uebergreifende_themen_per_fach():
     assert K.finde_uebergreifende_themen(fach="PRIM.SU") == ["Medienbildung"]
 
 
-def test_finde_uebergreifende_themen_per_thema_scannt_alle_sechs_shards_ohne_volles_laden():
+def test_finde_uebergreifende_themen_per_thema_scannt_alle_neun_shards_ohne_volles_laden():
     """A cheap scan: only meta is read, and it must find the theme in
-    every shard that carries it -- here two of six, by design."""
+    every shard that carries it -- here three of nine, by design."""
     treffer = K.finde_uebergreifende_themen(thema="Medienbildung")
-    assert [t["fach"] for t in treffer] == ["PRIM.SU", "SEK1.M"]
+    assert [t["fach"] for t in treffer] == ["PRIM.SU", "SEK1.M", "AHS27.M"]
     for t in treffer:
         assert "Medienbildung" in K.finde_uebergreifende_themen(fach=t["fach"])
     assert K.finde_uebergreifende_themen(thema="existiert-nirgendwo") == []

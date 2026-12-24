@@ -2,7 +2,8 @@
 
 Drei Shards: `PRIM.D` (Deutsch, Primarstufe, `SCH1`–`SCH4`), `SEK1.D` (Deutsch, Sek I,
 `K1`–`K4`), `SEK1.E` (`(Erste) Lebende Fremdsprache`, Sek I, `K1`–`K4`). **Es gibt kein `PRIM.E`**
-— eine Fremdsprache ist im Datensatz erst ab der Sekundarstufe I vorhanden. Grundvertrag und
+— eine Fremdsprache ist im Datensatz erst ab der Sekundarstufe I vorhanden. Für die AHS ab 1. 9. 2027 gibt es
+`AHS27.D` und `AHS27.E`; alles zu `SEK1.D` und `SEK1.E` gilt auch für sie, ausgenommen „Standard“/„Standard AHS“. Grundvertrag und
 Funktionsliste: `references/kompetenzdaten.md`.
 
 ## Wichtigste Korrektur: die Differenzierungsachse ist NICHT primär GERS
@@ -18,7 +19,10 @@ eine echte **Zuordnung pro Klasse** (`je_stufe_ausgewiesen: True`, `achse.gers.j
 `niveau` (z. B. `"A2+ mit ausgewählten Deskriptoren aus B1"`), der amtliche Originalsatz (`satz`)
 und Zitier-Provenienz (`abschnitt`, `quell_index`). Eine A1/A2/B1-Zuordnung für eine bestimmte
 Klasse ist damit erlaubt, aber nur mit dieser Zitatgrundlage aus `gers_stufe`/`je_stufe` — nie ohne
-`satz`, und nie für ein anderes Fach als `SEK1.E` (dort existiert `achse.gers` überhaupt nicht).
+`satz`, und nie für ein anderes Fach als `SEK1.E`/`AHS27.E` (dort existiert `achse.gers` überhaupt nicht).
+
+**AHS** (`AHS27.*`, und `SEK1.*` mit `schulart="ahs"`): `lehrplan_generisch` wie in der Primarstufe, in der Fremdsprache dazu
+dieselbe GERS-Achse. „Standard“ und „Standard AHS“ stehen in keinem Lehrplan der AHS.
 
 `PRIM.D` hat wie alle Primarstufenfächer `lehrplan_generisch`
 (`niveaus: ["grundlegend", "erweitert", "vertiefend"]`), keine Standard/Standard-AHS-Achse.
@@ -59,7 +63,7 @@ wird eine bedingte Kompetenz fälschlich als unbedingt dargestellt.
 
 ## Bildungsstandard-Bezug
 
-Alle drei Shards: `bildungsstandard_bezug: "verordnet"` (Deskriptor-Crosswalk noch offen, siehe
+Alle Shards: `bildungsstandard_bezug: "verordnet"` (Deskriptor-Crosswalk noch offen, siehe
 `kompetenzdaten.md`).
 
 ## Lesetexte und Schreibaufgaben
@@ -68,5 +72,5 @@ Aufbau, Länge, Quellenangabe und Schreibplatz: `aufgaben_und_abbildungen.md`, A
 
 ## Datenzugriff
 
-`fach="PRIM.D"`, `fach="SEK1.D"` bzw. `fach="SEK1.E"`. Vollständiger Vertrag:
+`fach="PRIM.D"`, `fach="SEK1.D"`, `fach="SEK1.E"` bzw. `fach="AHS27.D"`, `fach="AHS27.E"`. Vollständiger Vertrag:
 `references/kompetenzdaten.md`.

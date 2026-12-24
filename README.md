@@ -44,9 +44,9 @@ without the skills changing. You have to start somewhere — the longer argument
 | **`at-elternbrief`** — write to parents | a one-page letter in German and in simple German, optionally with a slip to cut off |
 
 The axis a unit is tiered along comes from the curriculum rather than from me: *grundlegend ·
-erweitert · vertiefend* in primary school, *Standard / Standard AHS* in lower secondary from the
+erweitert · vertiefend* in primary school and the AHS, *Standard / Standard AHS* in the Mittelschule from the
 second year on. Six subject×stage combinations: **primary** German, mathematics, general studies ·
-**lower secondary** German, mathematics, English. Details and exact axes in
+**lower secondary** German, mathematics, English, for the AHS from 2027/28 with its new curriculum. Details and exact axes in
 [`guide/skills.md`](guide/skills.md); output to look at without installing anything in
 [`examples/`](examples/).
 
