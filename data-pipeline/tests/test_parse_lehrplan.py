@@ -123,6 +123,20 @@ class TestTextExtraction(unittest.TestCase):
         self.assertEqual(ex.super_marker, ("6, 7",))
         self.assertEqual(ex.roh, "Daten erheben;6, 7")
 
+    def test_words_around_a_marker_or_line_break_stay_apart(self):
+        for quelle, text, roh in (
+            ("Gruppenregeln<super>3, 7 </super>und mehr", "Gruppenregeln und mehr", "Gruppenregeln3, 7 und mehr"),
+            ("Gruppenregeln<super>3, 7</super> und mehr", "Gruppenregeln und mehr", "Gruppenregeln3, 7 und mehr"),
+            ("Texten<super>10</super>zu Termen", "Texten zu Termen", "Texten10zu Termen"),
+            ("Teilbarkeit<br/>(zB durch 6)", "Teilbarkeit (zB durch 6)", "Teilbarkeit (zB durch 6)"),
+            ("mit Hilfe von <br/>Medien", "mit Hilfe von Medien", "mit Hilfe von Medien"),
+            ("umgehen<super>4 </super>.", "umgehen.", "umgehen4 ."),
+            ("umgehen;<super>4 </super>", "umgehen;", "umgehen;4"),
+        ):
+            with self.subTest(quelle=quelle):
+                ex = P.element_text(ET.fromstring(f'<listelem xmlns="http://www.bka.gv.at">{quelle}</listelem>'))
+                self.assertEqual((ex.text, ex.roh), (text, roh))
+
     def test_binary_src_never_leaks_into_the_sentence(self):
         el = ET.fromstring(
             '<listelem xmlns="http://www.bka.gv.at">Wert 0,6'

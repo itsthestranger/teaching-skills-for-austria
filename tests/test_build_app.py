@@ -79,13 +79,14 @@ def test_same_input_gives_same_bytes(built, tmp_path):
 
 
 @pytest.mark.parametrize("name, program", [("at-uebungsmaterial", "uebungen"), ("at-elternbrief", "elternbrief"),
-                                           ("at-leistungsfeststellung", "leistungsfeststellung")])
+                                           ("at-leistungsfeststellung", "leistungsfeststellung"),
+                                           ("at-jahresplanung", "jahresplan")])
 def test_generators_work_alone(desk, name, program):
     work, text, run = desk(name)
     (work / "auftrag.json").write_text(re.search(r"```json\n(.+?)```", text, re.S).group(1), encoding="utf-8")
     run(f"python3 plugin/scripts/{program}.py auftrag.json -o out.json")
     run(f"python3 {RENDER} out.json --format docx --outdir fertig")
-    assert len(list((work / "fertig").glob("*.docx"))) >= 2
+    assert len(list((work / "fertig").glob("*.docx"))) >= (1 if name == "at-jahresplanung" else 2)
 
 
 @pytest.mark.parametrize("name", ["at-unterrichtsplanung", "at-differenzierung"])

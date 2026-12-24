@@ -78,7 +78,8 @@ Herkunft ist in jedem Dokument sichtbar getrennt: amtlicher Lehrplantext (`herku
 `plugin/skills/at-unterrichtsplanung/references/kompetenzdaten.md` und
 `plugin/skills/at-unterrichtsplanung/references/lehrkraft_material.md`).
 `allenfalls`-Inhalte sind real amtliche Daten, aber ausdrücklich nicht verpflichtend — nie
-stillschweigend als Kernstoff dargestellt.
+stillschweigend als Kernstoff dargestellt. Umgekehrt ist ein Item, in dem „allenfalls“ nur einen Teil kennzeichnet
+(`verbindlichkeit: "teilweise"`), im Übrigen Kernstoff für alle Stufen — nie bloß Stoff der Über-Stufe.
 
 ---
 
@@ -133,7 +134,8 @@ Niveau oder eine Zusatzmenge stammt aus genau diesem Aufruf, nie aus Wissen übe
      Originalsatz `satz`, die Abschnittsüberschrift `abschnitt` und `quell_index` zur Zitierung.
      Für jedes andere Fach `None` — dort existiert keine `gers`-Sub-Achse und darf keine erfunden
      werden.
-   - **`enrichment_items`** — real amtliche `allenfalls`-Inhalte, aber **nur befüllt, wenn die
+   - **`enrichment_items`** — Items mit real amtlichen `allenfalls`-Inhalten (`verbindlichkeit` ist `nein`, dann das
+     ganze Item, oder `teilweise`, dann nur der so gekennzeichnete Teil), aber **nur befüllt, wenn die
      Achse selbst `enrichment_quelle: "allenfalls"` trägt** (gemessen: SEK1.M). Für jeden anderen
      Shard ist diese Liste leer; das ist der wahre Datenstand, kein Fehler. Diese Prüfung hängt
      nicht an `niveaus`: auch bei `K1`-Kompetenzen von SEK1.M kann `enrichment_items` real befüllt
@@ -149,7 +151,7 @@ Niveau oder eine Zusatzmenge stammt aus genau diesem Aufruf, nie aus Wissen übe
      `[]`, wenn `docs/` fehlt oder nichts Passendes enthält. Trägt immer `herkunft: "docs"`,
      `amtlich: false`.
 2. **`finde_anwendungsbereiche(kompetenz_id, nur_verbindlich=True)`** für die verbindlichen
-   Präzisierungen der Auf-Stufe. `finde_lehrstoff(kompetenz_id)` ergänzend, wenn `quelle` laut
+   Präzisierungen der Auf-Stufe, einschließlich der Items mit `teilweise`. `finde_lehrstoff(kompetenz_id)` ergänzend, wenn `quelle` laut
    Rückgabewert `eigen_ausgewiesen` ist (PRIM.M): dort ist die volle Kompetenz selbst der
    Lehrstoff, keine separate Liste zu erfinden.
 3. Für jedes Zitat **`volltext`** (bzw. `voller_wortlaut(kompetenz)`) verwenden, nie `text`
@@ -181,7 +183,8 @@ fachgetrieben:
    Schritt 2.2. Trägt das Niveau-Label aus `niveaus`, sofern diese Liste für die konkrete Stufe
    nicht leer ist (siehe K1-Regel oben); ist sie leer, entfällt jedes Niveau-Label ersatzlos.
 3. **Über** — dieselbe Kompetenz vertieft. Wo `enrichment_items` befüllt ist (SEK1.M), diese
-   explizit als `allenfalls`, nicht verpflichtend, kennzeichnen. Wo leer, ausschließlich
+   explizit als `allenfalls`, nicht verpflichtend, kennzeichnen. Von einem Item mit `teilweise` nur den Teil verwenden, den
+   „allenfalls“ kennzeichnet; der Rest gehört in Unter- und Auf-Stufe. Wo leer, ausschließlich
    skill-eigene, an `stammsatz`/`text` rückgebundene Vertiefung — nie eine behauptete
    Standard-AHS-Abfrage.
 
@@ -256,7 +259,10 @@ Bestätigungsrunde ausführen:
    in `shared` und wird von jedem Dokument, das sie zeigt, per `from_shared` referenziert — nie in
    einem zweiten Dokument erneut abgetippt.
 2. Verbindliche und `allenfalls`-Inhalte in getrennten, eindeutig beschrifteten Blöcken ausgeben,
-   genau wie in Schritt 2/3 ermittelt.
+   genau wie in Schritt 2/3 ermittelt, jedes Item mit ganzem Wortlaut. Items mit `teilweise` stehen bei den verbindlichen, unter
+   „Verbindliche Anwendungsbereiche (der Teil mit „allenfalls“ ist nicht verbindlich)“; als
+   Erweiterung zusätzlich in einem eigenen Block mit dem Label „Teilweise optional (nur der Teil mit „allenfalls“)“, nie unter
+   einem Label, das das ganze Item optional nennt.
 3. **Verankerung prüfen, bevor der Turn als fertig gilt:**
 
    ```bash

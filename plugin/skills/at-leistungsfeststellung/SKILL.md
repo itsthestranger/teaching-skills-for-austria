@@ -136,7 +136,7 @@ voraussetzt) und die fertigen Blätter ansehen (D). Zusätzlich:
 
 Kurz: welche Dateien, was geprüft wird und mit welchem Gewicht, was selbst festgelegt wurde (Art, Dauer,
 Punkte), was die Prüfung ergeben hat. Dann, was die Lehrkraft rechtlich noch beachten muss,
-mit dem Stand der Regeln: bei einer Schularbeit Termin, Ankündigung des Stoffs (Ausnahme für Deutsch und
-Fremdsprachen in `recht.md`) und kein neuer Stoff aus den letzten beiden Stunden; bei einem Test Ankündigung und
+mit dem Stand der Regeln: bei einer Schularbeit Termin (nicht am ersten Tag nach drei oder mehr freien Tagen,
+höchstens eine am Tag und zwei in der Woche), Ankündigung des Stoffs (Ausnahme für Deutsch und Fremdsprachen in `recht.md`) und kein neuer Stoff aus den letzten beiden Stunden; bei einem Test Ankündigung, Termin und
 30 Minuten je Semester; bei einem Lernstand nichts davon. Dazu, dass Punkte und Bewertung vor dem Einsatz zu prüfen sind. Ein Angebot genügt, z. B. ein Übungsblatt zur Vorbereitung
 mit anderen Zahlen. Nie behaupten, der Test sei fehlerfrei oder rechtskonform.

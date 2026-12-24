@@ -29,12 +29,14 @@ Anwendungsbereich-Item.
 ## `SEK1.M`: verbindlich vs. `allenfalls`
 
 `anwendungsbereiche_bindung: "kompetenz"` — Items hängen direkt an `Kompetenz.anwendungsbereiche`.
-Von den items mit `art: "praezisierung"` sind **166 verbindlich, 32 `allenfalls`** (nicht
-verbindlich, Erweiterungsstoff). Weitere Items mit `art: "digitale_technologien"` sind
+Von den items mit `art: "praezisierung"` sind **166 verbindlich, 21 teilweise verbindlich und 11
+nicht verbindlich** (Feld `verbindlichkeit`: `ja`, `teilweise`, `nein`). Nicht verbindlich ist laut Lehrplan nur, was mit
+„allenfalls“ gekennzeichnet ist. Beginnt ein Item damit, ist es ganz optional; steht das Wort weiter hinten, ist der übrige Teil
+Kernstoff, z. B. die drei binomischen Formeln, der pythagoräische Lehrsatz oder die Begriffe Teiler und Primzahl. Weitere Items mit `art: "digitale_technologien"` sind
 **keine** Lehrstoff-Präzisierungen — `finde_anwendungsbereiche`/`finde_lehrstoff` filtern sie
 bereits heraus; sie in einer Unterrichtsplanung als Lehrstoff zu zitieren wäre falsch.
-`nur_verbindlich=True` liefert die bindende Teilmenge, `nur_verbindlich=False` die
-`allenfalls`-Teilmenge — für **at-unterrichtsplanung** zählt die verbindliche Teilmenge als
+`nur_verbindlich=True` liefert `ja` und `teilweise`, `nur_verbindlich=False` liefert `teilweise` und `nein`; die
+Listen überschneiden sich also. Für **at-unterrichtsplanung** zählt die erste als
 Kernstoff; `allenfalls`-Inhalte gehören in eine Erweiterung, nicht ins Pflichtprogramm einer
 neuen Einheit (Erweiterungstiefe ist das Thema von `at-differenzierung`, nicht dieser Skill).
 

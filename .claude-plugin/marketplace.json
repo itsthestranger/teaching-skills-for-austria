@@ -6,7 +6,7 @@
     "name": "teaching-skills-austria",
     "displayName": "AI Skills Unterrichtsplanung & Differenzierung",
     "description": "Nach dem österreichischen Lehrplan 2023, mit den amtlichen Kompetenzen aus dem RIS. Primarstufe und Sek I.",
-    "version": "0.9.1",
+    "version": "0.10.0",
     "category": "education",
     "source": "./plugin"
   }]

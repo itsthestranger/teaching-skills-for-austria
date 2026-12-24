@@ -1,6 +1,6 @@
 # AI Skills Unterrichtsplanung & Differenzierung
 
-Six Claude skills that help Austrian teachers plan a lesson, differentiate it into ability tiers,
+Seven Claude skills that help Austrian teachers plan a school year or a lesson, differentiate it into ability tiers,
 make quick practice sheets, adapt worksheets they already have, draft tests and write letters to parents, working from the official competence descriptions of the Austrian national curriculum
 (*Lehrplan 2023*), primary and lower secondary. The skills speak German; this README is in English.
 
@@ -35,6 +35,7 @@ without the skills changing. You have to start somewhere — the longer argument
 
 | Skill | What you get |
 |---|---|
+| **`at-jahresplanung`** — plan the year | an editable year plan for one subject: topics with dates and lessons, official competences, what is still missing |
 | **`at-unterrichtsplanung`** — plan a new unit | lesson plan + observation sheet (teacher), student material (class) + answer key |
 | **`at-differenzierung`** — tier an existing unit | 1 differentiation plan (teacher) + 3 tiered materials (students) + answer key |
 | **`at-uebungsmaterial`** — quick practice | exercise sheet(s), optionally in versions A and B (students) + answer key |
@@ -86,7 +87,7 @@ Apache-2.0 ([`LICENSE`](LICENSE)) · attribution in [`NOTICE`](NOTICE) · pictur
 [`k12-teacher-skills`](https://github.com/anthropics/k12-teacher-skills) · curriculum text public
 domain under § 7 UrhG. Feel free to take a look, or to improve on any of it.
 
-*Auf Deutsch: Sechs Claude-Skills für Unterrichtsplanung, Differenzierung, Übungsmaterial, das Anpassen eigener Arbeitsblätter, Tests und Elternbriefe nach dem Lehrplan 2023,
+*Auf Deutsch: Sieben Claude-Skills für Jahres- und Unterrichtsplanung, Differenzierung, Übungsmaterial, das Anpassen eigener Arbeitsblätter, Tests und Elternbriefe nach dem Lehrplan 2023,
 Primarstufe und Sekundarstufe I. Kein amtliches Angebot des BMB, des IQS oder von Anthropic. Die
 Skills und alle erzeugten Dokumente sind auf Deutsch; die Anleitung unter [`guide/`](guide/) ist
 englisch. Erzeugte Dokumente sind Entwürfe und vor dem Einsatz im Unterricht fachlich zu prüfen.*

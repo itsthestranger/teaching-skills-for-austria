@@ -42,7 +42,7 @@ from lesson_common import (  # noqa: E402
     split_abbildungen, resolve_abbildung_path, abbildung_missing_marker, abbildung_alt,
     render_with_abbildungen, footer_text, ki_anzeige, resolve_lesetext, resolve_aufgabengitter, resolve_foto,
     LESETEXT_MARKER, LESETEXT_NUMMER, LESETEXT_RAND,
-    lineatur_kind,
+    lineatur_kind, is_quer, table_shares, cell_items, cell_blank, table_zwischenzeilen,
 )
 from visuals import (  # noqa: E402
     FRACTION_RE, VISUAL_TYPES, build_drawing, lineatur_drawing, error_marker, to_svg, plain,
@@ -54,6 +54,8 @@ _MIXED_FRACTION = re.compile(r"(\d*)" + FRACTION_RE.pattern)
 # theme.css keeps the rules for fractions and figures below this line; they are only
 # embedded in pages that need them.
 _CSS_EXTRAS = "/* === Brueche und Abbildungen === */"
+_CSS_QUER = "/* === Querformat === */"
+_CSS_DICHT = "/* === Tabellen mit Spaltenbreiten === */"
 
 
 def _fraction_html(m) -> str:
@@ -181,16 +183,24 @@ def lesetext_html(blk: dict, theme: Theme) -> str:
             f"line-height:{lt['leading']:g}\">{title}<table>{rows}</table>{foot}</div>")
 
 
-def css(theme: Theme, extras: bool = False) -> str:
+def css(theme: Theme, extras: bool = False, quer: bool = False, dicht: bool = False) -> str:
     """All styling lives in theme.css (next to this script) so the designer can edit it
     directly. CSS custom properties carry the few themeable values."""
     css_path = Path(__file__).resolve().parent / "theme.css"
     base = css_path.read_text(encoding="utf-8") if css_path.exists() else ""
+    base, _, dicht_css = base.partition(_CSS_DICHT)
+    base, _, quer_css = base.partition(_CSS_QUER)
+    base = base.rstrip() + "\n"
     base, _, rest = base.partition(_CSS_EXTRAS)
     if extras:
         base += _CSS_EXTRAS + rest
     else:
         base = base.rstrip() + "\n"
+    # Parts only some documents need; the others keep their stylesheet unchanged.
+    if quer:
+        base = base.rstrip() + "\n" + _CSS_QUER + quer_css.rstrip() + "\n"
+    if dicht:
+        base = base.rstrip() + "\n" + _CSS_DICHT + dicht_css
     if not base.strip():
         print(f"warning: {css_path} not found — output will be unstyled", file=sys.stderr)
     try:
@@ -286,24 +296,47 @@ def render_block(blk: dict, theme: Theme) -> str:
             head = ("<tr>" + "".join(f"<th>{md(str(h).rstrip(': '))}</th>" for h in headers)
                     + "</tr>")
         rows = []
-        for r in coerce_rows(blk.get("rows")):
+        kompakt = bool(blk.get("kompakt"))
+        writing_space = not kompakt or blk.get("empty_row_height_pt") or blk.get("row_height_pt")
+        body_rows = coerce_rows(blk.get("rows"))
+        ncols = max(len(headers), max((len(r) for r in body_rows), default=1), 1)
+        zwischen = table_zwischenzeilen(blk, body_rows)
+        for n, r in enumerate(body_rows):
+            if n in zwischen:
+                text = md_abb(r[0], blk.get("abbildungen")) if r else ""
+                rows.append(f"<tr class=\"zwischen\"><td colspan=\"{ncols}\">{text}</td></tr>")
+                continue
             # An underscore run is the model writing "blank to fill in" — render it as a
             # real blank cell, not literal underscores.
             r = ["" if str(c).strip().strip("_") == "" and "_" in str(c) else c for c in r]
-            full_blank = not any(str(c).strip() for c in r)
+            full_blank = all(cell_blank(c) for c in r)
             row_h = table_row_height(blk, theme, full_blank=full_blank)
             cells = []
             for c in r:
                 style = ""
-                if not str(c).strip():  # td height acts as a minimum; the row still grows
+                if cell_items(c):
+                    items = "".join(f"<li>{md_abb(i, blk.get('abbildungen'))}</li>" for i in cell_items(c))
+                    cells.append(f"<td><ul class=\"zelle\">{items}</ul></td>")
+                    continue
+                c = "" if isinstance(c, list) else c
+                if writing_space and not str(c).strip():  # td height acts as a minimum; the row still grows
                     style = f" style=\"height:{row_h:g}pt\""
                 cells.append(f"<td{style}>{md_abb(c, blk.get('abbildungen'))}</td>")
             rows.append("<tr>" + "".join(cells) + "</tr>")
         classes = [] if headers else ["headless"]
         if blk.get("display") == "large":
             classes.append("display-large")
+        after = (f"<p class=\"unterzeile\">{md(blk['unterzeile'])}</p>" if blk.get("unterzeile") else "")
+        shares = table_shares(blk, ncols)
+        if shares:
+            classes += ["spalten"] + (["kompakt"] if kompakt else [])
+            cols = "".join(f"<col style=\"width:{100 * s:.3f}%\">" for s in shares)
+            # A real thead repeats on every printed page.
+            head = f"<colgroup>{cols}</colgroup>" + (f"<thead>{head}</thead>" if head else "")
+            return (f"<table lang=\"de\" class=\"{' '.join(classes)}\">{head}"
+                    f"<tbody>{''.join(rows)}</tbody></table>{after}")
         klass = f" class=\"{' '.join(classes)}\"" if classes else ""
-        return f"<table{klass}>{head}{''.join(rows)}</table>"
+        return f"<table{klass}>{head}{''.join(rows)}</table>{after}"
     if t == "columns":
         with theme.narrowed((theme.avail - 24) / 2):
             left = "".join(render_block(b, theme) for b in blk.get("left", []))
@@ -451,6 +484,8 @@ def render(data: dict) -> str:
     (theme.answer_height, theme.answer_gap,
      theme.answer_row, theme.ruled_default) = answer_profile(data)
     theme.set_audience(data)
+    if is_quer(data):
+        theme.avail = 700.0
     hdr = build_header(data)
     out = ["<div class=\"hdr\">"]
     if hdr["eyebrow"]:
@@ -495,8 +530,10 @@ def render(data: dict) -> str:
     title = escape(plain(raw_title) if FRACTION_RE.search(raw_title) else raw_title, quote=True)
     body = "".join(out)
     extras = any(f"class=\"{c}" in body for c in ("frac", "vis"))
+    dicht = any(c in body for c in ("<table lang=\"de\" class=\"", "<tr class=\"zwischen\"",
+                                    "<ul class=\"zelle\"", "<p class=\"unterzeile\""))
     return ("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + title
-            + "</title><style>" + css(theme, extras) + "</style></head><body>"
+            + "</title><style>" + css(theme, extras, is_quer(data), dicht) + "</style></head><body>"
             f"<div class=\"page{' schueler' if theme.student_doc else ''}\">" + body + "</div></body></html>")
 
 

@@ -15,7 +15,7 @@ access layer).** Nothing here re-implements a lookup, reads
 is "does this claim match what ``kompetenz.py`` actually returns for the
 cited ID", never a self-referential shape check.
 
-Five violation classes, none of which requires anything to be non-empty:
+Violation classes, none of which requires anything to be non-empty:
 
 - ``kein-kompetenzbezug`` -- no ``kompetenzbezug`` block anywhere in the
   document at all.
@@ -58,6 +58,12 @@ not import anything under ``plugin/skills/*/scripts/`` and does not expand
 under ``shared``, which ``json.loads`` always visits before ``documents``
 in file order), so the walk still finds and anchors it.
 
+**Partly optional items** (SEK1.M, "…; allenfalls …" in the middle of an item)
+are core content with an optional part. They belong, whole and verbatim, under
+a binding label. As enrichment they need a block of their own whose label says
+"Teilweise optional"; under a plain "optional" label they are reported, because
+binding content would then be presented as dispensable.
+
 A ``list`` block is only ever treated as a binding/optional claim when it
 carries a string ``label`` matching ``verbindlich`` or
 ``optional``/``allenfalls`` (case-insensitive) -- an unlabelled ``list``
@@ -93,6 +99,7 @@ REGEL_ERFUNDENES_VERBINDLICHES_ITEM = "erfundenes-verbindliches-item"
 REGEL_ERFUNDENES_OPTIONALES_ITEM = "erfundenes-optionales-item"
 REGEL_OPTIONAL_ALS_VERBINDLICH = "optionales-item-als-verbindlich-ausgegeben"
 REGEL_VERBINDLICH_ALS_OPTIONAL = "verbindliches-item-als-optional-ausgegeben"
+REGEL_KERN_FEHLT = "verbindlicher-teil-fehlt"
 REGEL_KI_EINSATZ_UNGUELTIG = "ki-einsatz-ungueltig"
 
 #: The three AI-use rules the KI-Strategie names ("nicht, unterstützend oder für
@@ -103,7 +110,29 @@ KI_REGELN = ("nicht", "unterstuetzend", "arbeitsschritte")
 #: A list block is a binding/optional claim only when its label matches one
 #: of these -- an unlabelled list (ordinary lesson activities) never is.
 _VERBINDLICH_LABEL = re.compile(r"verbindlich", re.IGNORECASE)
-_OPTIONAL_LABEL = re.compile(r"optional|allenfalls", re.IGNORECASE)
+_OPTIONAL_LABEL = re.compile(r"optional|allenfalls|fakultativ", re.IGNORECASE)
+#: A negated "verbindlich" is an optional label; it must never count as binding.
+_NICHT_VERBINDLICH = re.compile(r"unverbindlich|nicht\s+(?:verbindlich|verpflichtend)", re.IGNORECASE)
+#: Marks a block of items of which only the "allenfalls" part is optional.
+_TEILWEISE_LABEL = re.compile(
+    r"(?:teilweise|teils|zum teil)\s+(?:optional|fakultativ|unverbindlich|(?:nicht\s+)?verbindlich)", re.IGNORECASE)
+LABEL_TEILWEISE = "Teilweise optional (nur der Teil mit „allenfalls“)"
+#: Tells the reader of a binding list why some of its items contain "allenfalls".
+ZUSATZ_VERBINDLICH = "(der Teil mit „allenfalls“ ist nicht verbindlich)"
+_ZUSATZ = re.compile(r"\(der Teil mit [„“”\"»«]?allenfalls[„“”\"»«]? ist nicht verbindlich\)", re.IGNORECASE)
+
+
+def _labelart(label: str) -> str | None:
+    """``verbindlich``, ``optional``, ``teilweise``, ``vermischt`` or ``None`` (no claim)."""
+    label = _ZUSATZ.sub("", label)
+    if _TEILWEISE_LABEL.search(label):
+        return "teilweise"
+    rest = _NICHT_VERBINDLICH.sub("", label)
+    verbindlich = bool(_VERBINDLICH_LABEL.search(rest))
+    optional = rest != label or bool(_OPTIONAL_LABEL.search(rest))
+    if verbindlich and optional:
+        return "vermischt"
+    return "verbindlich" if verbindlich else "optional" if optional else None
 
 
 @dataclass(frozen=True)
@@ -211,40 +240,40 @@ def _ist_anwendungsblock(block: dict[str, Any]) -> bool:
     label = block.get("label")
     if not isinstance(label, str) or not isinstance(block.get("items"), list):
         return False
-    return bool(_VERBINDLICH_LABEL.search(label) or _OPTIONAL_LABEL.search(label))
+    return _labelart(label) is not None
 
 
 def _pruefe_anwendungsblock(
     pfad: str,
     block: dict[str, Any],
     kandidaten: list[str],
-    echte_items: dict[tuple[str, bool], set[str]],
+    echte_items: dict[str, dict[str, str]],
 ) -> list[Verletzung]:
-    """Validate one labelled block's items against
-    ``finde_anwendungsbereiche(id, nur_verbindlich=...)``.
+    """Validate one labelled block's items against the ``verbindlichkeit`` that
+    ``finde_anwendungsbereiche(id)`` returns for them: a binding label allows
+    ``ja`` and ``teilweise``, an optional one only ``nein``, and a "Teilweise
+    optional" one only ``teilweise``.
 
     A block whose label matches *both* patterns is flagged immediately --
     binding and optional content must live in separate blocks, never one.
-    Otherwise, every listed item must be a genuine member of the matching
-    real set; an item that belongs to the *other* set is reported as
-    misclassified (smuggled across the binding/optional line), and an item
-    in neither is reported as fabricated/paraphrased.
+    Otherwise, an item of the wrong kind is reported as misclassified (smuggled
+    across the binding/optional line), and an item that is not in the data at
+    all as fabricated/paraphrased.
 
     *kandidaten* are the competence IDs this block may legitimately draw
     from -- the nearest preceding anchor when there is one, otherwise every
     resolved anchor in the document (see :func:`pruefe_daten`). An item
-    counts as genuine when it belongs to *any* candidate's matching set, so
+    counts as genuine when it belongs to *any* candidate, so
     the check never invents a violation merely because of block ordering.
     """
     label = block.get("label")
     if not isinstance(label, str):
         return []
-    ist_verbindlich = bool(_VERBINDLICH_LABEL.search(label))
-    ist_optional = bool(_OPTIONAL_LABEL.search(label))
-    if not (ist_verbindlich or ist_optional):
+    kennzeichnung = _labelart(label)
+    if kennzeichnung is None:
         return []
 
-    if ist_verbindlich and ist_optional:
+    if kennzeichnung == "vermischt":
         return [
             Verletzung(
                 REGEL_BLOECKE_VERMISCHT,
@@ -261,51 +290,48 @@ def _pruefe_anwendungsblock(
 
     items = [i for i in block.get("items", []) if isinstance(i, str)]
 
-    def _laden(kid: str, verbindlich: bool) -> set[str]:
-        schluessel = (kid, verbindlich)
-        if schluessel not in echte_items:
-            treffer = K.finde_anwendungsbereiche(kid, nur_verbindlich=verbindlich)
-            echte_items[schluessel] = {i["text"] for i in treffer}
-        return echte_items[schluessel]
+    # text -> {"ja", "teilweise", "nein"}: a repeated text could differ between candidates
+    echt: dict[str, set[str]] = {}
+    for kid in kandidaten:
+        if kid not in echte_items:
+            echte_items[kid] = {i["text"]: i["verbindlichkeit"] for i in K.finde_anwendungsbereiche(kid)}
+        for text, wert in echte_items[kid].items():
+            echt.setdefault(text, set()).add(wert)
 
-    def _vereinigt(verbindlich: bool) -> set[str]:
-        vereint: set[str] = set()
-        for kid in kandidaten:
-            vereint |= _laden(kid, verbindlich)
-        return vereint
-
-    if ist_verbindlich:
-        echt, anderes = _vereinigt(True), _vereinigt(False)
-        fehlerregel_vertauscht = REGEL_OPTIONAL_ALS_VERBINDLICH
-        fehlerregel_erfunden = REGEL_ERFUNDENES_VERBINDLICHES_ITEM
-        art = "verbindlich"
+    if kennzeichnung == "verbindlich":
+        art, erlaubt = "verbindlich", {"ja", "teilweise"}
+        regel_erfunden = REGEL_ERFUNDENES_VERBINDLICHES_ITEM
     else:
-        echt, anderes = _vereinigt(False), _vereinigt(True)
-        fehlerregel_vertauscht = REGEL_VERBINDLICH_ALS_OPTIONAL
-        fehlerregel_erfunden = REGEL_ERFUNDENES_OPTIONALES_ITEM
-        art = "optional"
+        art, erlaubt = ("teilweise optional", {"teilweise"}) if kennzeichnung == "teilweise" else ("optional", {"nein"})
+        regel_erfunden = REGEL_ERFUNDENES_OPTIONALES_ITEM
 
     bezug = ", ".join(repr(k) for k in kandidaten)
     verletzungen: list[Verletzung] = []
     for item in items:
-        if item in echt:
-            continue
-        if item in anderes:
+        werte = echt.get(item)
+        if werte is None:
             verletzungen.append(
                 Verletzung(
-                    fehlerregel_vertauscht,
-                    f"Item {item!r} ist als {art} ausgegeben, ist laut "
-                    f"finde_anwendungsbereiche({bezug}) aber tatsaechlich das Gegenteil",
+                    regel_erfunden,
+                    f"Item {item!r} ist als {art} ausgegeben, ist aber fuer {bezug} nicht in "
+                    "finde_anwendungsbereiche(...) enthalten -- erfunden oder paraphrasiert",
                     pfad,
                 )
             )
-        else:
+        elif not werte & erlaubt:
+            if "teilweise" in werte:
+                grund = (
+                    "optional ist aber nur der Teil mit „allenfalls“. Unter die verbindlichen Items "
+                    f"stellen oder in einen eigenen Block mit dem Label {LABEL_TEILWEISE!r}"
+                )
+            elif "nein" in werte:
+                grund = "ist laut Lehrplan aber als Ganzes nicht verbindlich („allenfalls“)"
+            else:
+                grund = "ist laut Lehrplan aber als Ganzes verbindlich"
             verletzungen.append(
                 Verletzung(
-                    fehlerregel_erfunden,
-                    f"Item {item!r} ist als {art} ausgegeben, ist aber fuer "
-                    f"{bezug} nicht in finde_anwendungsbereiche(..., nur_verbindlich={ist_verbindlich}) "
-                    "enthalten -- erfunden oder paraphrasiert",
+                    REGEL_OPTIONAL_ALS_VERBINDLICH if "nein" in werte else REGEL_VERBINDLICH_ALS_OPTIONAL,
+                    f"Item {item!r} ist als {art} ausgegeben, {grund}",
                     pfad,
                 )
             )
@@ -351,7 +377,7 @@ def pruefe_daten(daten: Any) -> list[Verletzung]:
     entry point ``at-differenzierung`` (E7) can reuse directly without a
     round trip through disk."""
     verletzungen: list[Verletzung] = []
-    echte_items: dict[tuple[str, bool], set[str]] = {}
+    echte_items: dict[str, dict[str, str]] = {}
     bloecke = list(_iter_bloecke(daten))
 
     # Pass 1 -- validate every anchor and collect the resolved IDs with their
@@ -385,6 +411,28 @@ def pruefe_daten(daten: Any) -> list[Verletzung]:
         verletzungen.extend(
             _pruefe_anwendungsblock(block_pfad, block, kandidaten, echte_items)
         )
+
+    # A partly optional item used as enrichment is core content as well, so it must
+    # also stand in a binding block somewhere in the document.
+    gelistet: dict[str, dict[str, str]] = {"verbindlich": {}, "teilweise": {}}
+    for block_pfad, block in bloecke:
+        if block.get("type") != "kompetenzbezug" and _ist_anwendungsblock(block):
+            ziel = gelistet.get(_labelart(block["label"]) or "")
+            if ziel is not None:
+                for item in block["items"]:
+                    if isinstance(item, str):
+                        ziel.setdefault(item, block_pfad)
+    bekannt = {text for werte in echte_items.values() for text, wert in werte.items() if wert == "teilweise"}
+    for item, block_pfad in gelistet["teilweise"].items():
+        if item in bekannt and item not in gelistet["verbindlich"]:
+            verletzungen.append(
+                Verletzung(
+                    REGEL_KERN_FEHLT,
+                    f"Item {item!r} steht nur als teilweise optional da. Der übrige Teil ist verbindlich: "
+                    "das Item auch unter die verbindlichen Items stellen",
+                    block_pfad,
+                )
+            )
 
     for block_pfad, block in bloecke:
         if block.get("type") == "ki_einsatz":

@@ -54,8 +54,8 @@ python3 -c "import docx" || pip install python-docx
 """
 README = """# AI Skills Unterrichtsplanung & Differenzierung (Fassung für die Claude-App)
 
-Skills für Lehrkräfte in Österreich, Volksschule und Sekundarstufe I, nach dem Lehrplan 2023: Unterricht
-planen, differenzieren, Übungsblätter, eigene Arbeitsblätter anpassen, Schularbeiten und Tests entwerfen, Elternbriefe.
+Skills für Lehrkräfte in Österreich, Volksschule und Sekundarstufe I, nach dem Lehrplan 2023: das Schuljahr
+und den Unterricht planen, differenzieren, Übungsblätter, eigene Arbeitsblätter anpassen, Schularbeiten und Tests entwerfen, Elternbriefe.
 
 ## Einrichten
 

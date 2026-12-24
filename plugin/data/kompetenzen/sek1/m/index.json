@@ -67,7 +67,7 @@
       "name": "Daten und Zufall",
       "kompetenzen": 7,
       "anwendungsitems": 23,
-      "bytes": 21609,
+      "bytes": 21610,
       "tokens_approx": 5402
     },
     {
@@ -89,8 +89,8 @@
       "name": "Variablen und Funktionen",
       "kompetenzen": 12,
       "anwendungsitems": 49,
-      "bytes": 47949,
-      "tokens_approx": 11987
+      "bytes": 47952,
+      "tokens_approx": 11988
     },
     {
       "datei": "zahlen.json",
@@ -100,7 +100,7 @@
       "name": "Zahlen und Maße",
       "kompetenzen": 9,
       "anwendungsitems": 61,
-      "bytes": 50608,
+      "bytes": 50610,
       "tokens_approx": 12652
     },
     {
@@ -646,7 +646,6 @@
     "termen": "variablen.json,zusatz.json",
     "termstrukturen": "variablen.json",
     "texten": "variablen.json,zahlen.json",
-    "textenzu": "variablen.json",
     "thales": "figuren.json,zusatz.json",
     "trapez": "figuren.json",
     "umfang": "figuren.json",
@@ -704,7 +703,7 @@
     "vorgegebene": "figuren.json",
     "vorgegebenen": "variablen.json",
     "vorgängern": "zahlen.json",
-    "vorhersagewertfür": "daten.json",
+    "vorhersagewert": "daten.json",
     "vorne": "figuren.json",
     "vorrangregeln": "zahlen.json",
     "vorspeisen": "daten.json",

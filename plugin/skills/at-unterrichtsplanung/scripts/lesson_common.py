@@ -1002,6 +1002,53 @@ def coerce_headers(headers) -> list:
     return [s]
 
 
+def is_quer(data: dict) -> bool:
+    """True for a document in landscape (`"format": "quer"`); anything else is portrait."""
+    return str(data.get("format") or "").strip().lower() == "quer"
+
+
+def table_shares(blk: dict, ncols: int) -> list[float] | None:
+    """Column widths of a table as shares of 1, or None for the default layout. `breiten` must
+    hold one positive number per column; otherwise the columns are equal, with a warning, so
+    that a wrong list never costs the reader the table."""
+    raw = blk.get("breiten")
+    if not raw and not blk.get("kompakt"):
+        return None
+    values = [v for v in raw if isinstance(v, (int, float)) and not isinstance(v, bool)
+              and 0 < v < float("inf")] if isinstance(raw, list) else []
+    if raw and (len(values) != len(raw) or len(raw) != ncols):
+        print(f"warning: table: `breiten` needs {ncols} positive numbers, got {raw!r}; "
+              "using equal columns", file=sys.stderr)
+        values = []
+    values = values or [1] * ncols
+    return [v / sum(values) for v in values]
+
+
+def cell_items(cell) -> list[str] | None:
+    """The entries of a table cell written as a list, or None for an ordinary cell."""
+    return [str(c) for c in cell if str(c).strip()] if isinstance(cell, list) else None
+
+
+def cell_blank(cell) -> bool:
+    return not (cell_items(cell) if isinstance(cell, list) else str(cell).strip())
+
+
+def table_zwischenzeilen(blk: dict, rows: list) -> set[int]:
+    """Rows printed as one shaded cell over the full width (`zwischenzeilen`, counted from 0).
+    Only the first cell is printed there; anything that would be lost is reported."""
+    raw = blk.get("zwischenzeilen") or []
+    raw = raw if isinstance(raw, list) else [raw]
+    good = {i for i in raw if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(rows)}
+    if len(good) != len(raw):
+        print(f"warning: table: `zwischenzeilen` needs different row numbers from 0 to {len(rows) - 1}, "
+              f"got {raw!r}; the others are ignored", file=sys.stderr)
+    for i in sorted(good):
+        if any(not cell_blank(c) for c in rows[i][1:]):
+            print(f"warning: table: row {i} is a Zwischenzeile; only its first cell is printed",
+                  file=sys.stderr)
+    return good
+
+
 def table_row_height(blk: dict, theme: Theme, *, full_blank: bool) -> float:
     """Minimum height (pt) for a table row containing empty writing-space cells.
     An explicit empty_row_height_pt / row_height_pt wins (floored at the 40pt

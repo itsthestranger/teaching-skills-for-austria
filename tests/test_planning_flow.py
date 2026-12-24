@@ -158,8 +158,8 @@ def test_sek1_mathematik_flow_application_items_match_api_binding_split() -> Non
         f"fixture claims {fixture_binding - real_binding} as binding, "
         "but the API does not return it under nur_verbindlich=True"
     )
-    assert fixture_binding.isdisjoint(real_optional), (
-        f"fixture lists {fixture_binding & real_optional} as binding, "
+    assert fixture_binding.isdisjoint(real_optional - real_binding), (
+        f"fixture lists {fixture_binding & (real_optional - real_binding)} as binding, "
         "but the API marks it optional (allenfalls)"
     )
 

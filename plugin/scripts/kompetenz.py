@@ -268,6 +268,10 @@ def _anreichern(
     # part-document shape themselves (Phase-1 / plan §5).
     angereichert["provenienz"] = dict(provenienz)
     angereichert["volltext"] = voller_wortlaut(k)
+    if "anwendungsbereiche" in k:
+        angereichert["anwendungsbereiche"] = [
+            {**i, "verbindlichkeit": verbindlichkeit(i)} for i in k["anwendungsbereiche"]
+        ]
     return angereichert
 
 
@@ -443,6 +447,7 @@ def stichwort_abdeckung(fach: str, begriff: str) -> dict[str, Any]:
                 "text": item["text"],
                 "stufe": item["stufe"],
                 "verbindlich": item["verbindlich"],
+                "verbindlichkeit": verbindlichkeit(item),
                 "kompetenz_id": item["kompetenz_id"],
             }
             for item in _anwendungsbereiche_aus_teil(doc)
@@ -793,6 +798,26 @@ def _anwendungsbereiche_aus_koordinaten(
     raise KompetenzFehler(f"unbekannte anwendungsbereiche_bindung {bindung!r}")
 
 
+def verbindlichkeit(item: dict[str, Any]) -> str:
+    """How binding one application item is: ``"ja"``, ``"teilweise"`` or ``"nein"``.
+
+    The curriculum says only that the *content* marked "allenfalls" is not
+    binding. The dataset flags the whole item (``verbindlich: false``) as soon
+    as the word occurs, but in most of these items it governs just a part:
+    "Kennen und Anwenden der Begriffe Vielfaches, Teiler, Teilbarkeit,
+    Primzahl; allenfalls Durchführen von Primfaktorzerlegungen". Only an item
+    that *begins* with "allenfalls" is optional as a whole. That rule was
+    checked by reading all 32 flagged items (11 ``nein``, 21 ``teilweise``);
+    ``tests/test_verbindlichkeit.py`` pins the result for each of them.
+
+    The text is never split: the optional part can sit in mid-sentence
+    ("Wissen und allenfalls Begründen, dass …").
+    """
+    if item.get("verbindlich", True):
+        return "ja"
+    return "nein" if item["text"].lstrip().casefold().startswith("allenfalls") else "teilweise"
+
+
 def finde_anwendungsbereiche(
     kompetenz_id: str | None = None,
     nur_verbindlich: bool | None = None,
@@ -829,14 +854,16 @@ def finde_anwendungsbereiche(
     ``prosa``/``keine`` are defined-empty.  ``kompetenz_id`` and coordinates
     are mutually exclusive.
 
-    ``nur_verbindlich=True``/``False`` filters on the item's own
-    ``verbindlich`` flag. **This split is only meaningful for SEK1.M**: its
-    ``allenfalls`` marker is the only source of non-binding items (32 of
-    237); the other five shards mark every item ``verbindlich: true``, so
-    ``nur_verbindlich=False`` legitimately returns ``[]`` there -- that is
-    the true 0/N split, not a bug in this function, and callers must not
-    read it as "the flag doesn't work here". ``nur_verbindlich=None``
-    (default) returns every item regardless of the flag.
+    Every returned item carries ``verbindlichkeit`` (see
+    :func:`verbindlichkeit`). ``nur_verbindlich=True`` returns everything with
+    binding content (``ja`` and ``teilweise``), ``False`` everything with
+    optional content (``teilweise`` and ``nein``). **The two lists overlap**: a
+    partly optional item is core content *and* a source of enrichment, so it is
+    in both, and only its "allenfalls" part may be treated as optional.
+    This matters for SEK1.M alone (198 items: 166 ``ja``, 21 ``teilweise``, 11
+    ``nein``); the other five shards mark every item binding, so
+    ``nur_verbindlich=False`` legitimately returns ``[]`` there.
+    ``nur_verbindlich=None`` (default) returns every item.
     """
     _koordinaten_modus_pruefen(kompetenz_id, fach, stufe, bereich)
     if kompetenz_id is not None:
@@ -871,12 +898,14 @@ def finde_anwendungsbereiche(
     # (measured: SEK1.M's 39 are never nested onto a competence at all, and
     # no other shard has any digitale_technologien items today) -- filter
     # explicitly rather than relying on that always being true.
-    items = [i for i in items if i.get("art") == "praezisierung"]
+    items = [
+        {**i, "verbindlichkeit": verbindlichkeit(i)} for i in items if i.get("art") == "praezisierung"
+    ]
 
     if nur_verbindlich is True:
-        items = [i for i in items if i.get("verbindlich") is True]
+        items = [i for i in items if i["verbindlichkeit"] != "nein"]
     elif nur_verbindlich is False:
-        items = [i for i in items if i.get("verbindlich") is False]
+        items = [i for i in items if i["verbindlichkeit"] != "ja"]
     return items
 
 
@@ -1200,7 +1229,9 @@ def finde_differenzierung(kompetenz_id: str) -> dict[str, Any]:
     class year, not just the queried one, is still reachable verbatim via
     ``achse["gers"]["je_stufe"]``.
 
-    ``enrichment_items`` is the ``allenfalls`` content -- **only present at
+    ``enrichment_items`` are the items with ``allenfalls`` content, each with
+    its ``verbindlichkeit``: of a ``teilweise`` item only the part marked
+    "allenfalls" is enrichment, the rest is core for every tier -- **only present at
     all when the axis itself carries ``enrichment_quelle: "allenfalls"``**,
     which is true for SEK1.M alone (dispatched on that data field, not on
     "is this SEK1.M"). Every other shard returns ``[]`` here: the "above"

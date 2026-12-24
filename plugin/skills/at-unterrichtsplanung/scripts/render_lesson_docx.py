@@ -31,16 +31,18 @@ from lesson_common import (  # noqa: E402
     render_with_abbildungen, footer_text, ki_anzeige, resolve_lesetext, resolve_aufgabengitter,
     resolve_foto,
     LESETEXT_MARKER, LESETEXT_NUMMER, LESETEXT_RAND,
-    split_fractions, lineatur_kind,
+    split_fractions, lineatur_kind, is_quer, table_shares,
+    cell_items, cell_blank, table_zwischenzeilen,
 )
 from visuals import (  # noqa: E402
-    VISUAL_TYPES, INK, build_drawing, lineatur_drawing, error_marker, clean,
+    VISUAL_TYPES, INK, build_drawing, lineatur_drawing, error_marker, clean, plain,
 )
 
 try:
     from docx import Document
     from docx.shared import Pt, RGBColor, Inches, Mm
     from docx.enum.text import WD_TAB_ALIGNMENT, WD_BREAK
+    from docx.enum.section import WD_ORIENT
     from docx.enum.table import WD_ROW_HEIGHT_RULE
     from docx.oxml.ns import qn
     from docx.oxml import OxmlElement, parse_xml
@@ -265,12 +267,13 @@ def _set_borders(tbl, color="CBD2D8", sides=("top", "bottom", "left", "right",
         borders.append(el)
 
 
-def _set_cell_margins(tbl):
+def _set_cell_margins(tbl, vertical=100, horizontal=120):
     """Internal cell padding (twips; 100 twips = 5pt). Word's default top/bottom is 0,
     which makes cell text sit flush against the top border in most viewers."""
     pr = tbl._tbl.tblPr
     mar = OxmlElement("w:tblCellMar")
-    for side, val in (("top", 100), ("bottom", 100), ("left", 120), ("right", 120)):
+    for side, val in (("top", vertical), ("bottom", vertical),
+                      ("left", horizontal), ("right", horizontal)):
         el = OxmlElement(f"w:{side}")
         el.set(qn("w:w"), str(val))
         el.set(qn("w:type"), "dxa")
@@ -760,13 +763,94 @@ def _emit_page_break(doc, blk, theme):
     doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
 
+_KOMPAKT_PT = 8.5
+
+
+def _fix_columns(tbl, shares):
+    """Fixed column widths. Word follows the cell widths and LibreOffice the grid, so set both."""
+    grid = tbl._tbl.tblGrid.findall(qn("w:gridCol"))
+    total = sum(int(g.get(qn("w:w"))) for g in grid)
+    widths = [round(total * s) for s in shares]
+    widths[-1] += total - sum(widths)
+    tbl.autofit = False
+    width = tbl._tbl.tblPr.find(qn("w:tblW"))
+    if width is None:
+        width = OxmlElement("w:tblW")
+        tbl._tbl.tblPr.append(width)
+    width.set(qn("w:type"), "dxa")
+    width.set(qn("w:w"), str(total))
+    for g, w in zip(grid, widths):
+        g.set(qn("w:w"), str(w))
+    for row in tbl._tbl.tr_lst:
+        for tc, w in zip(row.tc_lst, widths):
+            cell_width = tc.get_or_add_tcPr().get_or_add_tcW()
+            cell_width.set(qn("w:type"), "dxa")
+            cell_width.set(qn("w:w"), str(w))
+
+
+def _shrink_text(tbl):
+    """Type size and spacing of a dense table (`kompakt`)."""
+    for p in tbl._tbl.iter(qn("w:p")):
+        para = Paragraph(p, None)
+        para.paragraph_format.space_after = Pt(0)
+        para.paragraph_format.line_spacing = 1.0
+        for run in para.runs:
+            run.font.size = Pt(_KOMPAKT_PT)
+        if p.style == "ListBullet":  # the bullet follows the paragraph mark
+            mark = OxmlElement("w:rPr")
+            size = OxmlElement("w:sz")
+            size.set(qn("w:val"), str(round(_KOMPAKT_PT * 2)))
+            mark.append(size)
+            p.pPr.append(mark)
+        for math_run in p.iter(f"{{{_M_NS}}}r"):
+            size = OxmlElement("w:sz")
+            size.set(qn("w:val"), str(round(_KOMPAKT_PT * 2)))
+            math_run.find(qn("w:rPr")).append(size)
+
+
+def _list_cell(cell, items, blk, theme):
+    """Real bullets in a table cell, so that Enter in Word starts the next one."""
+    for n, item in enumerate(items):
+        p = cell.paragraphs[0] if n == 0 else cell.add_paragraph()
+        p.style = cell.part.document.styles["List Bullet"]
+        p.paragraph_format.left_indent = Pt(9)
+        p.paragraph_format.first_line_indent = Pt(-9)
+        p.paragraph_format.space_after = Pt(2)
+        add_md_abb(p, item, blk.get("abbildungen"), theme)
+
+
+def _span_row(tr, ncols):
+    """Turn a row into one shaded cell over all columns."""
+    first, *others = tr._tr.tc_lst
+    widths = [tc.tcPr.find(qn("w:tcW")) for tc in tr._tr.tc_lst]
+    total = sum(int(w.get(qn("w:w"))) for w in widths)
+    for tc in others:
+        tr._tr.remove(tc)
+    widths[0].set(qn("w:w"), str(total))
+    if ncols > 1:
+        first.get_or_add_tcPr().get_or_add_gridSpan().val = ncols
+    _shade_cell(tr.cells[0], "E9EEF1")
+
+
+def _keep_rows(tbl, zwischen, n_head):
+    """The rows that must not end a page: a Zwischenzeile, and the header with the first row, so
+    that a heading before the table keeps two rows with it."""
+    trs = tbl._tbl.tr_lst
+    keep = {n_head + i for i in zwischen} | set(range(n_head + 1))
+    for i in keep:
+        if i < len(trs) - 1:
+            for p in trs[i].iter(qn("w:p")):
+                Paragraph(p, None).paragraph_format.keep_with_next = True
+
+
 def _emit_table(doc, blk, theme):
     headers = coerce_headers(blk.get("headers"))
     rows = coerce_rows(blk.get("rows"))
     ncols = max(len(headers), max((len(r) for r in rows), default=1), 1)
     tbl = doc.add_table(rows=0, cols=ncols)
     _set_borders(tbl, color=theme.safe("border").lstrip("#"))
-    _set_cell_margins(tbl)
+    kompakt = bool(blk.get("kompakt"))
+    _set_cell_margins(tbl, *((40, 70) if kompakt else ()))
     if headers:
         hr = tbl.add_row()
         hr._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
@@ -774,13 +858,23 @@ def _emit_table(doc, blk, theme):
             _shade_cell(hr.cells[i])
             add_md(hr.cells[i].paragraphs[0], str(h).rstrip(": "), bold=True)
     large = blk.get("display") == "large"
-    for r in rows:
+    zwischen = table_zwischenzeilen(blk, rows)
+    for n, r in enumerate(rows):
         tr = tbl.add_row()
+        if n in zwischen:
+            add_md_abb(tr.cells[0].paragraphs[0], str(r[0]) if r else "", blk.get("abbildungen"), theme)
+            continue
+        lists = {i: cell_items(c) for i, c in enumerate(r) if isinstance(c, list)}
+        for i, items in lists.items():
+            _list_cell(tr.cells[i], items, blk, theme)
+        r = ["•" if lists.get(i) else "" if i in lists else c for i, c in enumerate(r)]
         cells = [str(r[i]) if i < len(r) else "" for i in range(ncols)]
         # Underscore runs are write-in blanks, not text.
         cells = ["" if c.strip().strip("_") == "" and "_" in c else c for c in cells]
         full_blank = not any(c.strip() for c in cells)
         for i, v in enumerate(cells):
+            if lists.get(i):
+                continue
             p = tr.cells[i].paragraphs[0]
             add_md_abb(p, v, blk.get("abbildungen"), theme,
                        bold=(large and v.strip() != "")
@@ -794,10 +888,25 @@ def _emit_table(doc, blk, theme):
                     size = OxmlElement("w:sz")
                     size.set(qn("w:val"), "36")
                     math_run.find(qn("w:rPr")).append(size)
-        if any(not c.strip() for c in cells):
+        # An empty cell of a dense table is no writing space, unless a height is asked for.
+        if any(not c.strip() for c in cells) and not (
+                kompakt and not (blk.get("empty_row_height_pt") or blk.get("row_height_pt"))):
             tr.height = Pt(table_row_height(blk, theme, full_blank=full_blank))
             tr.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
+    shares = table_shares(blk, ncols)
+    if shares:
+        _fix_columns(tbl, shares)
+    for i in zwischen:
+        _span_row(tbl.rows[i + bool(headers)], ncols)
+    if kompakt:
+        _shrink_text(tbl)
+    if shares or zwischen:
+        _keep_rows(tbl, zwischen, int(bool(headers)))
     _cant_split(tbl)
+    if blk.get("unterzeile"):
+        p = doc.add_paragraph(style="LC Muted")
+        for run in add_rich(p, str(blk["unterzeile"]), size=Pt(8)):
+            run.font.size = Pt(8)
     doc.add_paragraph(style="LC Spacer")
 
 
@@ -1108,6 +1217,9 @@ def render(data: dict, out_path: str) -> int:
     doc = Document()
     for s in doc.sections:
         s.page_width, s.page_height = Mm(210), Mm(297)  # A4; python-docx defaults to US Letter
+        if is_quer(data):
+            s.orientation = WD_ORIENT.LANDSCAPE
+            s.page_width, s.page_height = s.page_height, s.page_width
         s.left_margin = s.right_margin = Inches(0.7)
         s.top_margin = s.bottom_margin = Inches(0.6)
     theme.content_width = _content_width(doc)
@@ -1144,9 +1256,20 @@ def render(data: dict, out_path: str) -> int:
         for blk in section.get("blocks", []):
             emit_block(doc, blk, theme)
 
+    if is_quer(data):  # a table over several pages: name and page number on each of them
+        doc.core_properties.title = plain(str(data.get("title") or "")).replace("**", "")
+        doc.core_properties.author = ""
+        for lang in doc.styles.element.iter(qn("w:lang")):  # or Word marks every German word as wrong
+            lang.set(qn("w:val"), "de-AT")
+        for table in doc.tables:  # an introduction stays with its table
+            before = table._tbl.getprevious()
+            if before is not None and before.tag == qn("w:p"):
+                before.get_or_add_pPr().get_or_add_keepNext()
     if theme.student_doc:
         _page_footer(doc, footer_text(data), theme)
     else:
+        if is_quer(data):
+            _page_footer(doc, str(data.get("title") or ""), theme)
         add_rich(doc.add_paragraph(style="LC Muted"), footer_text(data))
 
     _schema_order(doc)

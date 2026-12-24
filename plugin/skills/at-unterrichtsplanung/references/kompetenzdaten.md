@@ -33,8 +33,9 @@ Alle in `plugin/scripts/kompetenz.py`, pure stdlib, offline, deterministisch.
    Anwendungsbereich-Items, die eine Kompetenz präzisieren. Entweder `kompetenz_id` **oder**
    Koordinaten (`fach` + je nach Bindung `stufe`/`bereich`) — nie beides gemischt. Welche
    Koordinaten nötig sind, hängt von `meta.anwendungsbereiche_bindung` ab (siehe unten).
-   `nur_verbindlich=True/False` filtert auf das `verbindlich`-Flag; nur bei `SEK1.M` ist das ein
-   echter Split (32 `allenfalls`-Items von 198), bei den anderen fünf Shards ist alles verbindlich.
+   Jedes Item trägt `verbindlichkeit`: `ja`, `teilweise` (nur der Teil mit „allenfalls“ ist optional) oder `nein`.
+   `nur_verbindlich=True` liefert `ja` und `teilweise`, `False` liefert `teilweise` und `nein`. Nur bei `SEK1.M` gibt es
+   den Unterschied (166, 21 und 11 von 198 Items), bei den anderen fünf Shards ist alles `ja`.
 4. **`finde_lehrstoff(kompetenz_id=None, *, fach=None, stufe=None, bereich=None) → {quelle, items: list[str]}`**
    `quelle` ist `"aus_anwendungsbereichen"` (fünf Shards) oder `"eigen_ausgewiesen"` (nur `PRIM.M`,
    siehe `mathematik.md`). Dieselben Koordinaten-Regeln wie oben.
@@ -67,7 +68,7 @@ Alle in `plugin/scripts/kompetenz.py`, pure stdlib, offline, deterministisch.
 8. **`finde_differenzierung(kompetenz_id) → {achse, niveaus, enrichment_items, vorklasse_stuetzen, docs_material}`**
    `achse` ist die Metadaten-Achse verbatim; `niveaus` sind die an dieser Stufe *wirksamen* Labels
    (vor `gilt_ab_stufe` ist die Liste leer, siehe je Fachreferenz). `enrichment_items` ist nur bei
-   `SEK1.M` befüllt (Quelle: `allenfalls`). `vorklasse_stuetzen` ist immer die positionale
+   `SEK1.M` befüllt (Quelle: `allenfalls`); bei `verbindlichkeit: "teilweise"` ist nur der so gekennzeichnete Teil Erweiterung. `vorklasse_stuetzen` ist immer die positionale
    Vorjahres-Kompetenz, nie ein rohes Anwendungsbereich-Item.
 9. **`finde_typische_fehlvorstellungen(kompetenz_id) → []`**
    Liefert **immer** `[]` — kuratierte Fehlvorstellungsdaten existieren noch nicht und werden nie
@@ -91,7 +92,8 @@ Zusätzlich, nicht Teil der neun, aber wichtig:
 - **Kompetenz:** `id` (nicht `kompetenz_id`), `fach`, `stufe`, `bereich_name`, `volltext`, `provenienz`,
   `vorlaeufer`, `folge`, `uebergreifende_themen`, `abbildungen`. In der Materialdatei wird `id` zu
   `kompetenzbezug.kompetenz_id`.
-- **Anwendungsbereich-Item:** `id`, `text`, `verbindlich`, `kompetenz_id`, `abbildungen`. Es hat keine
+- **Anwendungsbereich-Item:** `id`, `text`, `verbindlichkeit`, `kompetenz_id`, `abbildungen`. Das ältere Feld `verbindlich` nicht
+  verwenden: Es ist auch bei `teilweise` schon `false`. Es hat keine
   eigene `provenienz`; im `herkunftsblock` gilt die der Kompetenz, zu der es abgefragt wurde.
 - **`finde_bildungsstandard_bezug`:** `abgedeckt`, `deskriptoren`, `zuordnungen`, `methodik`, `hinweis`
   bzw. `grund`.

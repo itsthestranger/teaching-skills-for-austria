@@ -9,8 +9,9 @@ sondern die Datenquelle je Stufe.
 
 Alle Aussagen unten sind Vertragsaussagen von `finde_differenzierung`/`finde_anwendungsbereiche`
 (siehe `plugin/scripts/kompetenz.py`), gemessen am Beispiel `AT.LP23.SEK1.M.ZAHLEN.K2.03`
-(„Rechenoperationen mit nichtnegativen Bruchzahlen durchführen und interpretieren; …“): **8**
-verbindliche Anwendungsbereich-Items (`.12`–`.20`, ohne `.17`), **1** `allenfalls`-Item (`.17`),
+(„Rechenoperationen mit nichtnegativen Bruchzahlen durchführen und interpretieren; …“): **9**
+Anwendungsbereich-Items mit verbindlichem Inhalt (`.12`–`.20`), davon **1** nur teilweise verbindlich (`.17`: „…, allenfalls im
+Zusammenhang mit Variablen“) und deshalb zugleich das einzige `enrichment_item`,
 **3** Vorklasse-Stützungen (`ZAHLEN.K1.01`–`.03`). Andere Kompetenzen können andere Zähler haben;
 diese Zahlen sind ein Beleg, keine Konstante.
 
@@ -46,9 +47,17 @@ die Unter-Stufe stützt sich dort ausschließlich auf `vorklasse_stuetzen`.
 ## Über-Stufe
 
 Quelle: `enrichment_items` aus `finde_differenzierung` — **nur befüllt, wenn die Achse
-`enrichment_quelle: "allenfalls"` trägt (gemessen: `SEK1.M` allein)**. Jedes Item ist echter
-amtlicher `allenfalls`-Text, `verbindlich: false`, und muss so beschriftet werden — nie
-stillschweigend als Kernstoff. Für jeden anderen Shard (inkl. `PRIM.M`) ist `enrichment_items`
+`enrichment_quelle: "allenfalls"` trägt (gemessen: `SEK1.M` allein)**. Jedes Item enthält echten
+amtlichen `allenfalls`-Text. Entscheidend ist `verbindlichkeit`:
+
+- `nein` (beginnt mit „allenfalls“): das ganze Item ist Erweiterung und wird so beschriftet, z. B. „Optionale Erweiterung
+  (allenfalls, nicht verpflichtend)“ — nie stillschweigend Kernstoff.
+- `teilweise`: **nur der Teil, den „allenfalls“ kennzeichnet,** darf die Über-Stufe füllen. Der übrige Teil ist Kernstoff für
+  alle Stufen und steht bei den verbindlichen Items. Der Block in der Über-Stufe zeigt das Item mit ganzem Wortlaut unter dem
+  Label „Teilweise optional (nur der Teil mit „allenfalls“)“. Beispiel `ZAHLEN.K2.01`: Teiler, Vielfache und Primzahlen lernen alle, Primfaktorzerlegungen
+  sind Vertiefung.
+
+Für jeden anderen Shard (inkl. `PRIM.M`) ist `enrichment_items`
 immer `[]`; die Über-Stufe ist dort ausschließlich skill-eigene, fachlich begründete Vertiefung auf
 `stammsatz` + `text` der Zielkompetenz — **nie** eine behauptete Abfrage von „Standard-AHS-Inhalt“
 aus dem Datensatz, weil ein solches Feld nirgends existiert (siehe nächster Abschnitt).

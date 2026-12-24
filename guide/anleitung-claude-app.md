@@ -29,6 +29,7 @@ Schreiben Sie in eigenen Worten, was Sie brauchen. Schulstufe, Fach und Thema he
 | Sie möchten … | Sie schreiben … |
 |---|---|
 | üben lassen | „Übungsblatt Einmaleins, 3er-Reihe, 3. Schulstufe“ |
+| das Schuljahr planen | „Jahresplanung Mathematik, 2. Klasse Mittelschule, Wien“ |
 | eine Stunde planen | „Plane eine Einheit zu Brüchen, Mathematik, 6. Schulstufe“ |
 | in Niveaustufen anbieten | „Mach aus dieser Einheit drei Niveaustufen“ (Einheit hochladen) |
 | ein eigenes Blatt ändern | „Mach dieses Arbeitsblatt leichter“ (Word, PDF oder Foto hochladen) |

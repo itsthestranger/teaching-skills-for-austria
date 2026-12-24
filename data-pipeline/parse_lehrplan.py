@@ -114,8 +114,13 @@ class ExtractedText:
         return bool(self.abbildungen)
 
 
+#: What may start a new word after a removed footnote marker or a line break. Closing
+#: punctuation is absent on purpose: "umgehen.<super>4</super>" must not become "umgehen .".
+WORTANFANG_RE = re.compile(r"[^\W_]|[(\[„«‚⟦]")
+
+
 def element_text(el: ET.Element) -> ExtractedText:
-    """Extract text from *el* verbatim, with three documented interventions.
+    """Extract text from *el* verbatim, with four documented interventions.
 
     1. ``<symbol>`` list bullet glyphs (a standalone ``–``/``-``) --
        presentation, not text. Other ``<symbol>`` elements carry source text
@@ -130,9 +135,13 @@ def element_text(el: ET.Element) -> ExtractedText:
     3. ``<super>`` -- superscript footnote markers referencing the 13 cross
        cutting themes.  Removed from ``text`` (a raised "4" is not part of the
        sentence) and preserved verbatim in ``super_marker`` and ``roh``.
+       The source often keeps the space between two words *inside* the marker
+       (``Gruppenregeln<super>3, 7 </super>und``); it is restored in ``text``.
+    4. ``<br/>`` -- a line break between two words
+       (``Teilbarkeit<br/>(zB ...)``) becomes a space, in ``text`` and ``roh``.
 
-    Apart from restoring a lexical space when a retained symbol word and its
-    tail are adjacent alphanumeric runs, nothing else is touched: no
+    Apart from restoring these spaces, and the one between a retained symbol
+    word and an adjacent alphanumeric tail, nothing else is touched: no
     reflowing, no whitespace collapsing, no gender-reforming. Fragments are
     joined and the result is stripped at the ends only.
     """
@@ -141,10 +150,18 @@ def element_text(el: ET.Element) -> ExtractedText:
     supers: list[str] = []
     bilder: list[str] = []
 
+    grenze = {"clean": False, "roh": False}  # a word boundary is owed before the next text
+
+    def anfuegen(ziel: list[str], name: str, chunk: str) -> None:
+        if grenze[name] and ziel and not ziel[-1][-1].isspace() and WORTANFANG_RE.match(chunk):
+            ziel.append(" ")
+        grenze[name] = False
+        ziel.append(chunk)
+
     def emit(chunk: str | None) -> None:
         if chunk:
-            clean.append(chunk)
-            roh.append(chunk)
+            anfuegen(clean, "clean", chunk)
+            anfuegen(roh, "roh", chunk)
 
     def walk(node: ET.Element, *, is_root: bool) -> None:
         name = localname(node)
@@ -177,14 +194,22 @@ def element_text(el: ET.Element) -> ExtractedText:
                 bilder.append(pfad)
                 dateiname = pfad.rsplit("/", 1)[-1] if pfad else ""
                 token = abbildung_token(dateiname)
-                clean.append(token)
-                roh.append(token)
+                emit(token)
+                emit(node.tail)
+                return
+            if name == "br":
+                grenze["clean"] = grenze["roh"] = True
                 emit(node.tail)
                 return
             if name == "super":
                 raw = "".join(node.itertext())
                 supers.append(raw)
-                roh.append(raw)
+                if raw:
+                    anfuegen(roh, "roh", raw)
+                    # The marker held the space, or nothing but the marker kept two words apart.
+                    if raw != raw.strip() or (clean and clean[-1][-1].isalnum()
+                                              and (node.tail or "")[:1].isalnum()):
+                        grenze["clean"] = True
                 emit(node.tail)
                 return
         emit(node.text)

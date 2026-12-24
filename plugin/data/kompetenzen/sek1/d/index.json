@@ -77,7 +77,7 @@
       "name": "Lesen",
       "kompetenzen": 14,
       "anwendungsitems": 0,
-      "bytes": 22834,
+      "bytes": 22835,
       "tokens_approx": 5708
     },
     {
@@ -276,7 +276,6 @@
     "informationen": "hoerensprechen.json,lesen.json",
     "informations": "lesen.json",
     "informationssysteme": "lesen.json",
-    "informationssystemedifferenziert": "lesen.json",
     "informieren": "schreiben.json",
     "inhalt": "lesen.json",
     "inhalte": "hoerensprechen.json,lesen.json",

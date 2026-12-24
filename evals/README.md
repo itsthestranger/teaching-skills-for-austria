@@ -88,6 +88,7 @@ Die Unterrichtsstunde muss das **Spiralprinzip** und **Wiederholen-und-Festigen*
 **Bindende** und **allenfalls** (nicht-bindende) Inhalte müssen sauber getrennt sein:
 - Fokus auf bindende Kompetenzen (Kerninhalt)
 - Optionale Erweiterungen deutlich gekennzeichnet
+- Kennzeichnet „allenfalls“ nur einen Teil eines Items, gilt der Rest als bindend
 - Keine Vermischung oder Ablenkung auf optionale Inhalte
 
 **Warum**: Hilft Lehrkräften, zu wissen, welche Inhalte nicht verhandelbar sind.

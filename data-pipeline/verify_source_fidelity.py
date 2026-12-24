@@ -94,9 +94,11 @@ def normalise(text: str) -> str:
 
 
 def _image_token(element: ET.Element) -> str:
-    """Inline formula images are shipped as ``⟦ABB:<datei>⟧`` tokens, so the source's <img>
-    must be rendered the same way or every affected record would look divergent."""
-    src = element.get("src") or element.get("Src") or ""
+    """Inline formula images are shipped as ``⟦ABB:<datei>⟧`` tokens, so the source's <img> or
+    <binary><src> must be rendered the same way or every affected record would look divergent."""
+    src = element.get("src") or element.get("Src") or next(
+        (child.text.strip() for child in element
+         if child.tag.rsplit("}", 1)[-1].lower() == "src" and child.text), "")
     return f"⟦ABB:{Path(src.replace('\\', '/')).name}⟧" if src else "⟦ABB⟧"
 
 
@@ -131,8 +133,12 @@ class _Flattener:
 
         if tag == "super":
             # Footnote marker for the cross-cutting themes; removed from the quotable text and
-            # preserved elsewhere as text_roh. Its tail still belongs to the sentence.
-            self._append(element.tail or "")
+            # preserved elsewhere as text_roh. Its tail still belongs to the sentence, and so does
+            # the space that often sits inside the marker: `Gruppenregeln<super>3, 7 </super>und`.
+            tail = element.tail or ""
+            if ALNUM_HEAD.match(tail):
+                self._append(" ")
+            self._append(tail)
             return
 
         if tag == "gdash":
@@ -143,8 +149,7 @@ class _Flattener:
             return
 
         if tag in {"img", "binary"}:
-            if tag == "img":
-                self._append(_image_token(element))
+            self._append(_image_token(element))
             self._append(element.tail or "")
             return
 
@@ -253,9 +258,15 @@ def _iter_json(value: object):
             yield from _iter_json(child)
 
 
-def competence_records(shard: str) -> list[Record]:
+def application_records(shard: str) -> list[Record]:
+    """Every shipped application item (`.AB.` IDs). Quoted as law just like the competences, yet
+    unchecked until 2026-12: eight sentences had shipped with two words run together."""
+    return competence_records(shard, items=True)
+
+
+def competence_records(shard: str, *, items: bool = False) -> list[Record]:
     """Every shipped competence's `stammsatz` and `text`, both of which are quoted verbatim as
-    law by the skills and therefore both in scope.
+    law by the skills and therefore both in scope. `items` selects the application items instead.
 
     Reads the shard files directly rather than through the access layer: the access layer is
     part of what a fidelity bug could be hiding behind.
@@ -269,7 +280,7 @@ def competence_records(shard: str) -> list[Record]:
             continue
         for node in _iter_json(json.loads(path.read_text(encoding="utf-8"))):
             record_id = node.get("id")
-            if not isinstance(record_id, str) or ".AB." in record_id:
+            if not isinstance(record_id, str) or (".AB." in record_id) != items:
                 continue
             if not isinstance(node.get("text"), str):
                 continue
@@ -511,6 +522,11 @@ def run(mode: str) -> tuple[list[Divergence], dict[str, int], list[str], dict[st
         divergences.extend(verify(records, blocks, require_exact=True))
         tally(records, blocks)
         checked[shard] = len(records)
+
+        items = application_records(shard)
+        divergences.extend(verify(items, blocks, require_exact=True))
+        tally(items, blocks)
+        checked[shard] += len(items)
 
         # Opening sentences of their blocks, not whole blocks -- bounded, see zielniveau_records.
         niveau_records = zielniveau_records(shard)

@@ -276,6 +276,16 @@ def test_every_curriculum_record_is_held_to_whole_block_equality(sek1_m_blocks: 
     assert modes["exact"] == len(V.competence_records("SEK1.M"))
 
 
+def test_application_items_are_checked_and_joined_words_rejected(sek1_m_blocks: list[str]) -> None:
+    """Application items were out of scope until 2026-12, which is how "Textenzu" shipped."""
+    records = V.application_records("SEK1.M")
+    assert len(records) >= 198 and all(".AB." in r.record_id for r in records)
+    assert V.verify(records, sek1_m_blocks, require_exact=True) == []
+    record = next(r for r in records if "von Texten zu vorgegebenen" in r.text)
+    joined = V.Record(record.record_id, record.shard, record.field_name, record.text.replace("Texten zu", "Textenzu"))
+    assert V.verify([joined], sek1_m_blocks, require_exact=True)
+
+
 def test_a_trailing_truncation_of_a_competence_is_rejected(sek1_m_blocks: list[str]) -> None:
     record = _one_competence("SEK1.M")
     words = record.text.split()
