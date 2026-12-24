@@ -1,20 +1,25 @@
 # Next steps
 
-State of 2026-12-23, branch `claude/teaching-skills-overview-gyimnr`. Decisions and their reasons are in
+State of 2026-12-24, branch `claude/teaching-skills-overview-gyimnr`. Decisions and their reasons are in
 [deviations.md](deviations.md); this file lists only what is open.
 
 ## Suggested order (discussed with the owner, not yet decided)
 
 1. Make the app version easy to get: release v0.9.1 with the ZIP and the one-page guide in German
-   (`guide/anleitung-claude-app.md`, attached as PDF). Prepared; open: merge into `main`, then publish the release. Its
+   (`guide/anleitung-claude-app.md`, attached as PDF). Merged into `main`; open: the owner publishes the release (this session type may not). Its
    download link in the guide works only once it is published as the latest release, not as a pre-release.
 2. Three to five teachers use it for about two weeks; short form: What did you ask for? What did you have to change?
    Would you use it again? Open question to the owner: are there teachers who would try it, which school type and subjects?
 3. Fix what they find.
-4. Then one new thing at a time; year planning (*Jahresplanung*) first, unless testers ask for something else.
+4. Then one new thing at a time. Year planning (`at-jahresplanung`) is built and waits on the branch for version 0.10.0 or later; the version
+   number is not raised yet, and release 0.9.1 does not contain it.
 
 ## Still to check
 
+- **Partly optional maths items** are treated as fully optional by `at-unterrichtsplanung` and `at-differenzierung`: see the last
+  row of deviations.md. A content error in 0.9.1 too.
+- `at-jahresplanung`: no teacher has used it yet, and no plan was opened in real Word. Known decrees on semester breaks must be
+  checked every year (`schulkalender.py`); one for February 2028 may still appear by 31 December 2026.
 - **App version** (`python3 scripts/build_app.py`, output in `dist/`, not committed). Works in the real app, see below.
   Not tried there: `at-differenzierung`, `at-arbeitsblatt-anpassen` (needs an uploaded file) and
   `at-leistungsfeststellung`; iPhone; organisation accounts; installing from GitHub instead of a ZIP.
@@ -36,7 +41,7 @@ key (owner's choice).
 
 - Feedback for pupils (deferred by the owner; if built, from the teacher's notes, not from pupils' work)
 - Parent letters in other languages (deferred by the owner: a teacher could not check them)
-- Year planning, AI-resilient tasks, more subjects
+- AI-resilient tasks, more subjects, one combined year plan for primary class teachers
 
 ## Good to know
 
