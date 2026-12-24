@@ -90,8 +90,15 @@ damit überein, bis auf diese Punkte:
 ## Grenzen des Kalenders
 
 - **Semesterferien können um eine Woche verlegt werden.** Bekannt für 2026/27: Salzburg, Tirol und Vorarlberg ab 15. 2. 2027,
-  belegt nur für die AHS (BGBl. II Nr. 343/2025, 322/2025, 297/2025). Für Volks- und Mittelschulen dort wurde keine
-  Verordnung gefunden; das Landesgesetz allein ergäbe den 8. 2. 2027. Das Programm nimmt den 15. 2. an und sagt es dazu.
+  belegt nur für die AHS (BGBl. II Nr. 343/2025, 322/2025, 297/2025). Das Programm nimmt den 15. 2. dort auch für Volks- und
+  Mittelschulen an und sagt es dazu; das Landesgesetz allein ergäbe den 8. 2. 2027.
+- **Volks- und Mittelschulen:** Die Verlegung verordnet die Bildungsdirektion, kundgemacht in ihrem eigenen Verordnungsblatt
+  (Bildungsdirektionen-Einrichtungsgesetz § 34). Das RIS enthält diese Blätter nicht, deshalb ist sie hier nicht belegt. Für
+  Salzburg und Vorarlberg gibt es Hinweise auf solche Verordnungen für 2026/27, ihr Text wurde nicht gelesen.
+- **Februar 2028:** Im RIS war am 24. 12. 2026 keine Verlegung zu finden. Sie kann noch kommen: für die AHS bis 31. 12. 2026
+  („vor Beginn des Kalenderjahres zu erlassen, das den Semesterferien vorangeht“, SchZG § 2 Abs. 2a). Dieselbe Frist gilt für
+  Volks- und Mittelschulen in Kärnten, Niederösterreich, Oberösterreich, Vorarlberg und Wien. Die Gesetze von Salzburg und
+  Tirol nennen keine Frist. Burgenland und Steiermark sehen dort keine Verlegung vor.
 - **AHS:** Das Gesetz nennt den Festtag des Landespatrons ohne Datum. Das Programm nimmt die Tage aus der Tabelle oben.
 - **Nicht berechenbar:** schulautonome Tage, von der Bildungsdirektion freigegebene Tage, ein freier 23. Dezember oder
   7. Jänner für einzelne Schulen, Entfall der Herbstferien, Schulsamstage, Schließungen, Abweichungen an Privatschulen.
