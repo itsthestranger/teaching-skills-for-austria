@@ -79,6 +79,10 @@ def test_html_breaks_the_competence_id_without_changing_the_copied_text():
     assert ".co.kompetenz>.co-label{flex-wrap:wrap}" in html
 
 
+def test_html_breaks_the_ids_of_every_curriculum():
+    assert H.md("(AT.AHS27.SEK1.M.ZAHLEN.K1.01)") == "(" + "AT.AHS27.SEK1.M.ZAHLEN.K1.01".replace(".", ".<wbr>") + ")"
+
+
 # --- page breaks ----------------------------------------------------------------
 
 def broken(el):

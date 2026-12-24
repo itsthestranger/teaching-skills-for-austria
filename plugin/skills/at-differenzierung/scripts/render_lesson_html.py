@@ -60,7 +60,7 @@ _CSS_DICHT = "/* === Tabellen mit Spaltenbreiten === */"
 
 # A competence ID has no spaces: <wbr> lets a narrow column break it after a dot, and unlike an
 # invisible character it is not copied with the text.
-_KOMPETENZ_ID = re.compile(r"\bAT\.LP\d+(?:\.[A-Z0-9]+)+")
+_KOMPETENZ_ID = re.compile(r"\bAT\.[A-Z]+\d+(?:\.[A-Z0-9]+)+")
 
 
 def _fraction_html(m) -> str:
