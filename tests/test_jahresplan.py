@@ -205,15 +205,27 @@ def test_breaks_are_rows_in_order_and_cut_a_topic():
     assert zeilen[i + 1][2] == "**4. Winkel, Koordinaten und Symmetrie**" and zeilen[i + 1][3], "contents in the long piece"
     koepfe = [s["heading"] for s in dok(quelle)["sections"]]
     assert koepfe[0] == "Auf einen Blick" and koepfe[1].startswith("1. Sem") and koepfe[2].startswith("2. Sem")
-    assert koepfe[3:5] == ["Hinweise zum Plan", "Verwendete Termine"] and koepfe[5].startswith(ANHANG)
-    assert dok(quelle)["sections"][4]["blocks"][-1] == {"type": "page_break"}
+    assert koepfe[3::2] == ["Hinweise zum Plan", "Verwendete Termine"] and koepfe[4].startswith(ANHANG)
 
 
-def test_wording_stands_once_at_the_first_real_topic():
+def test_wording_stands_once_at_its_first_place():
     zeilen = tabellen(jp.build(order())[0], PLAN)
     assert text(zeilen).count("mit Proportionalitäten und Prozenten arbeiten.") == 1
-    assert zeilen[0][2].startswith("**Wiederholung") and zeilen[0][3] == "**K3** Zahlen und Maße (Wortlaut bei Thema 3)"
-    assert next(z for z in zeilen if z[2].startswith("**3. "))[3].startswith("**K3** Rechenoperationen mit")
+    assert zeilen[0][2].startswith("**Wiederholung") and zeilen[0][3].endswith("auf der Zahlengeraden deuten;")
+    assert next(z for z in zeilen if z[2].startswith("**3. "))[3] == (
+        "**K3** Rechenoperationen mit nichtnegativen Bruchzahlen durchführen\u00a0… "
+        "(ganz bei Wiederholung: Rechnen mit Dezimalzahlen)")
+
+
+@pytest.mark.parametrize("shard", sorted(ALLE))
+def test_excerpts_are_verbatim_and_tell_competences_apart(shard):
+    for klasse in range(1, 5):
+        art = ALLE[shard]["schulart"]
+        stoff = jp._lies({**ALLE[shard], "klasse": klasse, "stundenplan": {"Mo": 1}, "wochenstunden": 1})["stoff"]
+        ks = [e for e in stoff.eintraege.values() if e["art"] == "K"]
+        kurz_ = [jp._auszug(e["id"], stoff).removesuffix("\u00a0…") for e in ks]
+        assert len(set(kurz_)) == len(ks), (art, klasse)
+        assert all(jp._ohne_satzanfang(e["volltext"]).startswith(k) for e, k in zip(ks, kurz_))
 
 
 def test_conditions_and_levels_stay_in_the_overview():
@@ -243,9 +255,10 @@ def test_a_complete_plan_reports_no_gap():
 def test_an_item_brings_its_competence_along():
     quelle, _ = jp.build(order())  # „Ganze Zahlen“ lists only items
     zeile = next(z for z in tabellen(quelle, PLAN) if z[2].startswith("**5. "))
-    assert zeile[3] == ("**K2** Zahlen und Maße (Wortlaut bei Thema 2)\n"
-                        "**K3** Zahlen und Maße (Wortlaut bei Thema 3)")
-    assert zeile[4][-1] == "Amtlich: A9–A11 und A20"
+    assert zeile[3] == ("**K2** nichtnegative Dezimal- und Bruchzahlen sowie ganze Zahlen\u00a0… (ganz bei Thema 2)\n"
+                        "**K3** Rechenoperationen mit nichtnegativen Bruchzahlen durchführen\u00a0… "
+                        "(ganz bei Wiederholung: Rechnen mit Dezimalzahlen)")
+    assert zeile[4][-1] == "Anwendungsbereiche A9–A11 und A20"
 
 
 def test_primary_items_are_listed_but_not_reported_as_gaps():
@@ -301,6 +314,8 @@ def test_plan_for_one_semester():
     assert "Nach dem 4.\u00a02. noch offene Kompetenzen:** K4" in h
     assert "noch offen" not in text(dok(quelle)["sections"][0]) and "Osterferien" not in text(quelle)
     assert dok(quelle)["title"].endswith("6.\u00a09. bis 4.\u00a02.\u00a02028")
+    # the end depends on the break that follows
+    assert "Danach beginnen am 7.\u00a02. die Semesterferien" in h and "Semesterferien" in text(tabellen(quelle, "Verwendete"))
 
 
 def test_fixed_start_leaves_a_visible_gap():
@@ -332,6 +347,10 @@ def test_ahs_hours_and_curriculum():
     assert "verglichen am" in " ".join(hinweise) and "Realgymnasium" in dok(quelle)["eyebrow"]
     quelle, hinweise = jp.build({**o, "ahs_form": "gymnasium", "schuljahr": "2027/28"})
     assert hinweise[0].startswith("**Neuer AHS-Lehrplan") and "323/2026" in text(quelle)
+    assert "amtlich" not in text(dok(quelle)["sections"]).replace("kein amtlicher Text", "")
+    assert "Kompetenzen (Wortlaut Mittelschule)" in text(quelle) and "Nicht der neue Lehrplan der AHS" in text(quelle)
+    assert "NOR40281732), gleich wie bisher" in " ".join(jp.build({k: v for k, v in o.items() if k != "wochenstunden"}
+                                                                 | {"ahs_form": "gymnasium", "schuljahr": "2027/28"})[1])
     assert "Neuer AHS-Lehrplan" in jp.geruest({**o, "ahs_form": "gymnasium", "schuljahr": "2027/28"})
     assert "AHS" not in " ".join(jp.build(order())[1])
 
@@ -484,7 +503,7 @@ def test_dated_test_stands_in_the_row_and_semester_of_its_day():
         quelle, _ = jp.build(fuell(block(n, schularbeit={"datum": datum.isoformat()})))
         zeilen = tabellen(quelle, PLAN)
         i = next(i for i, z in enumerate(zeilen) if "Schularbeit" in z[5])
-        assert davor in zeilen[i + 1][0], "the break follows; the semester break opens the second table"
+        assert davor in zeilen[i + 1][0], "the break follows, the semester break at the end of the first table"
         halb = [s["heading"][0] for s in dok(quelle)["sections"][1:3] if "Schularbeit**" in text(s)]
         assert halb == ["1"]
 
@@ -499,6 +518,56 @@ def test_impossible_dates_are_explained(datum, teile):
     with pytest.raises(AuftragFehler) as e:
         jp.build(fuell(block(20, schularbeit={"datum": datum}), block(60)))
     assert all(x in str(e.value) for x in teile), str(e.value)
+
+
+def test_barred_day_names_allowed_days_of_the_topic():
+    """28 February 2028 follows the break in Upper Austria."""
+    linz = {"land": "OÖ", "stundenplan": {"Mo": 1, "Di": 1, "Mi": 1, "Fr": 1}}
+    n = bis_tag(date(2028, 2, 28), **linz)
+    quelle, hinweise = jp.build(fuell(block(n - 6), block(12, schularbeit={"datum": "2028-02-28"}), **linz))
+    assert any("Mögliche Tage in der Nähe: Freitag, 18.\u00a02. oder Dienstag, 29.\u00a02." in h for h in hinweise)
+    # the first allowed day from the date on, with and without a timetable
+    themen = [block(n - 6), block(12, schularbeit={"ab": "2028-02-28"}, notiz="Wunsch: 28. 2.")]
+    quelle, hinweise = jp.build(fuell(*themen, **linz))
+    zeilen = [z for z in tabellen(quelle, PLAN) if z[5]]
+    assert [z[5] for z in zeilen] == ["**1. Schularbeit** am Dienstag, 29.\u00a02.\nWunsch: 28. 2."]
+    assert "28.\u00a02." in zeilen[0][0] and LBVO not in " ".join(hinweise), "the note stands beside the test"
+    quelle, _ = jp.build(fuell(*themen, land="OÖ", stundenplan=None))
+    assert re.search(r"in SW.\d+ \(29\.\u00a02\.", text(tabellen(quelle, PLAN)))
+    with pytest.raises(AuftragFehler, match="liegt nicht in der Zeit"):
+        jp.build(fuell(block(12, schularbeit={"ab": "2028-02-28"}), **linz))
+    with pytest.raises(AuftragFehler, match="schularbeit"):
+        jp.build(fuell(block(12, schularbeit={"ab": "2028-02-28", "datum": "2028-02-28"})))
+
+
+def test_date_outside_the_topic_also_names_a_day_inside():
+    with pytest.raises(AuftragFehler, match="In diesem Thema: Freitag, 8."):
+        jp.build(fuell(block(20, schularbeit={"datum": "2027-12-24"})))
+
+
+def test_isolated_school_day_may_be_free():
+    n = bis_tag(date(2027, 10, 25))
+    _, hinweise = jp.build(fuell(block(n, schularbeit={"datum": "2027-10-25"})))
+    assert any("25.\u00a010." in h and "vielleicht schulautonom frei" in h for h in hinweise)
+    _, hinweise = jp.build(fuell(block(n, schularbeit={"datum": "2027-10-22"})))
+    assert "schulautonom frei" not in " ".join(hinweise)
+
+
+def test_cut_topic_leaves_no_blank_contents_and_empty_notes_are_narrow():
+    zeilen = tabellen(jp.build(order())[0], PLAN)
+    assert all(z[4] for z in zeilen if "Fortsetzung" in z[2] or "Beginn" in z[2])
+    assert any(z[4] == "Inhalte wie oben" for z in zeilen)
+    breiten = [dok(jp.build(fuell(block(20, **kw)))[0])["sections"][1]["blocks"][0]["breiten"][-1]
+               for kw in ({}, {"notiz": "Lehrausgang"})]
+    assert breiten == [8, 17]
+
+
+def test_no_room_for_the_reserve_and_weeks_with_few_days_are_said():
+    n = len(jp._lies(fuell(block(1)))["stunden"])
+    assert "Dafür ist keine Stunde übrig" in " ".join(jp.build(fuell(block(n)))[1])
+    alles = text(jp.build(fuell(block(20), land="Steiermark", stundenplan=None))[0])
+    assert re.search(r"In SW.7\b[^.]* ist deshalb keine oder nur eine Stunde", alles)
+    assert "ist deshalb keine oder nur eine Stunde" not in text(jp.build(order())[0])
 
 
 def test_date_before_the_topic_says_how_much_to_shorten():
@@ -538,7 +607,8 @@ def test_strands_come_first_and_count_as_planned():
     strang = dok(quelle)["sections"][1]
     assert strang["heading"] == "Das ganze Jahr" and "Stunden der Themen" in text(strang)
     zeile = strang["blocks"][1]["rows"][0]
-    assert zeile[1].startswith("**K1** in verschiedenen") and "Wortlaut bei Thema 1" in zeile[1]
+    assert zeile[1].startswith("**K1** in verschiedenen") and "ganz bei" not in zeile[1]
+    assert "(ganz bei „Erzählkreis“)" in tabellen(quelle, PLAN)[0][3]
     stand = {z[0].strip("*"): z[2] for z in tabellen(quelle, ANHANG)}
     assert stand["K1"] == "ganzjährig" and "ganzjährig" in stand["K3"] and "K1" not in " ".join(hinweise)
 
@@ -598,7 +668,7 @@ def test_random_orders_keep_the_books():
             t = {"titel": f"T{i}", "art": r.choice(["thema"] * 4 + ["wiederholung"]), "kompetenzen": [f"K{r.randint(1, 8)}"],
                  r.choice(["stunden", "wochen"]): r.randint(1, 5)}
             if r.random() < .3:
-                t["schularbeit"] = True
+                t["schularbeit"] = r.choice([True, {"ab": f"{j}-09-01"}])
             o["themen"].append(t)
         o["themen"].append({"art": "reserve"})
         try:

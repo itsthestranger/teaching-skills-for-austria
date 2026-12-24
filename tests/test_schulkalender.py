@@ -260,3 +260,9 @@ def test_plan_can_end_early_and_drops_hints_outside_the_period():
             sk.kalender("St", "2027/28", "ms", bis=bis)
     with pytest.raises(AuftragFehler, match="nicht: ende"):
         sk.kalender("St", "2027/28", "ms", frei=[{"von": "2028-05-15", "ende": "2028-05-19"}])
+
+
+def test_break_right_after_the_last_day_is_listed():
+    k = sk.kalender("St", "2027/28", "ahs", bis="2028-02-18")
+    assert [f["name"] for f in k["ferien"]][-1] == "Semesterferien" and "Semesterferien" in " ".join(k["hinweise"])
+    assert "Semesterferien" not in str(sk.kalender("St", "2027/28", "ahs", bis="2028-02-11")["ferien"])

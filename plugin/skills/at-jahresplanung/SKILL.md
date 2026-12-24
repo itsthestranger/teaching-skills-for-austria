@@ -96,7 +96,7 @@ unpassenden Kompetenz zuordnen.
 - `ganzjaehrig`: Stränge, die das ganze Jahr mitlaufen (Lesezeit, Sprechen, Rechtschreiben, Kopfrechnen), auch mit
   `kompetenzen` und `anwendungsbereiche`. Ihre Zeit steckt in den Stunden der Themen.
 - `schularbeit`: `true` legt sie in die letzte dafür geeignete Woche des Themas, `{"datum": "2027-11-24"}` auf einen festen Tag
-  innerhalb des Themas. Die Stunde dafür zählt zum Thema; Rückgabe und Verbesserung in das nächste Thema einrechnen.
+  innerhalb des Themas, `{"ab": "2027-11-24"}` auf den ersten erlaubten Unterrichtstag ab diesem Datum. Die Stunde dafür zählt zum Thema; Rückgabe und Verbesserung in das nächste Thema einrechnen.
 - `beginn` (Datum) nur für Themen mit festem Start; freie Stunden davor erscheinen als nicht verplant. `notiz` ist ein kurzer Hinweis.
 - **Freie Tage** `frei`: Eine Projektwoche gehört hierher, wenn der Fachunterricht entfällt. Wird darin am Fach gearbeitet, ist
   sie ein Thema mit `beginn`. Ist das unklar, `frei` nehmen und nachfragen. `semesterferien` (Montag), wenn die Schule einen anderen
@@ -110,7 +110,9 @@ unpassenden Kompetenz zuordnen.
 **Gute Themenblöcke:**
 
 - **Reihenfolge begründen können:** Was braucht ein Thema an Vorwissen? In Mathematik steht das Voraussetzende davor. Mit
-  Schulbuch gilt dessen Reihenfolge; Kapitel zuordnen, nicht umstellen, und Abweichungen nennen.
+  Schulbuch gilt dessen Reihenfolge; Kapitel zuordnen, nicht umstellen, und Abweichungen nennen. Verbindliches, das im
+  Buch fehlt, in ein passendes Kapitel aufnehmen; geht das nicht, als eigenes Thema ans Ende, damit die Nummern stimmen.
+  In Deutsch der Volksschule kommt zuerst der Satz (Bau, Satzzeichen), dann der längere Text.
 - **Bereiche verteilen:** In Deutsch und Englisch laufen Hören, Sprechen, Lesen und Schreiben das ganze Jahr. Dauerhaftes kommt
   in `ganzjaehrig`; ein Thema bekommt nur die zwei bis vier Kompetenzen, die es wirklich zum Schwerpunkt macht. In
   Deutsch der Sekundarstufe steht Sprachreflexion nur bei den Anwendungsbereichen: Grammatik und Rechtschreiben über
@@ -126,8 +128,10 @@ unpassenden Kompetenz zuordnen.
 - **Schularbeiten** auf beide Semester verteilen, nicht in die ersten Wochen. Nennt die Lehrkraft keine Anzahl, die kleinste
   erlaubte nehmen und das sagen. Anzahl und gesperrte Tage stehen in
   `plugin/skills/at-leistungsfeststellung/references/recht.md`; den Termin legt die Lehrkraft fest.
-- **Geht ein Wunschtermin nicht** (schulfrei, gesperrt nach freien Tagen), keinen anderen Tag bestimmen: `true` setzen, den Wunsch
-  in die `notiz` schreiben und die nächsten möglichen Tage, die das Programm nennt, zur Wahl geben.
+- **Geht ein Wunschtermin nicht** (schulfrei oder gesperrt nach freien Tagen): `{"ab": …}` mit dem Wunschdatum setzen, den Wunsch in
+  die `notiz` schreiben und in der Antwort die möglichen Tage nennen, die das Programm ausgibt. Entscheiden soll die Lehrkraft.
+- **Fällt ein fester Termin kurz nach einen Themenwechsel,** prüft die Schularbeit meist noch das vorige Thema: in die `notiz`.
+- **Semesterplan:** etwa die Hälfte der Schularbeiten eines Jahres, bei ungerader Zahl die Aufteilung nennen.
 
 ## 5. Erzeugen und prüfen
 
@@ -147,8 +151,9 @@ Stunden); sonst der Lehrkraft nennen. Dann selbst durchsehen:
 
 ## 6. Antwort an die Lehrkraft
 
-Kurz: die Word-Datei, dann
+Kurz: die Word-Datei (die HTML-Datei daneben ist nur eine Vorschau), dann
 
+- bei der AHS ab 2027/28 **zuerst**: Es gilt ein neuer Lehrplan, der hier noch fehlt; der Wortlaut stammt aus dem der Mittelschule;
 - was angenommen wurde: Schuljahr, Wochenstunden, Anzahl der Schularbeiten, Reihenfolge ohne Schulbuch;
 - was **zu prüfen** ist: Ferien und freie Tage mit dem Kalender der Schule vergleichen, vor allem die Semesterferien;
 - offene Lücken bei Kompetenzen oder verbindlichen Inhalten und Buchkapitel, die in eine andere Klasse gehören;

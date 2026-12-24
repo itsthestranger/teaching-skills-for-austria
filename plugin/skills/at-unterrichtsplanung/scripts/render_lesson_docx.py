@@ -1259,6 +1259,12 @@ def render(data: dict, out_path: str) -> int:
     if is_quer(data):  # a table over several pages: name and page number on each of them
         doc.core_properties.title = plain(str(data.get("title") or "")).replace("**", "")
         doc.core_properties.author = ""
+        for lang in doc.styles.element.iter(qn("w:lang")):  # or Word marks every German word as wrong
+            lang.set(qn("w:val"), "de-AT")
+        for table in doc.tables:  # an introduction stays with its table
+            before = table._tbl.getprevious()
+            if before is not None and before.tag == qn("w:p"):
+                before.get_or_add_pPr().get_or_add_keepNext()
     if theme.student_doc:
         _page_footer(doc, footer_text(data), theme)
     else:

@@ -187,3 +187,18 @@ def test_line_below_a_table(tmp_path):
     line = next(p for p in doc.paragraphs if p.text == "Quelle: RIS")
     assert line.runs[0].font.size.pt == 8
     assert '<p class="unterzeile">Quelle: RIS</p>' in H.render(source(unterzeile="Quelle: RIS"))
+
+
+def test_landscape_text_is_proofed_as_austrian_german(tmp_path):
+    def languages(doc):
+        return {e.get(qn("w:val")) for e in doc.styles.element.iter(qn("w:lang"))}
+    assert languages(docx(tmp_path, source("quer"))) == {"de-AT"}
+    assert languages(docx(tmp_path, source())) == {"en-US"}
+
+
+def test_introduction_stays_with_its_table_on_landscape_pages(tmp_path):
+    data = source("quer")
+    section = next(s for s in data["sections"] if any(b["type"] == "table" for b in s["blocks"]))
+    section["blocks"].insert(0, {"type": "paragraph", "text": "Einleitung"})
+    intro = next(p for p in docx(tmp_path, data).paragraphs if p.text == "Einleitung")
+    assert intro.paragraph_format.keep_with_next

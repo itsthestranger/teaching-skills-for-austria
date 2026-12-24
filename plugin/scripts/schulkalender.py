@@ -266,6 +266,8 @@ def kalender(land, schuljahr, schulart, *, semesterferien=None, frei=(), ab=None
         schluss = _iso(planende, "Ende der Planung")
         _soll(start <= schluss <= ende_schuljahr, f"Ende der Planung: Der {_d(schluss)} liegt nicht zwischen dem {_d(start)} "
                                                   f"und dem {_d(ende_schuljahr)}.")
+    # a break that begins right after the last day belongs to the plan: its end depends on it
+    grenze = next((v for _, v, _, _ in ferien if schluss < v <= schluss + 3 * TAG), schluss) if planende else sommer
     wochen, nr, montag = [], 0, beginn
     while montag < sommer:
         werktage = [montag + i * TAG for i in range(5)]
@@ -292,8 +294,8 @@ def kalender(land, schuljahr, schulart, *, semesterferien=None, frei=(), ab=None
         "beginn": beginn.isoformat(), "ab": wochen[0]["schultage"][0], "ende": wochen[-1]["schultage"][-1],
         "semester2": (sem + 7 * TAG).isoformat(), "wochen": wochen,
         "ferien": [{"name": n, "von": v.isoformat(), "bis": b.isoformat(), "grundlage": g}
-                   for n, v, b, g in ferien if b >= start and (planende is None or v <= schluss)],
-        "hinweise": [h for d, h in hinweise if d is None or start <= d <= schluss], "stand": STAND,
+                   for n, v, b, g in ferien if b >= start and (planende is None or v <= grenze)],
+        "hinweise": [h for d, h in hinweise if d is None or start <= d <= (sem if grenze == sem else schluss)], "stand": STAND,
     }
 
 

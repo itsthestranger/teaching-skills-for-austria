@@ -45,7 +45,8 @@ STRANG_FELDER = ("titel", "kompetenzen", "anwendungsbereiche", "inhalte", "notiz
 SATZANFANG = "Die Schülerinnen und Schüler können"
 
 #: Weekly lessons per grade in the tables of the curricula that apply without school-autonomous rules
-#: (6th part of each; NOR40271469, NOR40271471, NOR40264238; read in the RIS on 2026-12-24).
+#: (6th part of each; NOR40271469, NOR40271471, NOR40264238; read in the RIS on 2026-12-24). The curriculum for the
+#: AHS from 1 September 2027 (NOR40281732) has the same numbers for these subjects.
 STUNDENTAFEL = {
     ("vs", "D"): (7, 7, 7, 7), ("vs", "M"): (4, 4, 4, 4), ("vs", "SU"): (3, 3, 3, 3),
     ("ms", "D"): (4, 4, 4, 4), ("ms", "M"): (4, 4, 4, 3), ("ms", "E"): (4, 4, 3, 3),
@@ -66,7 +67,8 @@ RESERVE_ANTEIL = 0.05    # revision, reserve and unplanned lessons together
 ABSTAND_TAGE = 21        # between two tests
 ANLAUF_TAGE = 14         # no test this soon after the start of the year
 FERIEN_AB_TAGEN = 6      # a break this long gets its own row
-KURZTEXT = 90            # longer application items are cut in the overview; the appendix has them in full
+KURZTEXT = 90            # longer application items appear as numbers in the overview; the appendix has the text
+AUSZUG = 60              # a competence already quoted is recalled by the beginning of its wording
 
 #: How binding the application items are, per subject: (sentence for the plan, does a missing one count as a gap?)
 BINDUNG = {
@@ -125,7 +127,7 @@ class Stunde:
         self.woche, self.tag, self.nr = woche, tag, 0
 
 
-def _wochenplan(auftrag: dict) -> tuple[int, dict | None, str]:
+def _wochenplan(auftrag: dict, neuer_ahs_lehrplan: bool) -> tuple[int, dict | None, str]:
     """Lessons per week, timetable by weekday number, and a note if the number is assumed."""
     art, fach, klasse = auftrag["schulart"], auftrag["fach"], auftrag["klasse"]
     form = auftrag.get("ahs_form")
@@ -148,7 +150,8 @@ def _wochenplan(auftrag: dict) -> tuple[int, dict | None, str]:
           f"{FAECHER[fach]} hat in der {klasse}. Klasse je nach AHS-Form verschieden viele Wochenstunden "
           f"({' oder '.join(map(str, sorted(tafel)))}). Bitte „wochenstunden“ oder „ahs_form“ angeben.")
     n = tafel.pop()
-    return n, None, (f"**Wochenstunden:** {n} ist die Zahl aus der Stundentafel des Lehrplans. Die Schule kann davon "
+    tafel = "des Lehrplans" if not neuer_ahs_lehrplan else "des neuen AHS-Lehrplans (NOR40281732), gleich wie bisher"
+    return n, None, (f"**Wochenstunden:** {n} ist die Zahl aus der Stundentafel {tafel}. Die Schule kann davon "
                      "abweichen; bitte bestätigen oder ändern.")
 
 
@@ -305,15 +308,18 @@ def _thema(t, nr: int, letztes: bool, stoff: Lehrstoff) -> dict:
     for feld, n in laenge.items():
         _soll(type(n) is int and n >= 1, f"{wo}: „{feld}“ muss eine ganze Zahl ab 1 sein.")
     ids = _bezug(t, stoff, wo)
-    arbeit, termin = t.get("schularbeit", False), None
+    arbeit, termin, ab = t.get("schularbeit", False), None, None
+    form = f"{wo}: „schularbeit“ ist true, {{\"datum\": \"2027-11-15\"}} oder {{\"ab\": \"2027-11-15\"}}."
     if isinstance(arbeit, dict):
-        _soll(set(arbeit) == {"datum"}, f"{wo}: „schularbeit“ ist true oder {{\"datum\": \"2027-11-15\"}}.")
-        termin, arbeit = _datum(arbeit["datum"], "schularbeit.datum"), True
-    _soll(isinstance(arbeit, bool), f"{wo}: „schularbeit“ ist true oder {{\"datum\": \"2027-11-15\"}}.")
+        _soll(set(arbeit) in ({"datum"}, {"ab"}), form)
+        termin = _datum(arbeit["datum"], "schularbeit.datum") if "datum" in arbeit else None
+        ab = _datum(arbeit["ab"], "schularbeit.ab") if "ab" in arbeit else None
+        arbeit = True
+    _soll(isinstance(arbeit, bool), form)
     _soll(art != "reserve" or not (arbeit or any(ids.values())),
           f"{wo}: Eine Reserve hat keine Kompetenzen und keine Schularbeit; sonst „wiederholung“ oder „thema“.")
     return {"wo": wo, "titel": _nb(t["titel"]), "art": art, **laenge, "rest": rest, **ids,
-            "inhalte": _texte(t.get("inhalte", []), "inhalte"), "schularbeit": arbeit, "termin": termin,
+            "inhalte": _texte(t.get("inhalte", []), "inhalte"), "schularbeit": arbeit, "termin": termin, "termin_ab": ab,
             "beginn": _datum(t["beginn"], "beginn") if t.get("beginn") else None, "notiz": notiz}
 
 
@@ -339,7 +345,7 @@ def _straenge(auftrag: dict, stoff: Lehrstoff) -> list[dict]:
     aus = []
     for i, t in enumerate(roh, 1):
         wo, notiz = _eintrag(t, f"„ganzjaehrig“, Eintrag {i}", STRANG_FELDER)
-        aus.append({"wo": wo, "titel": _nb(t["titel"]), "name": f"ganzjährig „{_nb(t['titel'])}“", "art": "strang",
+        aus.append({"wo": wo, "titel": _nb(t["titel"]), "name": f"„{_nb(t['titel'])}“", "art": "strang",
                     **_bezug(t, stoff, wo), "inhalte": _texte(t.get("inhalte", []), "inhalte"), "notiz": notiz})
     return aus
 
@@ -370,11 +376,12 @@ def _lies(auftrag: dict) -> dict:
     if bisher is not None:
         _soll(auftrag.get("ab"), "„schularbeiten_bisher“ gibt es nur zusammen mit „ab“.")
         _zahl(auftrag, "schularbeiten_bisher", None, 0, 6)
-    wochenstunden, plan, annahme = _wochenplan(auftrag)
     rahmen = {"semesterferien": auftrag.get("semesterferien"), "frei": auftrag.get("frei") or ()}
     voll = schulkalender.kalender(auftrag["land"], auftrag["schuljahr"], art, **rahmen)
     kalender = schulkalender.kalender(auftrag["land"], auftrag["schuljahr"], art, **rahmen, ab=auftrag.get("ab"),
                                       bis=auftrag.get("bis"))
+    neu = art == "ahs" and kalender["beginn"] >= "2027-09-01"
+    wochenstunden, plan, annahme = _wochenplan(auftrag, neu)
     stunden = _stunden(kalender, wochenstunden, plan)
     _soll(stunden, "In diesem Zeitraum gibt es keine Unterrichtsstunden.")
     stoff = Lehrstoff(*(("PRIM." + fach, f"SCH{klasse}") if art == "vs" else ("SEK1." + fach, f"K{klasse}")))
@@ -393,7 +400,7 @@ def _lies(auftrag: dict) -> dict:
             "frei": {date.fromisoformat(f["datum"]): f["name"] for w in voll["wochen"] for f in w["frei"]},
             "ferien": [{**f, "von": date.fromisoformat(f["von"]), "bis": date.fromisoformat(f["bis"])}
                        for f in voll["ferien"]],
-            "neuer_ahs_lehrplan": art == "ahs" and kalender["beginn"] >= "2027-09-01"}
+            "neuer_ahs_lehrplan": neu}
 
 
 # --- laying the topics onto the lessons ------------------------------------------------------------------------
@@ -486,23 +493,44 @@ def _warum_frei(g: dict, tag: date) -> str:
     return "schulfrei" if g["schultage"][0] <= tag <= g["schultage"][-1] else "außerhalb des Schuljahres"
 
 
+def _einzelner_tag(g: dict, tag: date) -> bool:
+    """A school day with free days on both sides, which schools like to declare free."""
+    davor = max((t for t in g["schultage"] if t < tag), default=None)
+    danach = min((t for t in g["schultage"] if t > tag), default=None)
+    return bool(davor and danach) and (tag - davor).days > 1 and (danach - tag).days > 1
+
+
+def _nahe_tage(g: dict, t: dict, tag: date) -> str:
+    """The nearest days before and after on which a test is allowed. If the day lies outside the topic, the
+    nearest day inside it is named as well."""
+    def nahe(stunden: list[Stunde]) -> list[str]:
+        tage = [s.tag for s in stunden] if g["exakt"] else [
+            date.fromisoformat(d) for w in {s.woche["nr"]: s.woche for s in stunden}.values() for d in w["schultage"]]
+        tage = [d for d in tage if not _sperre(g, d)]
+        return [_wtag(d) for d in [d for d in tage if d < tag][-1:] + [d for d in tage if d > tag][:1]]
+    eigene = nahe(t["platz"])
+    if eigene and t["platz"][0].tag <= tag <= t["platz"][-1].tag:
+        return " oder ".join(eigene)
+    alle = nahe(g["stunden"])
+    return " oder ".join(alle) + (f" In diesem Thema: {' oder '.join(eigene)}" if eigene and not set(eigene) & set(alle) else "")
+
+
 def _pruefe_termin(g: dict, t: dict, verteilt: list) -> None:
-    """A given date must be a school day within the lessons of its own topic."""
-    tag, stunden = t["termin"], g["stunden"]
+    """A given date must be a school day within the lessons of its own topic, an earliest date not after them."""
+    tag, stunden = t["termin"] or t["termin_ab"], g["stunden"]
     schultage = [date.fromisoformat(d) for w in g["kalender"]["wochen"] for d in w["schultage"]]
-    if tag not in schultage:
+    if t["termin"] and tag not in schultage:
         grund = f"schulfrei: {_warum_frei(g, tag)}" if tag not in g["schultage"] else "außerhalb dieses Plans"
-        moeglich = [d for d in (sorted({s.tag for s in stunden}) if g["exakt"] else schultage) if not _sperre(g, d)]
-        nahe = [_wtag(d) for d in ([d for d in moeglich if d < tag][-1:] + [d for d in moeglich if d > tag][:1])]
+        nahe = _nahe_tage(g, t, tag)
         raise AuftragFehler(f"{t['wo']}: Am {_wtag(tag, True)} geht keine Schularbeit ({grund})." + (
-            f" Nächste mögliche Unterrichtstage: {' oder '.join(nahe)} Bitte die Lehrkraft fragen." if nahe else ""))
+            f" Nächste mögliche Unterrichtstage: {nahe} Bitte die Lehrkraft fragen." if nahe else ""))
     erste, letzte = t["platz"][0], t["platz"][-1]
     if g["exakt"]:
         vorher, nachher = tag < erste.tag, tag > letzte.tag
     else:
         vorher = tag < date.fromisoformat(erste.woche["montag"])
-        nachher = tag > date.fromisoformat(letzte.woche["montag"]) + timedelta(days=6)
-    if not (vorher or nachher):
+        nachher = tag > date.fromisoformat(letzte.woche["schultage"][-1])
+    if not (nachher or vorher and t["termin"]):
         return
     bis_tag = sum(s.tag <= tag for s in stunden)
     ca = "" if g["exakt"] else "etwa "
@@ -516,31 +544,39 @@ def _pruefe_termin(g: dict, t: dict, verteilt: list) -> None:
     dort = next((u for u, st in reversed(verteilt) if u and u is not t and st[0].tag <= tag <= st[-1].tag), None)
     if dort and dort["art"] != "reserve":
         rat += f". Oder die Schularbeit bei {dort['wo']} eintragen"
-    raise AuftragFehler(f"{t['wo']}: Die Schularbeit am {_wtag(tag)} liegt nicht in der Zeit dieses Themas "
-                        f"({_spanne(erste.tag, letzte.tag)}). {rat}.")
+    raise AuftragFehler(f"{t['wo']}: Die Schularbeit {'am' if t['termin'] else 'ab'} {_wtag(tag)} liegt nicht in der Zeit dieses "
+                        f"Themas ({_spanne(erste.tag, letzte.tag)}). {rat}.")
 
 
 def _arbeiten(themen: list[dict], verteilt: list, g: dict) -> list[dict]:
-    """The planned tests in order of time; without a given date only the week is known."""
+    """The planned tests in order of time. The day is known if it was given, or if the first allowed day from a date
+    on was asked for and there is a timetable; otherwise only the week."""
     aus = []
     for t in themen:
         if not t["schularbeit"]:
             continue
-        if t["termin"]:
+        ab = t["termin_ab"]
+        if t["termin"] or ab:
             _pruefe_termin(g, t, verteilt)
-            aus.append({"thema": t, "tag": t["termin"], "fix": True, "stunde": None, "woche": None, "tage": [],
+        if t["termin"]:
+            aus.append({"thema": t, "tag": t["termin"], "fix": True, "stunde": None, "woche": None, "tage": [t["termin"]],
                         "sperre": _sperre(g, t["termin"])})
-            continue
-
-        def tage(s: Stunde) -> list[date]:
-            """Days the lesson can stand for: its own, or any day of the week without a timetable."""
-            return [s.tag] if g["exakt"] else [date.fromisoformat(d) for d in s.woche["schultage"]]
-        erlaubt = [s for s in t["platz"] if any(not _sperre(g, d) for d in tage(s))]
-        gut = [s for s in erlaubt if any(not _sperre(g, d) and not _vor_weihnachten(g, d) for d in tage(s))]
-        s = (gut or erlaubt or t["platz"])[-1]
-        in_woche = sorted({u.tag for u in t["platz"] if u.woche is s.woche}) if g["exakt"] else tage(s)
-        aus.append({"thema": t, "tag": s.tag, "fix": False, "stunde": s, "woche": s.woche,
-                    "tage": [d for d in in_woche if not _sperre(g, d)] or in_woche, "sperre": "" if erlaubt else _sperre(g, tage(s)[-1])})
+        else:
+            def tage(s: Stunde) -> list[date]:
+                """Days the lesson can stand for: its own, or any day of the week without a timetable."""
+                alle = [s.tag] if g["exakt"] else [date.fromisoformat(d) for d in s.woche["schultage"]]
+                return [d for d in alle if not ab or d >= ab]
+            platz = [s for s in t["platz"] if tage(s)]
+            erlaubt = [s for s in platz if any(not _sperre(g, d) for d in tage(s))]
+            gut = [s for s in erlaubt if any(not _sperre(g, d) and not _vor_weihnachten(g, d) for d in tage(s))]
+            s = (erlaubt or platz)[0] if ab else (gut or erlaubt or platz)[-1]
+            in_woche = [s.tag] if ab and g["exakt"] else sorted(
+                {u.tag for u in platz if u.woche is s.woche}) if g["exakt"] else tage(s)
+            aus.append({"thema": t, "tag": s.tag, "fix": bool(ab and g["exakt"]), "stunde": s, "woche": s.woche,
+                        "tage": [d for d in in_woche if not _sperre(g, d)] or in_woche,
+                        "sperre": "" if erlaubt else _sperre(g, tage(s)[-1])})
+        if aus[-1]["sperre"] and (nahe := _nahe_tage(g, t, aus[-1]["tag"])):
+            aus[-1]["sperre"] += f" Mögliche Tage in der Nähe: {nahe}"
     aus.sort(key=lambda a: a["tag"])
     zaehlt = not g["ab"] or g["bisher"] is not None
     for nr, a in enumerate(aus, 1 + (g["bisher"] or 0)):
@@ -581,6 +617,9 @@ def _hinweise(g: dict, themen: list[dict], straenge: list[dict], verteilt: list,
         luecken.append(("**Nicht eingeplante verbindliche Anwendungsbereiche:** " if not g["bis"] else f"**Nach dem {ende} "
                         "noch offene verbindliche Anwendungsbereiche:** ") + f"{_nummern(inhalte)}. Wortlaut im Anhang.")
     eilig += [f"**{a['name']} bei {a['thema']['name']}, {a['wann']},** {a['sperre']}" for a in arbeiten if a["sperre"]]
+    eilig += [f"**{a['name']} bei {a['thema']['name']}:** {_wtag(a['tage'][0])} ist ein einzelner Schultag zwischen freien Tagen "
+              "und vielleicht schulautonom frei. Bitte prüfen." for a in arbeiten
+              if not a["sperre"] and len(a["tage"]) == 1 and _einzelner_tag(g, a["tage"][0])]
     drin = {i for t in themen + straenge for i in t["kompetenzen"]}
     fertig = [e["nr"] for i, e in g["stoff"].eintraege.items() if i in g["erledigt"] - drin and e["art"] == "K"]
     if fertig:
@@ -639,12 +678,18 @@ def _hinweise(g: dict, themen: list[dict], straenge: list[dict], verteilt: list,
     if kurz:
         aus.append(f"**Kurze Blöcke:** {_aufzaehlung(kurz)}: weniger als eine Woche.")
     frei = sum(len(s) for t, s in verteilt if t is None)
+    if themen[-1]["rest"] and not themen[-1]["stunden"]:
+        aus.append("**Reserve am Ende:** Dafür ist keine Stunde übrig.")
     luft = frei + sum(t["stunden"] for t in themen if t["art"] != "thema")
     if luft < RESERVE_ANTEIL * len(g["stunden"]):
         aus.append(f"**Wenig Luft:** Für Wiederholung und Reserve bleiben {luft} von {_std(len(g['stunden']))} (Faustregel "
                    "dieses Projekts: mindestens ein Zwanzigstel, besser ein Zehntel).")
     if frei:
         aus.append(f"**Nicht verplant:** {_std(frei)}.")
+    semesterferien = next((f for f in kalender["ferien"] if f["name"].startswith("Semesterferien")), None)
+    if g["bis"] and semesterferien and semesterferien["von"] > kalender["ende"]:
+        aus.append(f"**Ende des Plans:** Danach beginnen am {_tag(date.fromisoformat(semesterferien['von']))} die Semesterferien. "
+                   "Hat die Schule einen anderen Termin, ändert sich auch das Ende.")
     if g["art"] == "ahs" and not g["neuer_ahs_lehrplan"]:
         aus.append(AHS_WORTLAUT)
     return eilig, aus
@@ -711,20 +756,32 @@ def _stuecke(stunden: list[Stunde], grenzen: list[date]) -> list[list[Stunde]]:
 
 
 def _wortlaut_orte(themen: list[dict], straenge: list[dict]) -> dict[str, dict]:
-    """Where the overview prints the wording of each competence: at the first real topic if there is one."""
+    """Where the overview prints the wording of each competence: at its first place in reading order."""
     aus: dict[str, dict] = {}
-    for b in [t for t in themen if t["art"] == "thema"] + straenge + themen:
+    for b in straenge + themen:
         for k in b["kompetenzen"]:
             aus.setdefault(k, b)
     return aus
 
 
+def _auszug(ident: str, stoff: Lehrstoff) -> str:
+    """The beginning of the official wording, long enough to tell the competences of the class apart."""
+    alle = {i: _ohne_satzanfang(e["volltext"]) for i, e in stoff.eintraege.items() if e["art"] == "K"}
+    text = alle[ident]
+    for laenge in range(AUSZUG, len(text), 20):
+        kurz = text[:laenge + 1].rsplit(" ", 1)[0]
+        if len(text) - len(kurz) > AUSZUG // 3 and not any(t.startswith(kurz) for i, t in alle.items() if i != ident):
+            return kurz.rstrip(" ,;.:(–") + "\u00a0…"
+    return text
+
+
 def _kompetenzen(block: dict, orte: dict[str, dict], stoff: Lehrstoff) -> str:
     aus = []
     for i in block["kompetenzen"]:
-        e, ort = stoff.eintraege[i], orte[i]
-        aus.append(f"**{e['nr']}** {_ohne_satzanfang(e['volltext'])}" if ort is block else
-                   f"**{e['nr']}** {e['bereich'].split(' (')[0]} (Wortlaut bei {ort['name']})")
+        nr, ort, text = stoff.eintraege[i]["nr"], orte[i], _ohne_satzanfang(stoff.eintraege[i]["volltext"])
+        if ort is not block and (kurz := _auszug(i, stoff)) != text:
+            text = f"{kurz} (ganz bei {ort['name']})"
+        aus.append(f"**{nr}** {text}")
     return "\n".join(aus)
 
 
@@ -737,15 +794,11 @@ def _inhalte(block: dict, stoff: Lehrstoff) -> list[str]:
     items = [stoff.eintraege[a] for a in block["anwendungsbereiche"]]
     if not items:
         return block["inhalte"]
-    if stoff.shard == "SEK1.M":
-        return block["inhalte"] + [f"Amtlich: {_nummern(items)}"]
-    aus = []
-    for e in items:
-        text = e["text"].rstrip(" ;.,")
-        if len(text) > KURZTEXT:
-            text = text[:KURZTEXT].rsplit(" ", 1)[0].rstrip(" ;.,(") + " …"
-        aus.append(f"**{e['nr']}** {text}")
-    return block["inhalte"] + aus
+    # short items in full, the others by number: a cut in the middle of a phrase helps nobody
+    ganz = [e for e in items if stoff.shard != "SEK1.M" and len(e["text"]) <= KURZTEXT]
+    rest = [e for e in items if e not in ganz]
+    return (block["inhalte"] + [f"**{e['nr']}** {e['text'].rstrip(' ;.,')}" for e in ganz]
+            + ([f"{'Anwendungsbereich' if len(rest) == 1 else 'Anwendungsbereiche'} {_nummern(rest)}"] if rest else []))
 
 
 def _uebersicht(g: dict, themen: list[dict], straenge: list[dict], verteilt: list, arbeiten: list[dict]) -> list[dict]:
@@ -774,16 +827,14 @@ def _uebersicht(g: dict, themen: list[dict], straenge: list[dict], verteilt: lis
             titel = f"**{titel}**" if nr == haupt else f"{titel} *({'Beginn' if nr < haupt else 'Fortsetzung'})*"
             zeile = [zeit, n, titel, "", "", ""]
             if nr == haupt:
-                zeile[3:] = [_kompetenzen(thema, orte, stoff), _inhalte(thema, stoff), thema["notiz"]]
-            elif nr < haupt:
-                zeile[4] = "Einstieg; Inhalte in der nächsten Zeile dieses Themas"
+                zeile[3:] = [_kompetenzen(thema, orte, stoff), _inhalte(thema, stoff), ""]
+            else:
+                zeile[4] = "Einstieg; Inhalte in der nächsten Zeile dieses Themas" if nr < haupt else "Inhalte wie oben"
             a = next((a for a in arbeiten if a["thema"] is thema), None)
-            if a and _stueck_von(a, stuecke, g) == nr:
-                zeile[5] = "\n".join(filter(None, (f"**{a['name']}** {a['wann']}", zeile[5])))
+            if nr == (_stueck_von(a, stuecke, g) if a else haupt):   # a note mostly concerns the test
+                zeile[5] = "\n".join(filter(None, (a and f"**{a['name']}** {a['wann']}", thema["notiz"])))
             zeilen.append((stueck[0].tag, zeile, False))
-    # the semester break opens the second table, where it stays with the row after it
-    semesterferien = next(f["von"] for f in g["ferien"] if f["name"].startswith("Semesterferien"))
-    zeilen += [(semester2 if p["von"] <= semesterferien <= p["bis"] else p["von"], [f"**{p['name']}**, {_spanne(p['von'], p['bis'])}", *[""] * 5], True) for p in pausen]
+    zeilen += [(p["von"], [f"**{p['name']}**, {_spanne(p['von'], p['bis'])}", *[""] * 5], True) for p in pausen]
     # a week that has school days but no lesson would otherwise vanish without a word
     grund = "laut Stundenplan keine Stunde" if g["exakt"] else "nur wenige Schultage, rechnerisch keine Stunde"
     for w in g["kalender"]["wochen"]:
@@ -793,22 +844,24 @@ def _uebersicht(g: dict, themen: list[dict], straenge: list[dict], verteilt: lis
     zeilen.sort(key=lambda z: (z[0], not z[2]))
 
     letzte = "Schularbeit, Notizen" if arbeiten else "Notizen"
+    amtlich = "Kompetenzen (amtlich)" if not g["neuer_ahs_lehrplan"] else "Kompetenzen (Wortlaut Mittelschule)"
     aus = []
     if straenge:
         aus.append({"heading": "Das ganze Jahr" if not (g["ab"] or g["bis"]) else "Den ganzen Zeitraum", "blocks": [
             {"type": "paragraph", "text": "Läuft neben den Themen. Die Zeit dafür steckt in den Stunden der Themen, es kommt "
                                           "keine dazu."},
-            {"type": "table", "headers": ["Bereich", "Kompetenzen (amtlich)", "Inhalte", "Notizen"], "kompakt": True,
-             "breiten": [18, 40, 25, 17],
+            {"type": "table", "headers": ["Bereich", amtlich, "Inhalte", "Notizen"], "kompakt": True,
+             "breiten": [18, 40, 25, 17] if any(s["notiz"] for s in straenge) else [18, 46, 28, 8],
              "rows": [[f"**{s['titel']}**", _kompetenzen(s, orte, stoff), _inhalte(s, stoff), s["notiz"]]
                       for s in straenge], "abbildungen": _bilder(stoff.eintraege.values())}]})
     for nr, teil in ((1, [z for z in zeilen if z[0] < semester2]), (2, [z for z in zeilen if z[0] >= semester2])):
         if all(z[2] for z in teil):
             continue
         aus.append({"heading": f"{nr}. Semester ({_std(sum(int(z[1][1] or 0) for z in teil))})", "blocks": [
-            {"type": "table", "headers": ["Zeitraum", "Std.", "Thema", "Kompetenzen (amtlich)", "Inhalte", letzte],
+            {"type": "table", "headers": ["Zeitraum", "Std.", "Thema", amtlich, "Inhalte", letzte],
              "rows": [z[1] for z in teil], "zwischenzeilen": [i for i, z in enumerate(teil) if z[2]], "kompakt": True,
-             "breiten": [13, 4, 16, 30, 20, 17], "abbildungen": _bilder(stoff.eintraege.values())}]})
+             "breiten": [13, 4, 16, 30, 20, 17] if any(z[1][5] for z in zeilen) else [13, 4, 17, 36, 22, 8],
+             "abbildungen": _bilder(stoff.eintraege.values())}]})
     return aus
 
 
@@ -851,15 +904,18 @@ def _anhang(g: dict, themen: list[dict], straenge: list[dict]) -> dict:
             zeilen.append([f"**{e['nr']}**" if e["art"] == "K" else e["nr"], e["volltext"],
                            "; ".join(stand) or offen[e["pflicht"]]])
     q = stoff.quelle
-    bilder = _bilder(stoff.eintraege.values())
-    return {"heading": "Anhang: amtlicher Wortlaut und wo er eingeplant ist", "blocks": [
-        {"type": "paragraph", "text": f"K = Kompetenz, A = Anwendungsbereich. {stoff.satz} Wortlaut und Zeichensetzung wie im "
+    bilder, neu = _bilder(stoff.eintraege.values()), g["neuer_ahs_lehrplan"]
+    satz = stoff.satz if not neu else stoff.satz.replace("laut Lehrplan", "laut Lehrplan der Mittelschulen")
+    return {"heading": f"Anhang: {'Wortlaut aus dem Lehrplan der Mittelschulen' if neu else 'amtlicher Wortlaut'} und wo er "
+                       "eingeplant ist", "blocks": [
+        {"type": "paragraph", "text": f"K = Kompetenz, A = Anwendungsbereich. {satz} Wortlaut und Zeichensetzung wie im "
                                       "RIS." + (" Formeln sind Bilder aus dem RIS und dort teils am Rand abgeschnitten."
                                                 if bilder else "")},
-        {"type": "table", "headers": ["Nr.", "Amtlicher Wortlaut", "Eingeplant in"], "rows": zeilen, "kompakt": True,
+        {"type": "table", "headers": ["Nr.", "Wortlaut (Mittelschule)" if neu else "Amtlicher Wortlaut", "Eingeplant in"], "rows": zeilen, "kompakt": True,
          "zwischenzeilen": kopfzeilen, "breiten": [6, 72, 22], "abbildungen": bilder,
          "unterzeile": f"Quelle: {q['kurztitel']}, {q['teil']}, {q['kundmachung']} (NOR: {q['nor']}; Stand: "
-                       f"{_tag(date.fromisoformat(q['stand']), True)})"}]}
+                       f"{_tag(date.fromisoformat(q['stand']), True)})" + (
+                           ". Nicht der neue Lehrplan der AHS (NOR40281732)." if neu else "")}]}
 
 
 def _freie_tage(kalender: dict) -> list[list[str]]:
@@ -902,35 +958,37 @@ def _dokument(auftrag: dict, g: dict, themen: list, straenge: list, verteilt: li
     if eilig:
         blick.append({"type": "list", "label": "Zuerst prüfen", "items": eilig})
     blick.append({"type": "paragraph", "text":
-                  "**K** = Kompetenz, amtlich, hier ohne „Die Schülerinnen und Schüler können“"
-                  + ("; **A** = Anwendungsbereich, amtlich" if any(e["art"] == "A" for e in g["stoff"].eintraege.values())
-                     else "") + " (voller Wortlaut im Anhang). Alles andere ist ein Vorschlag."})
+                  f"**K** = Kompetenz, {'Wortlaut der Mittelschule' if g['neuer_ahs_lehrplan'] else 'amtlich'}, hier ohne „Die "
+                  "Schülerinnen und Schüler können“" + (
+                      "; **A** = Anwendungsbereich" if any(e["art"] == "A" for e in g["stoff"].eintraege.values()) else "")
+                  + " (voller Wortlaut im Anhang). Alles andere ist ein Vorschlag."})
     uebersicht = _uebersicht(g, themen, straenge, verteilt, arbeiten)
     geteilt = any("ca.\u00a0" in z[0] for u in uebersicht for b in u["blocks"] for z in b.get("rows", []))
+    knapp = [str(w["nr"]) for w in kalender["wochen"] if not g["exakt"] and g["wochenstunden"] > 2
+             and sum(s.woche is w for s in g["stunden"]) < 2]
     notizen = [REIHENFOLGE, *weitere,
                "**Stunden je Woche:** " + (
                    "nach Stundenplan gerechnet." if g["exakt"] else
                    "in Wochen mit freien Tagen anteilig gekürzt und über das Jahr abgerundet." + (
                        " „ca.“ steht, wo ein Thema mitten in der Woche wechselt; genau wird es mit dem Stundenplan."
-                       if geteilt else "")),
-               f"**Ferien und freie Tage:** aus dem Gesetz berechnet (Stand "
-               f"{_tag(date.fromisoformat(kalender['stand']), True)}). Bitte mit dem Kalender der Schule vergleichen."]
+                       if geteilt else "") + (
+                       f" Wenige Schultage: In SW\u00a0{_aufzaehlung(knapp)} ist deshalb keine oder nur eine Stunde gerechnet."
+                       if knapp else ""))]
     if arbeiten:
         notizen.append(
             "**Schularbeitstermine** legt die Lehrkraft mit Zustimmung der Schulleitung fest. Ausgeschlossen sind neuer Stoff "
             "aus den letzten beiden Stunden davor und in der Regel der Tag nach mindestens drei schulfreien Tagen oder nach "
             "einer mehrtägigen Schulveranstaltung (§ 7 Abs. 5 bis 7 Leistungsbeurteilungsverordnung).")
-    notizen.append("**Ändern in Word:** Nummern, Zeiträume und Verweise wie „Wortlaut bei Thema 3“ passen sich dort nicht an.")
+    notizen.append("**Ändern in Word:** Nummern, Zeiträume und Verweise wie „ganz bei Thema 3“ passen sich dort nicht an.")
     termine = [{"type": "table", "headers": ["Frei", "Datum", "Grundlage"], "rows": _freie_tage(kalender), "kompakt": True,
                 "breiten": [35, 20, 45]}]
     if kalender["hinweise"]:
         termine.append({"type": "list", "label": "Zu beachten", "items": list(kalender["hinweise"])})
-    termine.append({"type": "page_break"})
     sections = [{"heading": "Auf einen Blick", "blocks": blick},
                 *uebersicht,
                 {"heading": "Hinweise zum Plan", "blocks": [{"type": "list", "items": notizen}]},
-                {"heading": "Verwendete Termine", "blocks": termine},
-                _anhang(g, themen, straenge)]
+                _anhang(g, themen, straenge),
+                {"heading": "Verwendete Termine", "blocks": termine}]
     leer = "\u00a0" + "_" * 20
     meta = "    ".join(f"{name}:{chr(160) + _nb(auftrag.get(feld, '')) if auftrag.get(feld, '').strip() else leer}"
                        for name, feld in (("Schule", "schule"), ("Klasse", "klasse_name"), ("Lehrkraft", "lehrkraft")))
