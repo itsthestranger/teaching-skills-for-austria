@@ -122,13 +122,15 @@ def test_invariants_over_many_years(land, art):
 
 def test_known_decrees():
     for land in "STV":
-        ahs, vs = sk.kalender(land, "2026/27", "ahs"), sk.kalender(land, "2026/27", "vs")
-        assert ferien(ahs, "Semesterferien") == {"name": "Semesterferien", "von": "2027-02-15", "bis": "2027-02-20",
-                                                 "grundlage": "verordnung"}
-        assert "nicht bestätigt" in ferien(vs, "Semesterferien")["name"]
-        hinweis = next(h for h in vs["hinweise"] if "nicht bestätigt" in h)
-        assert "15. 2. 2027" in hinweis and "8. 2. 2027" in hinweis
-        assert not any("nicht bestätigt" in h for h in ahs["hinweise"])
+        for art in sk.SCHULARTEN:
+            k = sk.kalender(land, "2026/27", art)
+            offen = land == "T" and art != "ahs"  # no decree found, only the published holiday calendar
+            assert ferien(k, "Semesterferien") == {
+                "name": "Semesterferien" + " (Termin nicht bestätigt)" * offen, "von": "2027-02-15", "bis": "2027-02-20",
+                "grundlage": "verordnung"}
+            hinweise = [h for h in k["hinweise"] if "Semesterferien" in h]
+            assert len(hinweise) == offen
+            assert not offen or all(t in hinweise[0] for t in ("15. 2. 2027", "8. 2. 2027", "Ferienkalender"))
         # a teacher who knows the date settles it
         klar = sk.kalender(land, "2026/27", "vs", semesterferien="2027-02-08")
         assert ferien(klar, "Semesterferien") == {"name": "Semesterferien", "von": "2027-02-08", "bis": "2027-02-13",
@@ -230,8 +232,11 @@ def test_command_line():
 def test_legal_notes_match_the_program():
     text = (ROOT / "plugin/skills/at-jahresplanung/references/recht.md").read_text(encoding="utf-8")
     assert "Der Lehrplan legt keine Reihenfolge fest" in text
-    for (_, _), (_, quelle) in sk.VERLEGT.items():
-        assert quelle.split("Nr. ")[1] in text
+    glatt = " ".join(text.split())
+    for _, quellen in sk.VERLEGT.values():
+        for quelle in quellen.values():
+            assert (quelle.split("Nr. ")[1] if quelle.startswith("BGBl.") else quelle) in glatt
+    assert all(quelle in glatt for quelle in sk.IM_FERIENKALENDER.values())
     for l in sk.LAENDER.values():
         zeile = next(z for z in text.splitlines() if z.startswith(f"| {l['name']} |"))
         for monat, tag, _ in l["tage"]:

@@ -89,12 +89,15 @@ damit überein, bis auf diese Punkte:
 
 ## Grenzen des Kalenders
 
-- **Semesterferien können um eine Woche verlegt werden.** Bekannt für 2026/27: Salzburg, Tirol und Vorarlberg ab 15. 2. 2027,
-  belegt nur für die AHS (BGBl. II Nr. 343/2025, 322/2025, 297/2025). Das Programm nimmt den 15. 2. dort auch für Volks- und
-  Mittelschulen an und sagt es dazu; das Landesgesetz allein ergäbe den 8. 2. 2027.
-- **Volks- und Mittelschulen:** Die Verlegung verordnet die Bildungsdirektion, kundgemacht in ihrem eigenen Verordnungsblatt
-  (Bildungsdirektionen-Einrichtungsgesetz § 34). Das RIS enthält diese Blätter nicht, deshalb ist sie hier nicht belegt. Für
-  Salzburg und Vorarlberg gibt es Hinweise auf solche Verordnungen für 2026/27, ihr Text wurde nicht gelesen.
+- **Semesterferien können um eine Woche verlegt werden.** Für die AHS verordnet das der Minister (Bundesgesetzblatt), für Volks-
+  und Mittelschulen die Bildungsdirektion in ihrem eigenen Verordnungsblatt (Bildungsdirektionen-Einrichtungsgesetz § 34). Das
+  steht auf ihrer Website, nicht im RIS.
+- **Februar 2027:** in Salzburg, Tirol und Vorarlberg ab 15. 2. statt ab 8. 2.
+  - AHS: BGBl. II Nr. 343/2025 (Salzburg), 322/2025 (Tirol), 297/2025 (Vorarlberg).
+  - Volks- und Mittelschulen: Verordnung der Bildungsdirektion Salzburg vom 17. 4. 2026 (Nr. 22); Verordnungsblatt der
+    Bildungsdirektion Vorarlberg 2025 Nr. 17.
+  - Volks- und Mittelschulen in Tirol: keine Verordnung gefunden. Der Ferienkalender im Verordnungsblatt der Bildungsdirektion
+    Tirol 2026, Stück II, nennt aber den 15. 2. Das Programm nimmt ihn an und sagt dazu, dass er nicht bestätigt ist.
 - **Februar 2028:** Im RIS war am 24. 12. 2026 keine Verlegung zu finden. Sie kann noch kommen: für die AHS bis 31. 12. 2026
   („vor Beginn des Kalenderjahres zu erlassen, das den Semesterferien vorangeht“, SchZG § 2 Abs. 2a). Dieselbe Frist gilt für
   Volks- und Mittelschulen in Kärnten, Niederösterreich, Oberösterreich, Vorarlberg und Wien. Die Gesetze von Salzburg und

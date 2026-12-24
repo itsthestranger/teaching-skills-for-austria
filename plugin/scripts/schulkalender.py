@@ -52,13 +52,17 @@ LAENDER: dict[str, dict] = {
     "W": {"name": "Wien", "alias": "", "frueh": True, "montag": 1, "tage": [(11, 15, _TAG)]},
 }
 SCHULARTEN = {"vs": "Volksschule", "ms": "Mittelschule", "ahs": "AHS-Unterstufe"}
-#: Decrees moving the semester break (AHS): (first year, state) -> (Monday in February, source)
-#: Checked in the RIS on the date in STAND: none for 2027/28 yet. For the AHS it must be issued before the calendar year
-#: preceding the break (SchZG § 2 (2a)). For Volksschule and Mittelschule the Bildungsdirektion decides and publishes in a
-#: gazette of its own (BD-EG § 34), which is not in the RIS.
-VERLEGT = {(2026, "S"): (3, "BGBl. II Nr. 343/2025"),
-           (2026, "T"): (3, "BGBl. II Nr. 322/2025"),
-           (2026, "V"): (3, "BGBl. II Nr. 297/2025")}
+#: Decrees moving the semester break: (first year, state) -> (Monday in February, {school type: source}).
+#: Checked on the date in STAND: none for 2027/28 yet. For the AHS the minister decides (Federal Law Gazette), before the
+#: calendar year preceding the break (SchZG § 2 (2a)); for Volksschule and Mittelschule the Bildungsdirektion, in a gazette of
+#: its own (BD-EG § 34) that is on its website, not in the RIS.
+_SBG = "Verordnung der Bildungsdirektion Salzburg vom 17. 4. 2026"
+_VBG = "Verordnungsblatt der Bildungsdirektion Vorarlberg 2025 Nr. 17"
+VERLEGT = {(2026, "S"): (3, {"ahs": "BGBl. II Nr. 343/2025", "vs": _SBG, "ms": _SBG}),
+           (2026, "T"): (3, {"ahs": "BGBl. II Nr. 322/2025"}),
+           (2026, "V"): (3, {"ahs": "BGBl. II Nr. 297/2025", "vs": _VBG, "ms": _VBG})}
+#: Without a decree of its own, but in the holiday calendar the Bildungsdirektion published.
+IM_FERIENKALENDER = {(2026, "T"): "Verordnungsblatt der Bildungsdirektion Tirol 2026, Stück II"}
 #: For Volksschule and Mittelschule the law of these states has no rule for moving the semester break.
 OHNE_VERLEGUNG = {"B", "St"}
 
@@ -135,14 +139,14 @@ def _semesterferien(code: str, jahr: int, art: str, wunsch) -> tuple[date, str, 
             f"({_d(gesetz)}) entfernt. Bitte prüfen."]
         return montag, name, "lehrkraft", hinweise
     if (jahr, code) in VERLEGT:
-        n, quelle = VERLEGT[jahr, code]
+        n, quellen = VERLEGT[jahr, code]
         montag = _montag(jahr + 1, 2, n)
-        if art == "ahs":
+        if art in quellen:
             return montag, name, "verordnung", []
         return montag, f"{name} (Termin nicht bestätigt)", "verordnung", [
-            f"Semesterferien nicht bestätigt: Verwendet ist der {_d(montag)}. Diese Verlegung ist nur für die AHS belegt "
-            f"({quelle}). Ohne eigene Verordnung für die {SCHULARTEN[art]} wäre es der {_d(gesetz)}. Bitte an der "
-            "Schule nachfragen."]
+            f"Semesterferien nicht bestätigt: Verwendet ist der {_d(montag)}, wie im Ferienkalender der Bildungsdirektion "
+            f"({IM_FERIENKALENDER[jahr, code]}). Eine Verordnung ist nur für die AHS belegt ({quellen['ahs']}); ohne eigene "
+            f"Verordnung für die {SCHULARTEN[art]} wäre es der {_d(gesetz)}. Bitte an der Schule nachfragen."]
     if (art != "ahs" and code in OHNE_VERLEGUNG) or (art == "ahs" and jahr == 2026):
         return gesetz, name, "gesetz", []
     return gesetz, name, "gesetz", [
