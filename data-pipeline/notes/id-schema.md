@@ -265,3 +265,12 @@ expected counts exactly:
 | `SEK1.M` | 4 (+ 1 synthetic, `GZINTEGRATIV`) | 4 |
 | `SEK1.D` | 3 competence-bearing (Zuhören und Sprechen, Lesen, Schreiben) + 1 structural (Sprachbewusstsein und Sprachreflexion) | not stated in FINDINGS (V-40 was open) |
 | `SEK1.E` | 4 (Hören, Lesen, Sprechen, Schreiben) | not stated in FINDINGS (V-40 was open) |
+
+## Curriculum segment (2026-12-24)
+
+The second segment names the curriculum whose wording an ID stands for: `LP23` (Volksschule and Mittelschule, six shards,
+unchanged) or `AHS27` (AHS lower secondary from 2027-09-01, only with band `SEK1`). Everything after it is identical:
+`AT.LP23.SEK1.M.ZAHLEN.K1.01` and `AT.AHS27.SEK1.M.ZAHLEN.K1.01` are the same competence in two regulations. One ID has one
+wording and one source; a new curriculum gets a new entry in `id_schema.LEHRPLAENE`, never the IDs of an existing one. The band
+stays in the ID because the renderers recognise lower secondary by `.SEK1.`. Shard keys and folders are `AHS27.M` and
+`ahs27/m`. Area codes are those of `SEK1`.

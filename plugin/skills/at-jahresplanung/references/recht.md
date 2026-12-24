@@ -98,7 +98,8 @@ damit überein, bis auf diese Punkte:
     Bildungsdirektion Vorarlberg 2025 Nr. 17.
   - Volks- und Mittelschulen in Tirol: keine Verordnung gefunden. Der Ferienkalender im Verordnungsblatt der Bildungsdirektion
     Tirol 2026, Stück II, nennt aber den 15. 2. Das Programm nimmt ihn an und sagt dazu, dass er nicht bestätigt ist.
-- **Februar 2028:** Im RIS war am 24. 12. 2026 keine Verlegung zu finden. Sie kann noch kommen: für die AHS bis 31. 12. 2026
+- **Februar 2028:** Am 24. 12. 2026 war keine Verlegung zu finden, weder im RIS noch in den Verordnungsblättern der
+  Bildungsdirektionen Salzburg, Tirol und Vorarlberg; die der anderen Länder wurden nicht gelesen. Sie kann noch kommen: für die AHS bis 31. 12. 2026
   („vor Beginn des Kalenderjahres zu erlassen, das den Semesterferien vorangeht“, SchZG § 2 Abs. 2a). Dieselbe Frist gilt für
   Volks- und Mittelschulen in Kärnten, Niederösterreich, Oberösterreich, Vorarlberg und Wien. Die Gesetze von Salzburg und
   Tirol nennen keine Frist. Burgenland und Steiermark sehen dort keine Verlegung vor.
