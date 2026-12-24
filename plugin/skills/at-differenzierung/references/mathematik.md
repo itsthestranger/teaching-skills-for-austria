@@ -1,6 +1,8 @@
 # Mathematik
 
-Zwei Shards: `PRIM.M` (`SCH1`–`SCH4`) und `SEK1.M` (`K1`–`K4`). Grundvertrag und Funktionsliste
+Drei Shards: `PRIM.M` (`SCH1`–`SCH4`), `SEK1.M` (`K1`–`K4`) und `AHS27.M` (AHS ab 1. 9. 2027, `K1`–`K4`). Was hier über
+`SEK1.M` steht, gilt auch für `AHS27.M`, ausgenommen „Standard“/„Standard AHS“: Das sind Niveaus der Mittelschule. Für eine
+AHS-Klasse `finde_differenzierung(kompetenz_id, schulart="ahs")` aufrufen und keine dieser Bezeichnungen drucken. Grundvertrag und Funktionsliste
 stehen in `at-unterrichtsplanung/references/kompetenzdaten.md`; die Fach-Grundlagen (Bereiche,
 `allenfalls` vs. verbindlich, Bildungsstandard-Bezug) in
 `at-unterrichtsplanung/references/mathematik.md`. Hier nur, welche Datenfelder je Stufe
@@ -47,7 +49,7 @@ die Unter-Stufe stützt sich dort ausschließlich auf `vorklasse_stuetzen`.
 ## Über-Stufe
 
 Quelle: `enrichment_items` aus `finde_differenzierung` — **nur befüllt, wenn die Achse
-`enrichment_quelle: "allenfalls"` trägt (gemessen: `SEK1.M` allein)**. Jedes Item enthält echten
+`enrichment_quelle: "allenfalls"` trägt (gemessen: nur `SEK1.M` und `AHS27.M`)**. Jedes Item enthält echten
 amtlichen `allenfalls`-Text. Entscheidend ist `verbindlichkeit`:
 
 - `nein` (beginnt mit „allenfalls“): das ganze Item ist Erweiterung und wird so beschriftet, z. B. „Optionale Erweiterung
@@ -75,7 +77,7 @@ gibt keine Abfragefunktion, die das täte. `niveaus` (aus `finde_differenzierung
 **stufenweite Einstufung** — informativ für den Differenzierungsplan, aber nie eine Zeile, die
 sagt „dieses Item ist Standard AHS“. Kein erzeugter Satz darf suggerieren, `finde_anwendungsbereiche`
 oder ein anderer Funktionsaufruf könne Standard von Standard AHS pro Item unterscheiden. Das gilt
-für **jede** Stufe (unter/auf/über) und für beide Shards.
+für **jede** Stufe (unter/auf/über) und für alle Shards.
 
 ## K1-Regel (V-78)
 
@@ -90,7 +92,7 @@ Frage dort nicht.
 
 ## Datenzugriff
 
-`fach="PRIM.M"` bzw. `fach="SEK1.M"`. Reihenfolge pro Kompetenz:
+`fach="PRIM.M"`, `fach="SEK1.M"` bzw. `fach="AHS27.M"`. Reihenfolge pro Kompetenz:
 `finde_differenzierung(kompetenz_id)` für `achse`/`niveaus`/`enrichment_items`/
 `vorklasse_stuetzen`, dann zusätzlich `finde_anwendungsbereiche(kompetenz_id, nur_verbindlich=True)`
 für die Auf-Stufe und für die `Wiederholen und Festigen`-Items der Unter-Stufe (letztere per

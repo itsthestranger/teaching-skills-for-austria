@@ -45,7 +45,8 @@ Geprüft wird nur, was geübt wurde, auch in der Aufgabenform: Ein neues Format 
 Anweisung, nicht den Stoff. Die passende Kompetenz mit `finde_kompetenz` suchen
 (`plugin/skills/at-unterrichtsplanung/references/kompetenzdaten.md`) und als `kompetenz_id` angeben; sie
 steht dann wörtlich im Überblick. Prüft das Blatt mehrere Bereiche, eine Liste von IDs angeben. Passt
-keine, weglassen und der Lehrkraft sagen, welche Aufgaben keine haben. Nie eine ID raten. Suche (Volksschule
+keine, weglassen und der Lehrkraft sagen, welche Aufgaben keine haben. Nie eine ID raten. In der Sekundarstufe I sagt
+`lehrplan_fuer(schulart, stichtag)`, ob in `SEK1` oder (AHS ab 1. 9. 2027) in `AHS27` zu suchen ist; nie beide mischen. Suche (Volksschule
 `SCH1` bis `SCH4`, Sekundarstufe I `K1` bis `K4`):
 
 ```bash

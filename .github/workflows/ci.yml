@@ -3,9 +3,9 @@
 # Five independent gates, one job each, so a red build names the rule it broke rather than
 # "CI failed":
 #
-#   dataset          schema validation of the six shipped shards -- hard rules fail the run,
-#                    soft rules are reported and do not (the project carries one accepted soft
-#                    finding, the SEK1.M zahlen.json size overage, which must never fail a build)
+#   dataset          schema validation of the nine shipped shards -- hard rules fail the run,
+#                    soft rules are reported and do not (the project carries three accepted
+#                    soft findings, size overages of the mathematics shards, which must never fail a build)
 #   tests            repository-wide pytest: parser unit tests over the committed fixtures AND
 #                    the DOCX golden-file tests, which only run if collection covers the whole
 #                    repo -- see the collection guard in that job
@@ -63,8 +63,8 @@ jobs:
 
       # Exit 1 on any hard finding; soft findings print and pass. `--strict` would promote
       # soft findings too and is deliberately NOT used: it would fail every build on the
-      # accepted zahlen.json overage.
-      - name: Validate the six shards
+      # accepted size overages.
+      - name: Validate the nine shards
         run: python data-pipeline/validate_dataset.py
 
       # Independent of the pipeline that produced the data: locates every shipped competence

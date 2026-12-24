@@ -153,7 +153,8 @@ Stunden); sonst der Lehrkraft nennen. Dann selbst durchsehen:
 
 Kurz: die Word-Datei (die HTML-Datei daneben ist nur eine Vorschau), dann
 
-- bei der AHS ab 2027/28 **zuerst**: Es gilt ein neuer Lehrplan, der hier noch fehlt; der Wortlaut stammt aus dem der Mittelschule;
+- bei der AHS, welcher Lehrplan zitiert ist (das Programm wählt ihn nach dem Schuljahr): bis 2026/27 der Wortlaut der Mittelschule, der
+  dieselben Kompetenzen enthält, ab 2027/28 der neue Lehrplan der AHS;
 - was angenommen wurde: Schuljahr, Wochenstunden, Anzahl der Schularbeiten, Reihenfolge ohne Schulbuch;
 - was **zu prüfen** ist: Ferien und freie Tage mit dem Kalender der Schule vergleichen, vor allem die Semesterferien;
 - offene Lücken bei Kompetenzen oder verbindlichen Inhalten und Buchkapitel, die in eine andere Klasse gehören;

@@ -1,6 +1,7 @@
 # Mathematik
 
-Zwei Shards: `PRIM.M` (Schulstufen `SCH1`–`SCH4`) und `SEK1.M` (Klassen `K1`–`K4`). Grundvertrag
+Drei Shards: `PRIM.M` (Schulstufen `SCH1`–`SCH4`), `SEK1.M` (Klassen `K1`–`K4`) und `AHS27.M` (AHS ab 1. 9. 2027, `K1`–`K4`).
+Alles zu `SEK1.M` gilt auch für `AHS27.M`, ausgenommen „Standard“/„Standard AHS“. Grundvertrag
 und Funktionsliste stehen in `references/kompetenzdaten.md` — hier nur, was für dieses Fach
 anders läuft als im Standardfall.
 
@@ -47,16 +48,18 @@ neuen Einheit (Erweiterungstiefe ist das Thema von `at-differenzierung`, nicht d
   einer `K1`-Einheit gibt es keine Standard/Standard-AHS-Unterscheidung, das nie behaupten.
   Zusätzlich `enrichment_quelle: "allenfalls"`: die `allenfalls`-Items sind die Datenquelle für
   vertiefende Inhalte.
+- **AHS** (`AHS27.M`, und `SEK1.M` mit `schulart="ahs"`): `lehrplan_generisch` ohne Stufengrenze, ebenfalls mit
+  `enrichment_quelle: "allenfalls"`. „Standard“ und „Standard AHS“ stehen in keinem Lehrplan der AHS.
 - **`PRIM.M`**: `lehrplan_generisch`, `niveaus: ["grundlegend", "erweitert", "vertiefend"]`, ohne
   Stufengrenze — Primarstufe hat keine Standard/Standard-AHS-Achse.
 
 ## Bildungsstandard-Bezug
 
-Beide Shards: `bildungsstandard_bezug: "verordnet"` — eine Bildungsstandardsverordnung existiert,
+Alle Shards: `bildungsstandard_bezug: "verordnet"` — eine Bildungsstandardsverordnung existiert,
 der Deskriptor-Crosswalk ist aber noch nicht gebaut (`finde_bildungsstandard_bezug` gibt
 `deskriptoren: []` mit Hinweis zurück, siehe `kompetenzdaten.md`).
 
 ## Datenzugriff
 
-`fach="PRIM.M"` bzw. `fach="SEK1.M"` an jede `finde_*`-Funktion. Vollständiger Vertrag:
+`fach="PRIM.M"`, `fach="SEK1.M"` bzw. `fach="AHS27.M"` an jede `finde_*`-Funktion. Vollständiger Vertrag:
 `references/kompetenzdaten.md`.

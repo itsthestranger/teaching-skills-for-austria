@@ -42,15 +42,17 @@ Zielkompetenz). Sie ersetzt keine Kompetenzwahl und erfindet keine.
    Kompetenz zu identifizieren; bei mehreren gleich passenden Treffern der Lehrkraft die Auswahl
    anbieten, keine ID erraten. Fach- und Stufenschlüssel folgen derselben Konvention wie überall im
    Datensatz (`"<BAND>.<FACH>"`, `SCH1`–`SCH4` bzw. `K1`–`K4`) — siehe
-   `plugin/skills/at-unterrichtsplanung/references/kompetenzdaten.md`, Abschnitt "Die sechs
-   Shards".
+   `plugin/skills/at-unterrichtsplanung/references/kompetenzdaten.md`, Abschnitt "Die neun
+   Shards". **Sekundarstufe I:** Welcher Lehrplan zitiert wird (`SEK1` oder für die AHS ab 1. 9. 2027 `AHS27`), sagt
+   `lehrplan_fuer(schulart, stichtag)`, siehe dort. Passt die ID einer mitgebrachten Einheit nicht dazu, auf den richtigen
+   Lehrplan umstellen, wie dort beschrieben.
 3. **Datenzugriff — Pflichtlektüre vor dem ersten Aufruf.**
    `plugin/skills/at-unterrichtsplanung/references/kompetenzdaten.md` trägt den vollständigen
    Funktionsvertrag für alle neun `finde_*`-Funktionen (diese Skill nutzt sie mit, statt sie
    zweitzuschreiben) und ist hier verbindlich mitzulesen, auch wenn schon eine Fachreferenz jener
    Skill bekannt ist. Diese Skill selbst hat keine eigene Fachreferenz-Tabelle, die eine Achse
    einem Fach fest zuordnet — genau das würde das Verbot aus Schritt 2 unterlaufen. Für Mathematik
-   (`PRIM.M`/`SEK1.M`) zusätzlich `references/mathematik.md` dieser Skill lesen: sie legt fest,
+   (`PRIM.M`/`SEK1.M`/`AHS27.M`) zusätzlich `references/mathematik.md` dieser Skill lesen: sie legt fest,
    welches Datenfeld je Stufe (unter/auf/über) die Quelle ist, und ist ebenso verbindlich wie
    Punkt 2 dieser Liste, sobald das Fach feststeht.
 
@@ -110,33 +112,34 @@ Für die gewählte `kompetenz_id` ist diese Abfragefolge Pflicht — jede Aussag
 Niveau oder eine Zusatzmenge stammt aus genau diesem Aufruf, nie aus Wissen über "welches Fach das
 üblicherweise hat":
 
-1. **`finde_differenzierung(kompetenz_id)`** aufrufen und alle sechs Felder lesen:
+1. **`finde_differenzierung(kompetenz_id)`**, für eine AHS-Klasse **`finde_differenzierung(kompetenz_id, schulart="ahs")`**,
+   aufrufen und alle sechs Felder lesen:
    - **`achse`** — die Metadaten-Achse **verbatim**, aus `meta.differenzierungs_achse` des
      Shards. `achse["typ"]` ist `standard_standardplus` (SEK1.D, SEK1.M, SEK1.E, ab der
-     `gilt_ab_stufe`, gemessen `K2`) oder `lehrplan_generisch` (PRIM.D, PRIM.M, PRIM.SU). SEK1.E
-     trägt zusätzlich eine `gers`-Sub-Achse. **Diese Skill liest `achse` bei jedem Aufruf neu aus
+     `gilt_ab_stufe`, gemessen `K2`) oder `lehrplan_generisch` (PRIM.D, PRIM.M, PRIM.SU und die AHS: „Standard“
+     und „Standard AHS“ sind Leistungsniveaus der Mittelschule und stehen in keinem Lehrplan der AHS). SEK1.E und AHS27.E
+     tragen zusätzlich eine `gers`-Sub-Achse. **Diese Skill liest `achse` bei jedem Aufruf neu aus
      dem Rückgabewert und leitet sie nie aus einer eigenen Fach→Achse-Tabelle ab** — die
      Beschreibung oben (Mathematik/Sprachen) ist Routing-Text für das Laden der Skill, keine
-     Datenquelle. Tatsächlich gilt `standard_standardplus` für **alle drei** Sek-I-Fächer
+     Datenquelle. Tatsächlich gilt `standard_standardplus` in der Mittelschule für **alle drei** Sek-I-Fächer
      Deutsch, Mathematik und Lebende Fremdsprache, nicht nur Mathematik, und die GERS-Sub-Achse
-     ist SEK1.E-spezifisch, nicht "die Sprachen" pauschal — nur der zurückgegebene `achse`-Wert
+     ist nur in der Fremdsprache vorhanden, nicht "die Sprachen" pauschal — nur der zurückgegebene `achse`-Wert
      entscheidet, nie diese Zusammenfassung.
    - **`niveaus`** — die an dieser Stufe **wirksamen** Labels, nicht die rohe Achse. Für alle
-     SEK1-Kompetenzen der 1. Klasse (`K1`) ist diese Liste **leer**, weil die Unterscheidung laut
+     SEK1-Kompetenzen der 1. Klasse (`K1`) ist diese Liste in der Mittelschule **leer**, weil die Unterscheidung laut
      Lehrplan erst ab der 2. Klasse gilt — für `K1` niemals "Standard" oder "Standard AHS"
      ausgeben, auch nicht andeutungsweise. Ist `niveaus` nicht leer, ist sie eine
      **Metadaten-Einstufung**: "Standard AHS" bleibt Fließtext im Lehrplan, nie eine Markierung an
      einem einzelnen Anwendungsbereich-Item. Kein erzeugter Text darf suggerieren, der Datensatz
      unterscheide Standard von Standard AHS pro Item.
    - **`gers_stufe`** — die GeR-Zielniveau-Angabe **für die Stufe der abgefragten Kompetenz**,
-     befüllt nur wenn `achse["gers"]["je_stufe_ausgewiesen"]` `True` ist (gemessen: SEK1.E, seit
-     E8-05). Enthält `niveau` (z. B. `"A2+ mit ausgewählten Deskriptoren aus B1"`), den amtlichen
+     befüllt nur wenn `achse["gers"]["je_stufe_ausgewiesen"]` `True` ist (gemessen: SEK1.E und AHS27.E). Enthält `niveau` (z. B. `"A2+ mit ausgewählten Deskriptoren aus B1"`), den amtlichen
      Originalsatz `satz`, die Abschnittsüberschrift `abschnitt` und `quell_index` zur Zitierung.
      Für jedes andere Fach `None` — dort existiert keine `gers`-Sub-Achse und darf keine erfunden
      werden.
    - **`enrichment_items`** — Items mit real amtlichen `allenfalls`-Inhalten (`verbindlichkeit` ist `nein`, dann das
      ganze Item, oder `teilweise`, dann nur der so gekennzeichnete Teil), aber **nur befüllt, wenn die
-     Achse selbst `enrichment_quelle: "allenfalls"` trägt** (gemessen: SEK1.M). Für jeden anderen
+     Achse selbst `enrichment_quelle: "allenfalls"` trägt** (gemessen: SEK1.M und AHS27.M). Für jeden anderen
      Shard ist diese Liste leer; das ist der wahre Datenstand, kein Fehler. Diese Prüfung hängt
      nicht an `niveaus`: auch bei `K1`-Kompetenzen von SEK1.M kann `enrichment_items` real befüllt
      sein (gemessen, z. B. `AT.LP23.SEK1.M.FIGUREN.K1.01`) — dieser Inhalt darf für die

@@ -90,7 +90,7 @@ wird nicht behauptet.
 
 ## Keine Bildungsstandardsverordnung
 
-`PRIM.SU` ist der einzige der sechs Shards mit `bildungsstandard_bezug: "keine_verordnung"`.
+`PRIM.SU` ist der einzige Shard mit `bildungsstandard_bezug: "keine_verordnung"`.
 `finde_bildungsstandard_bezug(kompetenz_id)` liefert `{"abgedeckt": False, "grund": "keine BiSt
 verordnet"}` — kein Fehler, keine Datenlücke. Ein Sachunterricht-Differenzierungsdokument enthält
 deshalb regulär keinen Bildungsstandard-Bezug-Abschnitt; das nie mit einer erfundenen Referenz
